@@ -101,13 +101,13 @@
     box-shadow 160ms ease;
 }
 
-.clay-card-ocean {
-  background: var(--clay-card-ocean);
+.clay-card-apricot {
+  background: var(--clay-card-apricot);
 }
 
-.clay-card-mint {
-  background: var(--clay-card-mint);
-  box-shadow: var(--shadow-clay-card-mint);
+.clay-card-sage {
+  background: var(--clay-card-sage);
+  box-shadow: var(--shadow-clay-card-sage);
 }
 
 .clay-card-interactive:hover {

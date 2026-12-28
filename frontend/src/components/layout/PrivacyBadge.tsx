@@ -11,17 +11,17 @@ const PRIVACY_CONFIG: Record<
   { label: string; icon: string; variant: BadgeVariant }
 > = {
   browser: {
-    label: 'Diproses di Browser',
+    label: 'Diproses di Perangkat',
     icon: 'bx-shield-quarter',
     variant: 'browser',
   },
   server: {
-    label: 'Diproses di Server (Tanpa Simpan File)',
-    icon: 'bx-server',
+    label: 'Tanpa Simpan File',
+    icon: 'bx-check-shield',
     variant: 'server',
   },
   public: {
-    label: 'Tersimpan Publik (Tanpa Login)',
+    label: 'Gratis Tanpa Akun',
     icon: 'bx-link',
     variant: 'neutral',
   },

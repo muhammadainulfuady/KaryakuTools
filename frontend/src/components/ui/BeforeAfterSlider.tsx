@@ -113,10 +113,10 @@ export function BeforeAfterSlider({
         />
       </div>
 
-      <span className="pointer-events-none absolute top-3 left-3 px-3 py-1 rounded-[var(--radius-full)] bg-[#082f49]/85 text-[#ffffff] text-[0.75rem] font-semibold">
+      <span className="pointer-events-none absolute top-3 left-3 px-3 py-1 rounded-[var(--radius-full)] bg-[#271d17]/85 text-[#ffffff] text-[0.75rem] font-semibold">
         {beforeLabel}
       </span>
-      <span className="pointer-events-none absolute top-3 right-3 px-3 py-1 rounded-[var(--radius-full)] bg-[#047857]/90 text-[#ffffff] text-[0.75rem] font-semibold">
+      <span className="pointer-events-none absolute top-3 right-3 px-3 py-1 rounded-[var(--radius-full)] bg-[#1f6b3b]/90 text-[#ffffff] text-[0.75rem] font-semibold">
         {afterLabel}
       </span>
 

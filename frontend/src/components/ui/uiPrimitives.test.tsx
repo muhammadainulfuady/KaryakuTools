@@ -250,7 +250,7 @@ describe('UI Primitives & Accessibility', () => {
     const user = userEvent.setup();
 
     render(
-      <Card variant="ocean">
+      <Card variant="apricot">
         <InfoTooltip
           label="Info kartu"
           content="Penjelasan singkat fitur."

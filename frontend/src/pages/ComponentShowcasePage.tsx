@@ -33,18 +33,18 @@ const GALLERY_TABS: readonly TabItem[] = [
 const BITRATE_OPTIONS = [
   { value: '128', label: '128 kbps (Ukuran hemat)' },
   { value: '192', label: '192 kbps (Seimbang)' },
-  { value: '320', label: '320 kbps (Kualitas tertinggi)' },
+  { value: '320', label: '320 kbps (Suara paling jernih)' },
 ];
 
 const SAMPLE_BEFORE_SVG =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">' +
-      '<rect width="800" height="500" fill="#d9eef7"/>' +
-      '<rect x="90" y="70" width="620" height="360" rx="22" fill="#8cb3c7" opacity="0.45"/>' +
-      '<circle cx="290" cy="250" r="105" fill="#4f7489" opacity="0.55"/>' +
-      '<rect x="430" y="165" width="210" height="170" rx="16" fill="#678ca0" opacity="0.6"/>' +
-      '<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#1e4e68">Sampel Awal (Sebelum)</text>' +
+      '<rect width="800" height="500" fill="#f3e5d8"/>' +
+      '<rect x="90" y="70" width="620" height="360" rx="22" fill="#bfa693" opacity="0.45"/>' +
+      '<circle cx="290" cy="250" r="105" fill="#7c6352" opacity="0.55"/>' +
+      '<rect x="430" y="165" width="210" height="170" rx="16" fill="#9a7e6b" opacity="0.6"/>' +
+      '<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#564337">Sampel Awal (Sebelum)</text>' +
       '</svg>',
   );
 
@@ -52,18 +52,17 @@ const SAMPLE_AFTER_SVG =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">' +
-      '<circle cx="290" cy="250" r="105" fill="#0e7490"/>' +
-      '<rect x="430" y="165" width="210" height="170" rx="16" fill="#047857"/>' +
+      '<circle cx="290" cy="250" r="105" fill="#c2410c"/>' +
+      '<rect x="430" y="165" width="210" height="170" rx="16" fill="#1f6b3b"/>' +
       '<circle cx="290" cy="250" r="46" fill="#ffffff"/>' +
       '<rect x="475" y="210" width="120" height="80" rx="10" fill="#ffffff"/>' +
-      '<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#047857">Sampel Bersih (Sesudah)</text>' +
+      '<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#1f6b3b">Sampel Bersih (Sesudah)</text>' +
       '</svg>',
   );
 
 export function ComponentShowcasePage() {
   const [activeTab, setActiveTab] = useState('all');
 
-  // Interactive demo states
   const [clickCount, setClickCount] = useState(0);
   const [demoLoading, setDemoLoading] = useState(false);
   const [aliasValue, setAliasValue] = useState('soal_praktikum');
@@ -75,7 +74,7 @@ export function ComponentShowcasePage() {
   const [passwordLength, setPasswordLength] = useState(20);
   const [progress, setProgress] = useState(55);
   const [isSimulating, setIsSimulating] = useState(false);
-  const [isIndeterminate, setIsIndeterminate] = useState(false);
+  const [isWaitingMode, setIsWaitingMode] = useState(false);
   const [selectedFile, setSelectedFile] = useState<{ name: string; sizeKb: number } | null>(
     null,
   );
@@ -94,7 +93,7 @@ export function ComponentShowcasePage() {
 
   const aliasError = useMemo(() => {
     if (simulateError) {
-      return 'Alias "soal_praktikum" sudah digunakan. Coba variasi lain.';
+      return 'Nama tautan "soal_praktikum" sudah dipakai. Coba nama lain.';
     }
     if (aliasValue.length > 0 && !/^[a-zA-Z0-9_-]{3,64}$/.test(aliasValue)) {
       return 'Gunakan 3 sampai 64 karakter: huruf, angka, garis bawah (_), atau tanda hubung (-).';
@@ -106,7 +105,7 @@ export function ComponentShowcasePage() {
     if (progressTimerRef.current !== null) {
       window.clearInterval(progressTimerRef.current);
     }
-    setIsIndeterminate(false);
+    setIsWaitingMode(false);
     setProgress(0);
     setIsSimulating(true);
 
@@ -131,7 +130,7 @@ export function ComponentShowcasePage() {
       progressTimerRef.current = null;
     }
     setIsSimulating(false);
-    setIsIndeterminate(false);
+    setIsWaitingMode(false);
     setProgress(0);
   }
 
@@ -151,12 +150,11 @@ export function ComponentShowcasePage() {
         tabIndex={-1}
         className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 focus:outline-none"
       >
-        {/* Header ringkas UI Kit (bukan web app penuh) */}
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div className="space-y-1.5">
             <h1>KaryakuTools UI Kit</h1>
             <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 max-w-xl">
-              Pratinjau komponen Claymorphism 3D (Card, Button, Form, Badge, Tooltip, Progress, Dropzone, dan Slider) untuk diperiksa sebelum menyusun halaman aplikasi.
+              Pratinjau komponen dasar (Card, Button, Form, Badge, Tooltip, Progress, Unggah File, dan Perbandingan Gambar) dengan palet hangat khas KaryakuTools.
             </p>
           </div>
           <div className="shrink-0">
@@ -164,7 +162,6 @@ export function ComponentShowcasePage() {
           </div>
         </header>
 
-        {/* Filter jenis komponen */}
         <div>
           <Tabs
             items={GALLERY_TABS}
@@ -174,16 +171,14 @@ export function ComponentShowcasePage() {
           />
         </div>
 
-        {/* ============================================================
-            1. CARDS (Ceramic, Ocean, Mint + InfoTooltip Minimalis)
-            ============================================================ */}
+        {/* 1. CARDS */}
         {showCards && (
           <section aria-labelledby="sec-cards" className="space-y-4">
-            <h2 id="sec-cards">1. Card (Claymorphism 3D + InfoTooltip)</h2>
+            <h2 id="sec-cards">1. Card & Info Tooltip</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {/* Ocean Card */}
-              <Card variant="ocean" interactive className="flex flex-col justify-between gap-5">
+              {/* Apricot Card */}
+              <Card variant="apricot" interactive className="flex flex-col justify-between gap-5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <span
@@ -200,7 +195,7 @@ export function ComponentShowcasePage() {
                   </div>
                   <InfoTooltip
                     label="Info Short URL"
-                    content="Perpendek tautan dengan custom alias tanpa batas dan tanpa login. Redirect memakai HTTP 302 tanpa pelacakan."
+                    content="Buat tautan pendek dengan nama pilihan sendiri, gratis tanpa daftar akun dan tanpa pelacakan."
                   />
                 </div>
 
@@ -209,12 +204,12 @@ export function ComponentShowcasePage() {
                 </p>
 
                 <Button variant="primary" size="sm" leftIcon="bx-link" fullWidth>
-                  Perpendek URL
+                  Perpendek Tautan
                 </Button>
               </Card>
 
-              {/* Mint Card */}
-              <Card variant="mint" interactive className="flex flex-col justify-between gap-5">
+              {/* Sage Card */}
+              <Card variant="sage" interactive className="flex flex-col justify-between gap-5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <span
@@ -227,11 +222,11 @@ export function ComponentShowcasePage() {
                     >
                       <i className="bx bx-cut text-[1.35rem]" />
                     </span>
-                    <h3 className="m-0">Remove BG</h3>
+                    <h3 className="m-0">Hapus Latar Foto</h3>
                   </div>
                   <InfoTooltip
-                    label="Info Remove BG"
-                    content="Hapus latar belakang foto 100% di browser menggunakan ONNX Web. Foto tidak pernah diunggah ke server."
+                    label="Info Hapus Latar Foto"
+                    content="Latar belakang foto dihapus langsung di perangkat Anda. Foto pribadi tidak dikirim ke mana pun."
                   />
                 </div>
 
@@ -258,11 +253,11 @@ export function ComponentShowcasePage() {
                     >
                       <i className="bx bxl-youtube text-[1.4rem]" />
                     </span>
-                    <h3 className="m-0">YouTube</h3>
+                    <h3 className="m-0">Unduh YouTube</h3>
                   </div>
                   <InfoTooltip
-                    label="Info Downloader YouTube"
-                    content="Unduh video MP4 dari 144p hingga 4K serta audio MP3 secara stream-through tanpa menyimpan file di server."
+                    label="Info Unduh YouTube"
+                    content="Simpan video MP4 dari kualitas hemat hingga 4K atau ambil suaranya saja dalam format MP3."
                   />
                 </div>
 
@@ -278,17 +273,15 @@ export function ComponentShowcasePage() {
           </section>
         )}
 
-        {/* ============================================================
-            2. BUTTONS (6 Clay Variants + Sizes + CopyButton)
-            ============================================================ */}
+        {/* 2. BUTTONS */}
         {showButtons && (
           <section aria-labelledby="sec-buttons" className="space-y-4">
-            <h2 id="sec-buttons">2. Button & CopyButton (Soft 3D Jelly / Clay)</h2>
+            <h2 id="sec-buttons">2. Button & Tombol Salin</h2>
 
             <Card variant="ceramic" className="space-y-6">
               <div className="space-y-2.5">
                 <p className="text-[0.8125rem] font-semibold text-[var(--text-muted)] m-0">
-                  Varian Utama
+                  Varian Tombol
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
@@ -298,50 +291,50 @@ export function ComponentShowcasePage() {
                     loadingText="Memproses..."
                     onClick={() => setClickCount((c) => c + 1)}
                   >
-                    Primary ({clickCount})
+                    Utama ({clickCount})
                   </Button>
                   <Button variant="success" leftIcon="bx-check">
-                    Success 3D
+                    Sukses
                   </Button>
                   <Button
                     variant="secondary"
                     leftIcon="bx-refresh"
                     onClick={() => setDemoLoading((prev) => !prev)}
                   >
-                    {demoLoading ? 'Matikan Loading' : 'Secondary Clay'}
+                    {demoLoading ? 'Matikan Loading' : 'Sekunder'}
                   </Button>
                   <Button variant="outline" leftIcon="bx-sliders">
-                    Outline Ceramic
+                    Garis Tepi
                   </Button>
                   <Button
                     variant="ghost"
                     leftIcon="bx-reset"
                     onClick={() => setClickCount(0)}
                   >
-                    Ghost Soft
+                    Halus
                   </Button>
                   <Button variant="danger" leftIcon="bx-trash" onClick={cancelSimulation}>
-                    Danger 3D
+                    Hapus
                   </Button>
                   <Button variant="outline" disabled>
-                    Disabled
+                    Nonaktif
                   </Button>
                 </div>
               </div>
 
               <div className="space-y-2.5 pt-4 border-t border-[var(--border-default)]">
                 <p className="text-[0.8125rem] font-semibold text-[var(--text-muted)] m-0">
-                  Ukuran & Salin Teks
+                  Ukuran & Salin Tautan
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
                   <Button variant="primary" size="sm">
-                    Small
+                    Kecil
                   </Button>
                   <Button variant="primary" size="md">
-                    Medium
+                    Sedang
                   </Button>
                   <Button variant="primary" size="lg">
-                    Large
+                    Besar
                   </Button>
                   <CopyButton text={`https://krt.id/${aliasValue || 'contoh7'}`} />
                 </div>
@@ -350,35 +343,33 @@ export function ComponentShowcasePage() {
           </section>
         )}
 
-        {/* ============================================================
-            3. FORM & RECESSED CLAY INPUTS
-            ============================================================ */}
+        {/* 3. FORM & INPUTS */}
         {showForms && (
           <section aria-labelledby="sec-forms" className="space-y-4">
-            <h2 id="sec-forms">3. Input, Select, Textarea, Switch, Slider & Disclosure</h2>
+            <h2 id="sec-forms">3. Input, Pilihan, Sakelar & Slider</h2>
 
             <Card variant="ceramic" className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4 min-w-0">
                   <Input
-                    label="Input Recessed dengan Prefix"
+                    label="Nama Tautan Pendek"
                     prefix="krt.id/"
                     value={aliasValue}
                     onChange={(e) => setAliasValue(e.target.value)}
                     placeholder="nama_tautan"
                     mono
                     error={aliasError}
-                    hint="Permukaan cekung (concave) agar terasa berbeda dari tombol yang timbul."
+                    hint="Boleh memakai huruf, angka, garis bawah, atau tanda hubung."
                   />
 
                   <Switch
-                    label="Tampilkan state error input"
+                    label="Lihat contoh pesan kesalahan"
                     checked={simulateError}
                     onChange={setSimulateError}
                   />
 
                   <Select
-                    label="Select Kualitas Audio"
+                    label="Kualitas Suara MP3"
                     options={BITRATE_OPTIONS}
                     value={bitrate}
                     onChange={(e) => setBitrate(e.target.value)}
@@ -387,7 +378,7 @@ export function ComponentShowcasePage() {
 
                 <div className="space-y-4 min-w-0">
                   <Textarea
-                    label="Textarea dengan Live Counter"
+                    label="Teks atau Tautan untuk QR Code"
                     value={qrText}
                     onChange={(e) => setQrText(e.target.value)}
                     maxLength={240}
@@ -396,7 +387,7 @@ export function ComponentShowcasePage() {
                   />
 
                   <Slider
-                    label="Slider Panjang Password"
+                    label="Panjang Kata Sandi"
                     min={8}
                     max={128}
                     value={passwordLength}
@@ -407,8 +398,8 @@ export function ComponentShowcasePage() {
               </div>
 
               <Disclosure
-                title="Disclosure: Opsi Lanjutan"
-                subtitle="Klik untuk membuka pengaturan tambahan"
+                title="Pengaturan Lanjutan"
+                subtitle="Klik untuk membuka pilihan tambahan"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Switch
@@ -427,14 +418,11 @@ export function ComponentShowcasePage() {
           </section>
         )}
 
-        {/* ============================================================
-            4. BADGES, ALERTS, PROGRESS, DROPZONE & BEFORE/AFTER
-            ============================================================ */}
+        {/* 4. STATUS, PROGRESS & MEDIA */}
         {showMedia && (
           <section aria-labelledby="sec-media" className="space-y-5">
-            <h2 id="sec-media">4. Badge, Alert, Progress, FileDropzone & Before/After</h2>
+            <h2 id="sec-media">4. Label Status, Peringatan, Progres & Media</h2>
 
-            {/* Badges */}
             <Card variant="ceramic" padding="sm" className="flex flex-wrap items-center gap-2.5">
               <PrivacyBadge mode="browser" />
               <PrivacyBadge mode="server" />
@@ -443,30 +431,28 @@ export function ComponentShowcasePage() {
                 Tersedia
               </Badge>
               <Badge variant="warning" icon="bx-error">
-                Kontras Rendah
+                Warna Kurang Jelas
               </Badge>
-              <Badge variant="neutral" icon="bx-cube">
+              <Badge variant="neutral" icon="bx-video">
                 1080p HD
               </Badge>
             </Card>
 
-            {/* Alerts */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               <Alert variant="info" title="Info">
-                Model AI disimpan otomatis di cache browser setelah unduhan pertama.
+                Pemakaian berikutnya akan lebih cepat karena file pendukung sudah tersimpan di perangkat Anda.
               </Alert>
-              <Alert variant="success" title="Sukses">
-                Short URL berhasil dibuat dengan pengalihan HTTP 302.
+              <Alert variant="success" title="Berhasil">
+                Tautan pendek Anda sudah dibuat dan langsung siap dibagikan.
               </Alert>
-              <Alert variant="warning" title="Peringatan">
-                Rasio kontras QR di bawah 3:1, gelapkan warna titik QR.
+              <Alert variant="warning" title="Perhatian">
+                Warna QR terlalu tipis untuk dipindai kamera. Pilih warna yang lebih gelap.
               </Alert>
-              <Alert variant="error" title="Error">
-                Domain tautan tidak cocok dengan platform yang dipilih.
+              <Alert variant="error" title="Tautan tidak sesuai">
+                Pastikan tautan berasal dari TikTok, YouTube, atau CapCut yang valid.
               </Alert>
             </div>
 
-            {/* ProgressBar */}
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2.5">
                 <Button
@@ -476,42 +462,41 @@ export function ComponentShowcasePage() {
                   disabled={isSimulating}
                   onClick={startSimulation}
                 >
-                  Simulasikan Progres
+                  Coba Simulasi Progres
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => {
                     cancelSimulation();
-                    setIsIndeterminate((prev) => !prev);
+                    setIsWaitingMode((prev) => !prev);
                   }}
                 >
-                  {isIndeterminate ? 'Mode Persen' : 'Mode Indeterminate'}
+                  {isWaitingMode ? 'Tampilkan Persen' : 'Mode Menunggu'}
                 </Button>
               </div>
 
               <ProgressBar
-                value={isIndeterminate ? 'indeterminate' : progress}
+                value={isWaitingMode ? 'indeterminate' : progress}
                 stageLabel={
-                  isIndeterminate
-                    ? 'Mengunduh model ONNX ke browser...'
+                  isWaitingMode
+                    ? 'Menyiapkan alat di perangkat Anda...'
                     : progress === 100
-                      ? 'Selesai diproses di browser'
-                      : 'Memproses media secara lokal...'
+                      ? 'Selesai diproses'
+                      : 'Sedang memproses file Anda...'
                 }
                 onCancel={cancelSimulation}
               />
             </div>
 
-            {/* FileDropzone & BeforeAfterSlider */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
               <Card variant="ceramic" className="space-y-3">
-                <h3 className="m-0">FileDropzone</h3>
+                <h3 className="m-0">Area Pilih File</h3>
                 <FileDropzone
                   accept="image/png,image/jpeg,image/webp"
                   maxSizeBytes={5 * 1024 * 1024}
                   title="Tarik gambar JPG, PNG, atau WebP ke sini"
-                  subtitle="Maksimal 5 MB, dibaca langsung di browser."
+                  subtitle="Maksimal 5 MB. Diproses langsung di perangkat Anda."
                   buttonLabel="Pilih Gambar"
                   onFileSelect={(file) =>
                     setSelectedFile({
@@ -523,7 +508,7 @@ export function ComponentShowcasePage() {
                 {selectedFile && (
                   <Alert
                     variant="success"
-                    title="File terbaca"
+                    title="File siap diproses"
                     action={
                       <Button
                         variant="outline"
@@ -542,9 +527,9 @@ export function ComponentShowcasePage() {
 
               <Card variant="ceramic" className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="m-0">Before / After Slider</h3>
+                  <h3 className="m-0">Perbandingan Sebelum & Sesudah</h3>
                   <Switch
-                    label="Papan catur"
+                    label="Latar transparan"
                     checked={showCheckerboard}
                     onChange={setShowCheckerboard}
                   />
@@ -557,25 +542,24 @@ export function ComponentShowcasePage() {
               </Card>
             </div>
 
-            {/* EmptyState & Skeleton */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <EmptyState
                 icon="bx-link-alt"
-                title="Belum ada data"
-                description="Mulai dengan mengisi tautan atau memilih file untuk melihat hasil di sini."
+                title="Belum ada hasil"
+                description="Masukkan tautan atau pilih file terlebih dahulu untuk mulai memproses."
                 action={
                   <Button
                     variant="secondary"
                     size="sm"
                     onClick={() => setActiveTab('cards')}
                   >
-                    Lihat Card
+                    Lihat Kartu
                   </Button>
                 }
               />
 
               <Card variant="ceramic" className="space-y-3">
-                <h3 className="m-0">Skeleton Placeholder</h3>
+                <h3 className="m-0">Tampilan Memuat</h3>
                 <Skeleton className="h-5 w-2/3" />
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-4/5" />
