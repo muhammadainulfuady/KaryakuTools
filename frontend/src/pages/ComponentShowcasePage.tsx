@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PrivacyBadge, ThemeToggle } from '../components/layout';
 import {
   Alert,
@@ -18,25 +18,168 @@ import {
   Skeleton,
   Slider,
   Switch,
+  Tabs,
   Textarea,
+  type ButtonSize,
+  type CardVariant,
 } from '../components/ui';
 import { cn } from '../utils/cn';
 
-type DesignSectionId = 'all' | 'card' | 'button' | 'form' | 'media';
+type ComponentCategoryId = 'actions' | 'forms' | 'feedback' | 'media';
 
-interface DesignRouteItem {
-  id: DesignSectionId;
-  to: string;
-  label: string;
-  icon: string;
+interface ComponentDocEntry {
+  id: string;
+  name: string;
+  category: ComponentCategoryId;
+  categoryLabel: string;
+  variantCountLabel: string;
+  summary: string;
 }
 
-const DESIGN_ROUTES: readonly DesignRouteItem[] = [
-  { id: 'all', to: '/design-system', label: 'Semua', icon: 'bx-grid-alt' },
-  { id: 'card', to: '/design-system/card', label: 'Card', icon: 'bx-card' },
-  { id: 'button', to: '/design-system/button', label: 'Button', icon: 'bx-pointer' },
-  { id: 'form', to: '/design-system/form', label: 'Form & Select', icon: 'bx-slider-alt' },
-  { id: 'media', to: '/design-system/media', label: 'Status & Media', icon: 'bx-image' },
+const CATEGORIES: ReadonlyArray<{ id: ComponentCategoryId; label: string }> = [
+  { id: 'actions', label: 'Aksi & Kartu' },
+  { id: 'forms', label: 'Form & Kontrol' },
+  { id: 'feedback', label: 'Status & Umpan Balik' },
+  { id: 'media', label: 'Media & State' },
+];
+
+const COMPONENT_DOCS: readonly ComponentDocEntry[] = [
+  {
+    id: 'button',
+    name: 'Button',
+    category: 'actions',
+    categoryLabel: 'Aksi & Kartu',
+    variantCountLabel: '6 varian',
+    summary: 'Tombol tekan taktil 2D dengan efek klik mekanis, ukuran sm/md/lg, dan state loading.',
+  },
+  {
+    id: 'card',
+    name: 'Card',
+    category: 'actions',
+    categoryLabel: 'Aksi & Kartu',
+    variantCountLabel: '4 varian',
+    summary: 'Wadah matte pastel (putih, biru langit, mint, mentega) dengan garis tepi tegas dan bayangan padat.',
+  },
+  {
+    id: 'copy-button',
+    name: 'CopyButton',
+    category: 'actions',
+    categoryLabel: 'Aksi & Kartu',
+    variantCountLabel: '2 state',
+    summary: 'Tombol salin teks instan ke papan klip dengan umpan balik Tersalin otomatis.',
+  },
+  {
+    id: 'input',
+    name: 'Input',
+    category: 'forms',
+    categoryLabel: 'Form & Kontrol',
+    variantCountLabel: '3 state',
+    summary: 'Kolom teks dengan dukungan awalan (prefix), petunjuk, dan banner pesan kesalahan taktil.',
+  },
+  {
+    id: 'select',
+    name: 'Select',
+    category: 'forms',
+    categoryLabel: 'Form & Kontrol',
+    variantCountLabel: 'Base UI',
+    summary: 'Menu pilihan mengambang dengan posisi otomatis dan dukungan keyboard penuh.',
+  },
+  {
+    id: 'textarea',
+    name: 'Textarea',
+    category: 'forms',
+    categoryLabel: 'Form & Kontrol',
+    variantCountLabel: 'Live count',
+    summary: 'Area teks multi-baris dengan penghitung jumlah karakter secara langsung.',
+  },
+  {
+    id: 'switch',
+    name: 'Switch',
+    category: 'forms',
+    categoryLabel: 'Form & Kontrol',
+    variantCountLabel: 'Base UI',
+    summary: 'Sakelar aktif/nonaktif dengan target sentuh luas dan label yang mudah dibaca.',
+  },
+  {
+    id: 'slider',
+    name: 'Slider',
+    category: 'forms',
+    categoryLabel: 'Form & Kontrol',
+    variantCountLabel: 'Base UI',
+    summary: 'Penggeser nilai rentang dengan tampilan angka aktif dan dukungan sentuhan serta keyboard.',
+  },
+  {
+    id: 'tabs',
+    name: 'Tabs',
+    category: 'forms',
+    categoryLabel: 'Form & Kontrol',
+    variantCountLabel: 'Base UI',
+    summary: 'Navigasi tab kategori dengan perpindahan tombol panah kanan dan kiri.',
+  },
+  {
+    id: 'disclosure',
+    name: 'Disclosure',
+    category: 'forms',
+    categoryLabel: 'Form & Kontrol',
+    variantCountLabel: 'Base UI',
+    summary: 'Panel lipat untuk menyembunyikan pengaturan lanjutan agar layar tetap ringkas.',
+  },
+  {
+    id: 'badge',
+    name: 'Badge & PrivacyBadge',
+    category: 'feedback',
+    categoryLabel: 'Status & Umpan Balik',
+    variantCountLabel: '5 varian',
+    summary: 'Label status ringkas dengan ikon untuk menandai kategori dan kondisi alat.',
+  },
+  {
+    id: 'info-tooltip',
+    name: 'InfoTooltip',
+    category: 'feedback',
+    categoryLabel: 'Status & Umpan Balik',
+    variantCountLabel: 'Base UI',
+    summary: 'Tombol info (i) untuk menampilkan penjelasan singkat tanpa memenuhi isi kartu.',
+  },
+  {
+    id: 'alert',
+    name: 'Alert',
+    category: 'feedback',
+    categoryLabel: 'Status & Umpan Balik',
+    variantCountLabel: '4 varian',
+    summary: 'Kotak pesan Info, Berhasil, Perhatian, dan Kesalahan dengan ikon kontras tinggi.',
+  },
+  {
+    id: 'progress',
+    name: 'ProgressBar',
+    category: 'feedback',
+    categoryLabel: 'Status & Umpan Balik',
+    variantCountLabel: '2 mode',
+    summary: 'Indikator proses persen atau mode menunggu dengan tombol Batal terintegrasi.',
+  },
+  {
+    id: 'dropzone',
+    name: 'FileDropzone',
+    category: 'media',
+    categoryLabel: 'Media & State',
+    variantCountLabel: 'Drag & drop',
+    summary: 'Area pilih file dengan dukungan tarik-lepas dan pemeriksaan batas ukuran otomatis.',
+  },
+  {
+    id: 'before-after',
+    name: 'BeforeAfterSlider',
+    category: 'media',
+    categoryLabel: 'Media & State',
+    variantCountLabel: 'Interaktif',
+    summary: 'Perbandingan gambar sebelum dan sesudah dengan geseran mouse, sentuh, dan keyboard.',
+  },
+  {
+    id: 'empty-state',
+    name: 'EmptyState & Skeleton',
+    category: 'media',
+    categoryLabel: 'Media & State',
+    variantCountLabel: '2 pola',
+    summary: 'Tampilan saat data belum tersedia serta kerangka memuat agar tata letak tidak melonjak.',
+  },
 ];
 
 const BITRATE_OPTIONS = [
@@ -50,9 +193,9 @@ const SAMPLE_BEFORE_SVG =
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">' +
       '<rect width="800" height="500" fill="#e2eeff"/>' +
-      '<rect x="90" y="70" width="620" height="360" rx="22" fill="#94b0d8" opacity="0.45"/>' +
+      '<rect x="90" y="70" width="620" height="360" rx="20" fill="#94b0d8" opacity="0.45"/>' +
       '<circle cx="290" cy="250" r="105" fill="#64748b" opacity="0.55"/>' +
-      '<rect x="430" y="165" width="210" height="170" rx="16" fill="#7c93b5" opacity="0.6"/>' +
+      '<rect x="430" y="165" width="210" height="170" rx="14" fill="#7c93b5" opacity="0.6"/>' +
       '<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#334155">Sampel Awal (Sebelum)</text>' +
       '</svg>',
   );
@@ -62,415 +205,493 @@ const SAMPLE_AFTER_SVG =
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">' +
       '<circle cx="290" cy="250" r="105" fill="#2563eb"/>' +
-      '<rect x="430" y="165" width="210" height="170" rx="16" fill="#15803d"/>' +
+      '<rect x="430" y="165" width="210" height="170" rx="14" fill="#15803d"/>' +
       '<circle cx="290" cy="250" r="46" fill="#ffffff"/>' +
       '<rect x="475" y="210" width="120" height="80" rx="10" fill="#ffffff"/>' +
       '<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#15803d">Sampel Bersih (Sesudah)</text>' +
       '</svg>',
   );
 
-function resolveSection(raw: string | undefined): DesignSectionId {
-  if (raw === 'card' || raw === 'button' || raw === 'form' || raw === 'media') {
-    return raw;
+function CodeSnippetCard({ code }: { code: string }) {
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const isCopied = copiedCode === code;
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      window.setTimeout(() => {
+        setCopiedCode((prev) => (prev === code ? null : prev));
+      }, 2000);
+    } catch {
+      setCopiedCode(null);
+    }
   }
-  return 'all';
+
+  return (
+    <div
+      style={{ boxShadow: 'var(--shadow-card)' }}
+      className="overflow-hidden rounded-[var(--radius-card)] border-2 border-[var(--ink-border)] bg-[var(--code-bg)]"
+    >
+      <div className="flex items-center justify-between gap-3 border-b-2 border-[#334155] bg-[var(--code-header)] px-4 py-3 sm:px-5">
+        <span className="inline-flex items-center gap-2 text-[0.75rem] font-bold uppercase tracking-wide text-[#e2e8f0]">
+          <i className="bx bx-code-alt text-[1.05rem] text-[#86efac]" aria-hidden="true" />
+          Kode Penggunaan (TSX)
+        </span>
+        <button
+          type="button"
+          onClick={() => void handleCopy()}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-[10px] border border-[#64748b] bg-[#334155] px-3 py-1.5 text-[0.75rem] font-bold text-[#ffffff] hover:bg-[#475569] transition-colors"
+        >
+          <i
+            className={cn(
+              'bx text-[0.95rem]',
+              isCopied ? 'bx-check text-[#86efac]' : 'bx-copy',
+            )}
+            aria-hidden="true"
+          />
+          <span>{isCopied ? 'Tersalin' : 'Salin Kode'}</span>
+        </button>
+      </div>
+      <pre className="m-0 overflow-x-auto p-4 sm:p-5 font-mono-data text-[0.8125rem] leading-relaxed text-[var(--code-text)]">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
 }
 
-export function ComponentShowcasePage() {
-  const { section } = useParams<{ section?: string }>();
-  const activeSection = resolveSection(section);
-  const currentRouteIndex = DESIGN_ROUTES.findIndex((r) => r.id === activeSection);
-  const prevRoute = currentRouteIndex > 0 ? DESIGN_ROUTES[currentRouteIndex - 1] : null;
-  const nextRoute =
-    currentRouteIndex >= 0 && currentRouteIndex < DESIGN_ROUTES.length - 1
-      ? DESIGN_ROUTES[currentRouteIndex + 1]
-      : null;
-
+function ComponentPlayground({ componentId }: { componentId: string }) {
+  const [btnSize, setBtnSize] = useState<ButtonSize>('md');
+  const [btnLoading, setBtnLoading] = useState(false);
+  const [btnDisabled, setBtnDisabled] = useState(false);
   const [clickCount, setClickCount] = useState(0);
-  const [demoLoading, setDemoLoading] = useState(false);
+
+  const [cardVariant, setCardVariant] = useState<CardVariant>('sky');
+  const [cardInteractive, setCardInteractive] = useState(true);
+
   const [aliasValue, setAliasValue] = useState('soal_praktikum');
-  const [simulateError, setSimulateError] = useState(false);
-  const [qrText, setQrText] = useState('https://krt.id/soal_praktikum');
+  const [showInputError, setShowInputError] = useState(false);
   const [bitrate, setBitrate] = useState('192');
-  const [useUppercase, setUseUppercase] = useState(true);
-  const [useSymbols, setUseSymbols] = useState(true);
-  const [passwordLength, setPasswordLength] = useState(20);
-  const [progress, setProgress] = useState(55);
-  const [isSimulating, setIsSimulating] = useState(false);
-  const [isWaitingMode, setIsWaitingMode] = useState(false);
+  const [qrText, setQrText] = useState('https://krt.id/soal_praktikum');
+  const [switchChecked, setSwitchChecked] = useState(true);
+  const [sliderVal, setSliderVal] = useState(20);
+  const [tabVal, setTabVal] = useState('video');
+
+  const [progress, setProgress] = useState(60);
+  const [isWaiting, setIsWaiting] = useState(false);
   const [selectedFile, setSelectedFile] = useState<{ name: string; sizeKb: number } | null>(
     null,
   );
-  const [showCheckerboard, setShowCheckerboard] = useState(true);
+  const [checkerboard, setCheckerboard] = useState(true);
 
-  const progressTimerRef = useRef<number | null>(null);
+  const content = useMemo((): { preview: ReactNode; code: string } => {
+    switch (componentId) {
+      case 'button': {
+        const flags = [
+          btnSize !== 'md' ? `size="${btnSize}"` : null,
+          btnLoading ? 'loading' : null,
+          btnDisabled ? 'disabled' : null,
+        ]
+          .filter(Boolean)
+          .join(' ');
+        const flagStr = flags ? ` ${flags}` : '';
 
-  useEffect(() => {
-    const activeItem = DESIGN_ROUTES.find((r) => r.id === activeSection);
-    document.title = activeItem && activeItem.id !== 'all'
-      ? `${activeItem.label} | Design System KaryakuTools`
-      : 'Design System | KaryakuTools';
-
-    return () => {
-      if (progressTimerRef.current !== null) {
-        window.clearInterval(progressTimerRef.current);
-      }
-    };
-  }, [activeSection]);
-
-  const aliasError = useMemo(() => {
-    if (simulateError) {
-      return 'Nama tautan "soal_praktikum" sudah dipakai. Coba nama lain.';
-    }
-    if (aliasValue.length > 0 && !/^[a-zA-Z0-9_-]{3,64}$/.test(aliasValue)) {
-      return 'Gunakan 3 sampai 64 karakter: huruf, angka, garis bawah (_), atau tanda hubung (-).';
-    }
-    return undefined;
-  }, [aliasValue, simulateError]);
-
-  function startSimulation() {
-    if (progressTimerRef.current !== null) {
-      window.clearInterval(progressTimerRef.current);
-    }
-    setIsWaitingMode(false);
-    setProgress(0);
-    setIsSimulating(true);
-
-    progressTimerRef.current = window.setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          if (progressTimerRef.current !== null) {
-            window.clearInterval(progressTimerRef.current);
-            progressTimerRef.current = null;
-          }
-          setIsSimulating(false);
-          return 100;
-        }
-        return Math.min(100, prev + 10);
-      });
-    }, 300);
-  }
-
-  function cancelSimulation() {
-    if (progressTimerRef.current !== null) {
-      window.clearInterval(progressTimerRef.current);
-      progressTimerRef.current = null;
-    }
-    setIsSimulating(false);
-    setIsWaitingMode(false);
-    setProgress(0);
-  }
-
-  const showCards = activeSection === 'all' || activeSection === 'card';
-  const showButtons = activeSection === 'all' || activeSection === 'button';
-  const showForms = activeSection === 'all' || activeSection === 'form';
-  const showMedia = activeSection === 'all' || activeSection === 'media';
-
-  return (
-    <div className="min-h-dvh">
-      <a href="#ui-kit-main" className="skip-link">
-        Langsung ke katalog komponen
-      </a>
-
-      <main
-        id="ui-kit-main"
-        tabIndex={-1}
-        className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 focus:outline-none"
-      >
-        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div className="space-y-1.5">
-            <h1>Design System KaryakuTools</h1>
-            <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 max-w-xl">
-              Pratinjau komponen dasar secara terpisah per rute agar mudah diperiksa satu per satu.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <Link to="/" className="no-underline">
-              <Button variant="outline" size="sm" leftIcon="bx-home-alt">
-                Beranda
-              </Button>
-            </Link>
-            <ThemeToggle />
-          </div>
-        </header>
-
-        {/* Navigasi sub-rute /design-system/* */}
-        <nav
-          aria-label="Navigasi komponen Design System"
-          className="clay-recessed inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-[var(--radius-control)] max-w-full"
-        >
-          {DESIGN_ROUTES.map((item) => {
-            const isActive = item.id === activeSection;
-            return (
-              <Link
-                key={item.id}
-                to={item.to}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'clay-btn inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-[12px] text-[0.875rem] font-semibold no-underline',
-                  isActive
-                    ? 'clay-btn-primary'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]/75 border border-transparent',
-                )}
-              >
-                <i className={cn('bx text-[1.1rem]', item.icon)} aria-hidden="true" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* 1. CARDS */}
-        {showCards && (
-          <section aria-labelledby="sec-cards" className="space-y-4">
-            <h2 id="sec-cards">Card & Info Tooltip</h2>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <Card variant="sky" interactive className="flex flex-col justify-between gap-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        background: 'var(--clay-btn-primary)',
-                        boxShadow: 'var(--shadow-clay-btn-primary)',
-                      }}
-                      className="inline-flex items-center justify-center w-11 h-11 rounded-[14px] text-[#ffffff] shrink-0"
-                    >
-                      <i className="bx bx-link text-[1.35rem]" />
-                    </span>
-                    <h3 className="m-0">Short URL</h3>
-                  </div>
-                  <InfoTooltip
-                    label="Info Short URL"
-                    content="Buat tautan pendek dengan nama pilihan sendiri, gratis tanpa daftar akun dan tanpa pelacakan."
-                  />
-                </div>
-
-                <p className="font-mono-data text-[1.0625rem] font-semibold text-[var(--text-primary)] m-0">
-                  krt.id/soal_uas
-                </p>
-
-                <Button variant="primary" size="sm" leftIcon="bx-link" fullWidth>
-                  Perpendek Tautan
+        return {
+          preview: (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[var(--border-default)]">
+                <span className="text-[0.75rem] font-bold uppercase tracking-wide text-[var(--text-muted)] mr-1">
+                  Ukuran:
+                </span>
+                {(['sm', 'md', 'lg'] as const).map((sz) => (
+                  <Button
+                    key={sz}
+                    size="sm"
+                    variant={btnSize === sz ? 'primary' : 'outline'}
+                    onClick={() => setBtnSize(sz)}
+                  >
+                    {sz}
+                  </Button>
+                ))}
+                <Button
+                  size="sm"
+                  variant={btnLoading ? 'secondary' : 'outline'}
+                  onClick={() => setBtnLoading((v) => !v)}
+                >
+                  loading: {String(btnLoading)}
                 </Button>
-              </Card>
-
-              <Card variant="mint" interactive className="flex flex-col justify-between gap-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        background: 'var(--clay-btn-success)',
-                        boxShadow: 'var(--shadow-clay-btn-success)',
-                      }}
-                      className="inline-flex items-center justify-center w-11 h-11 rounded-[14px] text-[#ffffff] shrink-0"
-                    >
-                      <i className="bx bx-cut text-[1.35rem]" />
-                    </span>
-                    <h3 className="m-0">Hapus Latar Foto</h3>
-                  </div>
-                  <InfoTooltip
-                    label="Info Hapus Latar Foto"
-                    content="Latar belakang foto dihapus langsung di perangkat Anda. Foto pribadi tidak dikirim ke mana pun."
-                  />
-                </div>
-
-                <div className="flex items-center">
-                  <PrivacyBadge mode="browser" />
-                </div>
-
-                <Button variant="success" size="sm" leftIcon="bx-image" fullWidth>
-                  Hapus Background
+                <Button
+                  size="sm"
+                  variant={btnDisabled ? 'secondary' : 'outline'}
+                  onClick={() => setBtnDisabled((v) => !v)}
+                >
+                  disabled: {String(btnDisabled)}
                 </Button>
-              </Card>
+              </div>
 
-              <Card variant="ceramic" interactive className="flex flex-col justify-between gap-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        background: 'var(--clay-btn-secondary)',
-                        boxShadow: 'var(--shadow-clay-btn-secondary)',
-                      }}
-                      className="inline-flex items-center justify-center w-11 h-11 rounded-[14px] border border-[var(--clay-border-light)] text-[var(--accent-primary)] shrink-0"
-                    >
-                      <i className="bx bxl-youtube text-[1.4rem]" />
-                    </span>
-                    <h3 className="m-0">Unduh YouTube</h3>
-                  </div>
-                  <InfoTooltip
-                    label="Info Unduh YouTube"
-                    content="Simpan video MP4 dari kualitas hemat hingga 4K atau ambil suaranya saja dalam format MP3."
-                  />
-                </div>
-
-                <div className="flex items-center">
-                  <PrivacyBadge mode="server" />
-                </div>
-
-                <Button variant="secondary" size="sm" leftIcon="bx-download" fullWidth>
-                  Ambil Video
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  size={btnSize}
+                  variant="primary"
+                  loading={btnLoading}
+                  disabled={btnDisabled}
+                  leftIcon="bx-link"
+                  onClick={() => setClickCount((c) => c + 1)}
+                >
+                  Perpendek ({clickCount})
                 </Button>
-              </Card>
+                <Button
+                  size={btnSize}
+                  variant="success"
+                  loading={btnLoading}
+                  disabled={btnDisabled}
+                  leftIcon="bx-check"
+                  onClick={() => setClickCount((c) => c + 1)}
+                >
+                  Unduh Hasil
+                </Button>
+                <Button
+                  size={btnSize}
+                  variant="secondary"
+                  loading={btnLoading}
+                  disabled={btnDisabled}
+                >
+                  Sekunder
+                </Button>
+                <Button
+                  size={btnSize}
+                  variant="outline"
+                  loading={btnLoading}
+                  disabled={btnDisabled}
+                >
+                  Batal
+                </Button>
+                <Button
+                  size={btnSize}
+                  variant="ghost"
+                  loading={btnLoading}
+                  disabled={btnDisabled}
+                >
+                  Lihat Detail
+                </Button>
+                <Button
+                  size={btnSize}
+                  variant="danger"
+                  loading={btnLoading}
+                  disabled={btnDisabled}
+                  leftIcon="bx-trash"
+                >
+                  Hapus
+                </Button>
+              </div>
             </div>
-          </section>
-        )}
+          ),
+          code: `import { Button } from '../components/ui';
 
-        {/* 2. BUTTONS */}
-        {showButtons && (
-          <section aria-labelledby="sec-buttons" className="space-y-4">
-            <h2 id="sec-buttons">Button & Tombol Salin</h2>
+<Button variant="primary"${flagStr} leftIcon="bx-link">
+  Perpendek
+</Button>
+<Button variant="success"${flagStr} leftIcon="bx-check">
+  Unduh Hasil
+</Button>
+<Button variant="secondary"${flagStr}>Sekunder</Button>
+<Button variant="outline"${flagStr}>Batal</Button>
+<Button variant="ghost"${flagStr}>Lihat Detail</Button>
+<Button variant="danger"${flagStr} leftIcon="bx-trash">
+  Hapus
+</Button>`,
+        };
+      }
 
-            <Card variant="ceramic" className="space-y-6">
-              <div className="space-y-2.5">
-                <p className="text-[0.8125rem] font-semibold text-[var(--text-muted)] m-0">
-                  Varian Tombol
-                </p>
-                <div className="flex flex-wrap items-center gap-3">
+      case 'card': {
+        return {
+          preview: (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[var(--border-default)]">
+                <span className="text-[0.75rem] font-bold uppercase tracking-wide text-[var(--text-muted)] mr-1">
+                  Varian:
+                </span>
+                {(['ceramic', 'sky', 'mint', 'butter'] as const).map((v) => (
                   <Button
-                    variant="primary"
-                    leftIcon="bx-link"
-                    loading={demoLoading}
-                    loadingText="Memproses..."
-                    onClick={() => setClickCount((c) => c + 1)}
+                    key={v}
+                    size="sm"
+                    variant={cardVariant === v ? 'primary' : 'outline'}
+                    onClick={() => setCardVariant(v)}
                   >
-                    Utama ({clickCount})
+                    {v}
                   </Button>
-                  <Button variant="success" leftIcon="bx-check">
-                    Sukses
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    leftIcon="bx-refresh"
-                    onClick={() => setDemoLoading((prev) => !prev)}
-                  >
-                    {demoLoading ? 'Matikan Loading' : 'Sekunder'}
-                  </Button>
-                  <Button variant="outline" leftIcon="bx-sliders">
-                    Garis Tepi
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    leftIcon="bx-reset"
-                    onClick={() => setClickCount(0)}
-                  >
-                    Halus
-                  </Button>
-                  <Button variant="danger" leftIcon="bx-trash" onClick={cancelSimulation}>
-                    Hapus
-                  </Button>
-                  <Button variant="outline" disabled>
-                    Nonaktif
-                  </Button>
-                </div>
+                ))}
+                <Button
+                  size="sm"
+                  variant={cardInteractive ? 'secondary' : 'outline'}
+                  onClick={() => setCardInteractive((p) => !p)}
+                >
+                  interactive: {String(cardInteractive)}
+                </Button>
               </div>
 
-              <div className="space-y-2.5 pt-4 border-t border-[var(--border-default)]">
-                <p className="text-[0.8125rem] font-semibold text-[var(--text-muted)] m-0">
-                  Ukuran & Salin Tautan
-                </p>
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button variant="primary" size="sm">
-                    Kecil
+              <div className="max-w-sm">
+                <Card
+                  variant={cardVariant}
+                  interactive={cardInteractive}
+                  className="flex flex-col justify-between gap-5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex items-center justify-center w-11 h-11 rounded-[12px] border-2 border-[var(--ink-border)] bg-[#2563eb] text-[#ffffff]"
+                      >
+                        <i className="bx bx-link text-[1.35rem]" />
+                      </span>
+                      <h3 className="m-0">Short URL</h3>
+                    </div>
+                    <InfoTooltip
+                      label="Info Short URL"
+                      content="Buat tautan pendek dengan nama pilihan sendiri, gratis tanpa daftar akun."
+                    />
+                  </div>
+                  <p className="font-mono-data text-[1.0625rem] font-bold text-[var(--text-primary)] m-0">
+                    krt.id/soal_uas
+                  </p>
+                  <Button variant="primary" size="sm" fullWidth>
+                    Buka Alat
                   </Button>
-                  <Button variant="primary" size="md">
-                    Sedang
-                  </Button>
-                  <Button variant="primary" size="lg">
-                    Besar
-                  </Button>
-                  <CopyButton text={`https://krt.id/${aliasValue || 'contoh7'}`} />
-                </div>
+                </Card>
               </div>
-            </Card>
-          </section>
-        )}
+            </div>
+          ),
+          code: `import { Button, Card, InfoTooltip } from '../components/ui';
 
-        {/* 3. FORM & SELECT 3D */}
-        {showForms && (
-          <section aria-labelledby="sec-forms" className="space-y-4">
-            <h2 id="sec-forms">Input, Dropdown Select 3D, Sakelar & Slider</h2>
+<Card variant="${cardVariant}"${cardInteractive ? ' interactive' : ''} className="flex flex-col gap-5">
+  <div className="flex items-start justify-between gap-2">
+    <h3>Short URL</h3>
+    <InfoTooltip
+      label="Info Short URL"
+      content="Buat tautan pendek dengan nama pilihan sendiri, gratis tanpa daftar akun."
+    />
+  </div>
+  <Button variant="primary" size="sm" fullWidth>
+    Buka Alat
+  </Button>
+</Card>`,
+        };
+      }
 
-            <Card variant="ceramic" className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-4 min-w-0">
-                  <Input
-                    label="Nama Tautan Pendek"
-                    prefix="krt.id/"
-                    value={aliasValue}
-                    onChange={(e) => setAliasValue(e.target.value)}
-                    placeholder="nama_tautan"
-                    mono
-                    error={aliasError}
-                    hint="Boleh memakai huruf, angka, garis bawah, atau tanda hubung."
-                  />
+      case 'copy-button':
+        return {
+          preview: (
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-[12px] border-2 border-[var(--ink-border)] bg-[var(--bg-subtle)]">
+              <code className="text-[var(--text-mono)] font-bold text-[var(--text-primary)]">
+                https://krt.id/soal_praktikum
+              </code>
+              <CopyButton text="https://krt.id/soal_praktikum" />
+            </div>
+          ),
+          code: `import { CopyButton } from '../components/ui';
 
-                  <Switch
-                    label="Lihat contoh pesan kesalahan"
-                    checked={simulateError}
-                    onChange={setSimulateError}
-                  />
+<CopyButton
+  text="https://krt.id/soal_praktikum"
+  label="Salin"
+  copiedLabel="Tersalin"
+/>`,
+        };
 
-                  <Select
-                    label="Kualitas Suara MP3"
-                    options={BITRATE_OPTIONS}
-                    value={bitrate}
-                    onChange={setBitrate}
-                    hint={`Dipilih saat ini: ${bitrate} kbps`}
-                  />
-                </div>
+      case 'input':
+        return {
+          preview: (
+            <div className="space-y-4 max-w-md">
+              <Switch
+                label="Aktifkan contoh pesan kesalahan"
+                checked={showInputError}
+                onChange={setShowInputError}
+              />
+              <Input
+                label="Nama Tautan Pendek"
+                prefix="krt.id/"
+                value={aliasValue}
+                onChange={(e) => setAliasValue(e.target.value)}
+                mono
+                error={
+                  showInputError
+                    ? 'Nama tautan "soal_praktikum" sudah dipakai. Coba nama lain.'
+                    : undefined
+                }
+                hint="Gunakan huruf, angka, garis bawah, atau tanda hubung."
+              />
+            </div>
+          ),
+          code: `import { Input } from '../components/ui';
 
-                <div className="space-y-4 min-w-0">
-                  <Textarea
-                    label="Teks atau Tautan untuk QR Code"
-                    value={qrText}
-                    onChange={(e) => setQrText(e.target.value)}
-                    maxLength={240}
-                    showCount
-                    rows={3}
-                  />
+<Input
+  label="Nama Tautan Pendek"
+  prefix="krt.id/"
+  value={alias}
+  onChange={(e) => setAlias(e.target.value)}
+  mono${showInputError ? '\n  error=\'Nama tautan "soal_praktikum" sudah dipakai. Coba nama lain.\'' : '\n  hint="Gunakan huruf, angka, garis bawah, atau tanda hubung."'}
+/>`,
+        };
 
-                  <Slider
-                    label="Panjang Kata Sandi"
-                    min={8}
-                    max={128}
-                    value={passwordLength}
-                    onChange={setPasswordLength}
-                    valueDisplay={`${passwordLength} karakter`}
-                  />
-                </div>
-              </div>
+      case 'select':
+        return {
+          preview: (
+            <div className="max-w-md">
+              <Select
+                label="Kualitas Suara MP3"
+                options={BITRATE_OPTIONS}
+                value={bitrate}
+                onChange={setBitrate}
+                hint={`Pilihan aktif: ${bitrate} kbps`}
+              />
+            </div>
+          ),
+          code: `import { Select } from '../components/ui';
 
+<Select
+  label="Kualitas Suara MP3"
+  value="${bitrate}"
+  onChange={setBitrate}
+  options={[
+    { value: '128', label: '128 kbps (Ukuran hemat)' },
+    { value: '192', label: '192 kbps (Seimbang)' },
+    { value: '320', label: '320 kbps (Suara paling jernih)' },
+  ]}
+/>`,
+        };
+
+      case 'textarea':
+        return {
+          preview: (
+            <div className="max-w-lg">
+              <Textarea
+                label="Teks atau Tautan untuk QR Code"
+                value={qrText}
+                onChange={(e) => setQrText(e.target.value)}
+                maxLength={240}
+                showCount
+                rows={3}
+              />
+            </div>
+          ),
+          code: `import { Textarea } from '../components/ui';
+
+<Textarea
+  label="Teks atau Tautan untuk QR Code"
+  value={text}
+  onChange={(e) => setText(e.target.value)}
+  maxLength={240}
+  showCount
+  rows={3}
+/>`,
+        };
+
+      case 'switch':
+        return {
+          preview: (
+            <div className="max-w-md">
+              <Switch
+                label="Sertakan simbol khusus (!@#$)"
+                description="Membuat kata sandi lebih sulit ditebak."
+                checked={switchChecked}
+                onChange={setSwitchChecked}
+              />
+            </div>
+          ),
+          code: `import { Switch } from '../components/ui';
+
+<Switch
+  label="Sertakan simbol khusus (!@#$)"
+  description="Membuat kata sandi lebih sulit ditebak."
+  checked={${String(switchChecked)}}
+  onChange={setIncludeSymbols}
+/>`,
+        };
+
+      case 'slider':
+        return {
+          preview: (
+            <div className="max-w-md">
+              <Slider
+                label="Panjang Kata Sandi"
+                min={8}
+                max={128}
+                value={sliderVal}
+                onChange={setSliderVal}
+                valueDisplay={`${sliderVal} karakter`}
+              />
+            </div>
+          ),
+          code: `import { Slider } from '../components/ui';
+
+<Slider
+  label="Panjang Kata Sandi"
+  min={8}
+  max={128}
+  value={${sliderVal}}
+  onChange={setLength}
+  valueDisplay="${sliderVal} karakter"
+/>`,
+        };
+
+      case 'tabs':
+        return {
+          preview: (
+            <div className="space-y-4">
+              <Tabs
+                ariaLabel="Format unduhan"
+                activeId={tabVal}
+                onChange={setTabVal}
+                items={[
+                  { id: 'video', label: 'Video MP4', icon: 'bx-video', count: 5 },
+                  { id: 'audio', label: 'Audio MP3', icon: 'bx-music', count: 3 },
+                ]}
+              />
+              <p className="text-[0.875rem] text-[var(--text-secondary)] m-0">
+                Tab aktif saat ini: <strong className="font-mono-data">{tabVal}</strong>
+              </p>
+            </div>
+          ),
+          code: `import { Tabs } from '../components/ui';
+
+<Tabs
+  ariaLabel="Format unduhan"
+  activeId="${tabVal}"
+  onChange={setTab}
+  items={[
+    { id: 'video', label: 'Video MP4', icon: 'bx-video', count: 5 },
+    { id: 'audio', label: 'Audio MP3', icon: 'bx-music', count: 3 },
+  ]}
+/>`,
+        };
+
+      case 'disclosure':
+        return {
+          preview: (
+            <div className="max-w-lg">
               <Disclosure
                 title="Pengaturan Lanjutan"
                 subtitle="Klik untuk membuka pilihan tambahan"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Switch
-                    label="Huruf besar (A-Z)"
-                    checked={useUppercase}
-                    onChange={setUseUppercase}
-                  />
-                  <Switch
-                    label="Simbol (!@#$)"
-                    checked={useSymbols}
-                    onChange={setUseSymbols}
-                  />
-                </div>
+                <p className="text-[0.875rem] text-[var(--text-secondary)] m-0">
+                  Isi pengaturan tambahan yang hanya perlu dibuka saat dibutuhkan.
+                </p>
               </Disclosure>
-            </Card>
-          </section>
-        )}
+            </div>
+          ),
+          code: `import { Disclosure } from '../components/ui';
 
-        {/* 4. STATUS, PROGRESS & MEDIA */}
-        {showMedia && (
-          <section aria-labelledby="sec-media" className="space-y-5">
-            <h2 id="sec-media">Label Status, Peringatan, Progres & Media</h2>
+<Disclosure
+  title="Pengaturan Lanjutan"
+  subtitle="Klik untuk membuka pilihan tambahan"
+>
+  <p>Isi pengaturan tambahan...</p>
+</Disclosure>`,
+        };
 
-            <Card variant="ceramic" padding="sm" className="flex flex-wrap items-center gap-2.5">
+      case 'badge':
+        return {
+          preview: (
+            <div className="flex flex-wrap items-center gap-2.5">
               <PrivacyBadge mode="browser" />
               <PrivacyBadge mode="server" />
               <PrivacyBadge mode="public" />
@@ -483,126 +704,182 @@ export function ComponentShowcasePage() {
               <Badge variant="neutral" icon="bx-video">
                 1080p HD
               </Badge>
-            </Card>
+            </div>
+          ),
+          code: `import { PrivacyBadge } from '../components/layout';
+import { Badge } from '../components/ui';
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+<PrivacyBadge mode="browser" />
+<PrivacyBadge mode="server" />
+<Badge variant="success" icon="bx-check">Tersedia</Badge>
+<Badge variant="warning" icon="bx-error">Warna Kurang Jelas</Badge>`,
+        };
+
+      case 'info-tooltip':
+        return {
+          preview: (
+            <div className="flex items-center gap-3">
+              <span className="text-[0.9375rem] font-bold">Klik tombol info di samping:</span>
+              <InfoTooltip
+                label="Penjelasan privasi"
+                content="Foto Anda diproses langsung di perangkat dan tidak dikirim ke mana pun."
+                align="start"
+              />
+            </div>
+          ),
+          code: `import { InfoTooltip } from '../components/ui';
+
+<InfoTooltip
+  label="Penjelasan privasi"
+  content="Foto Anda diproses langsung di perangkat dan tidak dikirim ke mana pun."
+/>`,
+        };
+
+      case 'alert':
+        return {
+          preview: (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <Alert variant="info" title="Info">
                 Pemakaian berikutnya akan lebih cepat karena file pendukung sudah tersimpan di perangkat Anda.
               </Alert>
               <Alert variant="success" title="Berhasil">
-                Tautan pendek Anda sudah dibuat dan langsung siap dibagikan.
+                Tautan pendek Anda sudah dibuat dan siap dibagikan.
               </Alert>
               <Alert variant="warning" title="Perhatian">
-                Warna QR terlalu tipis untuk dipindai kamera. Pilih warna yang lebih gelap.
+                Warna QR terlalu tipis untuk dipindai kamera.
               </Alert>
               <Alert variant="error" title="Tautan tidak sesuai">
-                Pastikan tautan berasal dari TikTok, YouTube, atau CapCut yang valid.
+                Pastikan tautan berasal dari TikTok, YouTube, atau CapCut.
               </Alert>
             </div>
+          ),
+          code: `import { Alert } from '../components/ui';
 
-            <div className="space-y-3">
-              <div className="flex flex-wrap gap-2.5">
+<Alert variant="info" title="Info">Pesan informasi.</Alert>
+<Alert variant="success" title="Berhasil">Tautan pendek siap dibagikan.</Alert>
+<Alert variant="warning" title="Perhatian">Warna QR terlalu tipis.</Alert>
+<Alert variant="error" title="Tautan tidak sesuai">Periksa ulang tautan Anda.</Alert>`,
+        };
+
+      case 'progress':
+        return {
+          preview: (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-2">
                 <Button
+                  size="sm"
                   variant="primary"
-                  size="sm"
-                  leftIcon="bx-play"
-                  disabled={isSimulating}
-                  onClick={startSimulation}
-                >
-                  Coba Simulasi Progres
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
                   onClick={() => {
-                    cancelSimulation();
-                    setIsWaitingMode((prev) => !prev);
+                    setIsWaiting(false);
+                    setProgress((p) => (p >= 100 ? 20 : Math.min(100, p + 20)));
                   }}
                 >
-                  {isWaitingMode ? 'Tampilkan Persen' : 'Mode Menunggu'}
+                  Tambah +20%
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setIsWaiting((w) => !w)}
+                >
+                  {isWaiting ? 'Mode Persen' : 'Mode Menunggu'}
                 </Button>
               </div>
-
               <ProgressBar
-                value={isWaitingMode ? 'indeterminate' : progress}
+                value={isWaiting ? 'indeterminate' : progress}
                 stageLabel={
-                  isWaitingMode
+                  isWaiting
                     ? 'Menyiapkan alat di perangkat Anda...'
-                    : progress === 100
-                      ? 'Selesai diproses'
-                      : 'Sedang memproses file Anda...'
+                    : 'Sedang memproses file Anda...'
                 }
-                onCancel={cancelSimulation}
+                onCancel={() => {
+                  setIsWaiting(false);
+                  setProgress(0);
+                }}
               />
             </div>
+          ),
+          code: `import { ProgressBar } from '../components/ui';
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
-              <Card variant="ceramic" className="space-y-3">
-                <h3 className="m-0">Area Pilih File</h3>
-                <FileDropzone
-                  accept="image/png,image/jpeg,image/webp"
-                  maxSizeBytes={5 * 1024 * 1024}
-                  title="Tarik gambar JPG, PNG, atau WebP ke sini"
-                  subtitle="Maksimal 5 MB. Diproses langsung di perangkat Anda."
-                  buttonLabel="Pilih Gambar"
-                  onFileSelect={(file) =>
-                    setSelectedFile({
-                      name: file.name,
-                      sizeKb: Math.max(1, Math.round(file.size / 1024)),
-                    })
-                  }
-                />
-                {selectedFile && (
-                  <Alert
-                    variant="success"
-                    title="File siap diproses"
-                    action={
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelectedFile(null)}
-                      >
-                        Hapus
-                      </Button>
-                    }
-                  >
-                    <span className="font-mono-data">{selectedFile.name}</span> (
-                    {selectedFile.sizeKb} KB)
-                  </Alert>
-                )}
-              </Card>
+<ProgressBar
+  value={${isWaiting ? '"indeterminate"' : progress}}
+  stageLabel="Sedang memproses file Anda..."
+  onCancel={handleCancel}
+/>`,
+        };
 
-              <Card variant="ceramic" className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="m-0">Perbandingan Sebelum & Sesudah</h3>
-                  <Switch
-                    label="Latar transparan"
-                    checked={showCheckerboard}
-                    onChange={setShowCheckerboard}
-                  />
-                </div>
-                <BeforeAfterSlider
-                  beforeSrc={SAMPLE_BEFORE_SVG}
-                  afterSrc={SAMPLE_AFTER_SVG}
-                  checkerboard={showCheckerboard}
-                />
-              </Card>
+      case 'dropzone':
+        return {
+          preview: (
+            <div className="space-y-3 max-w-lg">
+              <FileDropzone
+                accept="image/png,image/jpeg,image/webp"
+                maxSizeBytes={5 * 1024 * 1024}
+                title="Tarik gambar JPG, PNG, atau WebP ke sini"
+                subtitle="Maksimal 5 MB. Diproses langsung di perangkat Anda."
+                buttonLabel="Pilih Gambar"
+                onFileSelect={(file) =>
+                  setSelectedFile({
+                    name: file.name,
+                    sizeKb: Math.max(1, Math.round(file.size / 1024)),
+                  })
+                }
+              />
+              {selectedFile && (
+                <Alert variant="success" title="File siap diproses">
+                  {selectedFile.name} ({selectedFile.sizeKb} KB)
+                </Alert>
+              )}
             </div>
+          ),
+          code: `import { FileDropzone } from '../components/ui';
 
+<FileDropzone
+  accept="image/png,image/jpeg,image/webp"
+  maxSizeBytes={5 * 1024 * 1024}
+  buttonLabel="Pilih Gambar"
+  onFileSelect={(file) => handleFile(file)}
+/>`,
+        };
+
+      case 'before-after':
+        return {
+          preview: (
+            <div className="space-y-3 max-w-xl">
+              <Switch
+                label="Tampilkan latar transparan"
+                checked={checkerboard}
+                onChange={setCheckerboard}
+              />
+              <BeforeAfterSlider
+                beforeSrc={SAMPLE_BEFORE_SVG}
+                afterSrc={SAMPLE_AFTER_SVG}
+                checkerboard={checkerboard}
+              />
+            </div>
+          ),
+          code: `import { BeforeAfterSlider } from '../components/ui';
+
+<BeforeAfterSlider
+  beforeSrc={beforeImageUrl}
+  afterSrc={afterImageUrl}
+  checkerboard={${String(checkerboard)}}
+/>`,
+        };
+
+      default:
+        return {
+          preview: (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <EmptyState
                 icon="bx-link-alt"
                 title="Belum ada hasil"
                 description="Masukkan tautan atau pilih file terlebih dahulu untuk mulai memproses."
                 action={
-                  <Link to="/design-system/card" className="no-underline">
-                    <Button variant="secondary" size="sm">
-                      Lihat Card
-                    </Button>
-                  </Link>
+                  <Button variant="secondary" size="sm">
+                    Mulai Sekarang
+                  </Button>
                 }
               />
-
               <Card variant="ceramic" className="space-y-3">
                 <h3 className="m-0">Tampilan Memuat</h3>
                 <Skeleton className="h-5 w-2/3" />
@@ -614,31 +891,328 @@ export function ComponentShowcasePage() {
                 </div>
               </Card>
             </div>
-          </section>
+          ),
+          code: `import { EmptyState, Skeleton } from '../components/ui';
+
+<EmptyState
+  icon="bx-link-alt"
+  title="Belum ada hasil"
+  description="Masukkan tautan atau pilih file terlebih dahulu."
+/>
+
+<Skeleton className="h-5 w-2/3" />`,
+        };
+    }
+  }, [
+    componentId,
+    btnSize,
+    btnLoading,
+    btnDisabled,
+    clickCount,
+    cardVariant,
+    cardInteractive,
+    aliasValue,
+    showInputError,
+    bitrate,
+    qrText,
+    switchChecked,
+    sliderVal,
+    tabVal,
+    progress,
+    isWaiting,
+    selectedFile,
+    checkerboard,
+  ]);
+
+  return (
+    <div className="space-y-5">
+      <Card variant="ceramic" className="space-y-4">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-default)]">
+          <span className="text-[0.75rem] font-bold uppercase tracking-wide text-[var(--text-muted)]">
+            Pratinjau Interaktif
+          </span>
+          <Badge variant="neutral" icon="bx-check-circle">
+            Interaktif
+          </Badge>
+        </div>
+        <div>{content.preview}</div>
+      </Card>
+
+      <CodeSnippetCard code={content.code} />
+    </div>
+  );
+}
+
+export function ComponentShowcasePage() {
+  const { section } = useParams<{ section?: string }>();
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement | null>(null);
+
+  const activeDoc =
+    COMPONENT_DOCS.find((item) => item.id === section) ?? COMPONENT_DOCS[0]!;
+  const activeIndex = COMPONENT_DOCS.findIndex((item) => item.id === activeDoc.id);
+  const prevDoc = activeIndex > 0 ? COMPONENT_DOCS[activeIndex - 1] : null;
+  const nextDoc =
+    activeIndex >= 0 && activeIndex < COMPONENT_DOCS.length - 1
+      ? COMPONENT_DOCS[activeIndex + 1]
+      : null;
+
+  useEffect(() => {
+    document.title = `${activeDoc.name} | Design System KaryakuTools`;
+  }, [activeDoc.name]);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const filteredDocs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return COMPONENT_DOCS;
+    return COMPONENT_DOCS.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.categoryLabel.toLowerCase().includes(q) ||
+        item.summary.toLowerCase().includes(q),
+    );
+  }, [searchQuery]);
+
+  function handleSelectComponent(id: string) {
+    setMobileNavOpen(false);
+    void navigate(`/design-system/${id}`);
+  }
+
+  function renderSidebarList() {
+    if (filteredDocs.length === 0) {
+      return (
+        <p className="rounded-[12px] border-2 border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-4 text-[0.8125rem] text-[var(--text-secondary)] m-0">
+          Komponen &quot;{searchQuery}&quot; tidak ditemukan.
+        </p>
+      );
+    }
+
+    return (
+      <div className="space-y-5">
+        {CATEGORIES.map((cat) => {
+          const items = filteredDocs.filter((doc) => doc.category === cat.id);
+          if (items.length === 0) return null;
+
+          return (
+            <div key={cat.id} className="space-y-1.5">
+              <div className="flex items-center justify-between px-2.5 text-[0.75rem] font-bold uppercase tracking-wide text-[var(--text-muted)]">
+                <span>{cat.label}</span>
+                <span className="font-mono-data">{items.length}</span>
+              </div>
+              <ul className="list-none p-0 m-0 space-y-1.5">
+                {items.map((item) => {
+                  const isActive = item.id === activeDoc.id;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectComponent(item.id)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={cn(
+                          'flex min-h-11 w-full items-center justify-between rounded-[12px] px-3 py-2 text-left text-[0.875rem] transition-all duration-100',
+                          isActive
+                            ? 'kt-btn kt-btn-primary font-bold'
+                            : 'text-[var(--text-primary)] font-semibold hover:bg-[var(--bg-subtle)] border-2 border-transparent',
+                        )}
+                      >
+                        <span className="truncate">{item.name}</span>
+                        <span
+                          className={cn(
+                            'rounded-[8px] px-2 py-0.5 text-[0.75rem] font-mono-data shrink-0',
+                            isActive
+                              ? 'bg-[#ffffff]/20 text-[#ffffff]'
+                              : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-default)]',
+                          )}
+                        >
+                          {item.variantCountLabel}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <a href="#ds-main" className="skip-link">
+        Langsung ke pratinjau komponen
+      </a>
+
+      {/* Sticky Top Header ala GoFinance Design System */}
+      <header className="sticky top-0 z-30 border-b-2 border-[var(--ink-border)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label="Buka daftar komponen"
+              aria-expanded={mobileNavOpen}
+              className="kt-btn kt-btn-outline inline-flex min-h-11 min-w-11 items-center justify-center lg:hidden"
+            >
+              <i
+                className={cn('bx text-[1.25rem]', mobileNavOpen ? 'bx-x' : 'bx-menu')}
+                aria-hidden="true"
+              />
+            </button>
+
+            <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 text-[1rem] sm:text-[1.125rem] font-extrabold tracking-tight text-[var(--text-primary)] no-underline"
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ boxShadow: 'var(--shadow-control-sm)' }}
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-[9px] border-2 border-[var(--ink-border)] bg-[#2563eb] text-[#ffffff] text-[0.9rem]"
+                >
+                  K
+                </span>
+                <span>KaryakuTools</span>
+              </Link>
+              <Badge variant="browser">SOFT TACTILE UI</Badge>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <div className="relative w-36 sm:w-64">
+              <i
+                className="bx bx-search pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[1.1rem] text-[var(--text-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                ref={searchRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari komponen... (Ctrl+K)"
+                aria-label="Cari komponen"
+                className="kt-field min-h-11 w-full py-2 pr-3 pl-9 text-[0.875rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+              />
+            </div>
+
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      {/* 2-Column Playground Layout */}
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[276px_minmax(0,1fr)]">
+        <aside className="hidden lg:block" aria-label="Navigasi komponen">
+          <Card
+            variant="ceramic"
+            padding="sm"
+            className="sticky top-24 max-h-[calc(100dvh-7.5rem)] overflow-y-auto"
+          >
+            {renderSidebarList()}
+          </Card>
+        </aside>
+
+        {mobileNavOpen && (
+          <Card variant="ceramic" padding="sm" className="lg:hidden">
+            {renderSidebarList()}
+          </Card>
         )}
 
-        {/* Navigasi berurutan antar sub-halaman Design System */}
-        <footer className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--border-default)]">
-          <div>
-            {prevRoute && (
-              <Link to={prevRoute.to} className="no-underline">
-                <Button variant="outline" size="sm" leftIcon="bx-left-arrow-alt">
-                  Sebelumnya: {prevRoute.label}
-                </Button>
-              </Link>
-            )}
+        <main id="ds-main" tabIndex={-1} className="min-w-0 space-y-6 focus:outline-none">
+          {/* Palette Identity Strip */}
+          <section
+            className="grid gap-3.5 sm:grid-cols-3"
+            aria-label="Identitas palet Soft Tactile Matte"
+          >
+            <div
+              style={{ boxShadow: 'var(--shadow-control)' }}
+              className="rounded-[var(--radius-card)] border-2 border-[var(--ink-border)] bg-[#2563eb] text-[#ffffff] p-4"
+            >
+              <p className="text-[0.75rem] font-bold uppercase tracking-wide text-[#ffffff]/90 m-0">
+                Aksen Utama
+              </p>
+              <p className="mt-1 text-[0.9375rem] font-extrabold m-0">Matte Sky Cobalt</p>
+              <p className="mt-0.5 font-mono-data text-[0.75rem] text-[#ffffff]/90 m-0">
+                #2563EB · Pushable 2D
+              </p>
+            </div>
+            <Card variant="mint" padding="sm">
+              <p className="text-[0.75rem] font-bold uppercase tracking-wide text-[var(--status-success)] m-0">
+                Privasi Perangkat
+              </p>
+              <p className="mt-1 text-[0.9375rem] font-extrabold text-[var(--text-primary)] m-0">
+                Fresh Spring Mint
+              </p>
+              <p className="mt-0.5 font-mono-data text-[0.75rem] text-[var(--text-secondary)] m-0">
+                #15803D / #E8FBF0
+              </p>
+            </Card>
+            <Card variant="butter" padding="sm">
+              <p className="text-[0.75rem] font-bold uppercase tracking-wide text-[var(--status-warning)] m-0">
+                Permukaan Matte
+              </p>
+              <p className="mt-1 text-[0.9375rem] font-extrabold text-[var(--text-primary)] m-0">
+                Base UI + Soft Tactile
+              </p>
+              <p className="mt-0.5 font-mono-data text-[0.75rem] text-[var(--text-secondary)] m-0">
+                Non-Glossy · 2px Ink
+              </p>
+            </Card>
+          </section>
+
+          {/* Header Komponen Aktif */}
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="m-0">{activeDoc.name}</h1>
+              <Badge variant="server">{activeDoc.categoryLabel}</Badge>
+            </div>
+            <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0">
+              {activeDoc.summary}
+            </p>
           </div>
-          <div>
-            {nextRoute && (
-              <Link to={nextRoute.to} className="no-underline">
-                <Button variant="primary" size="sm" rightIcon="bx-right-arrow-alt">
-                  Lanjut: {nextRoute.label}
-                </Button>
-              </Link>
-            )}
-          </div>
-        </footer>
-      </main>
+
+          {/* Interactive Preview + Dynamic Copy Code */}
+          <ComponentPlayground componentId={activeDoc.id} />
+
+          {/* Navigasi Sebelumnya / Lanjut */}
+          <nav
+            aria-label="Navigasi urutan komponen"
+            className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-[var(--border-default)]"
+          >
+            <div>
+              {prevDoc && (
+                <Link to={`/design-system/${prevDoc.id}`} className="no-underline">
+                  <Button variant="outline" size="sm" leftIcon="bx-left-arrow-alt">
+                    Sebelumnya: {prevDoc.name}
+                  </Button>
+                </Link>
+              )}
+            </div>
+            <div>
+              {nextDoc && (
+                <Link to={`/design-system/${nextDoc.id}`} className="no-underline">
+                  <Button variant="primary" size="sm" rightIcon="bx-right-arrow-alt">
+                    Lanjut: {nextDoc.name}
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </nav>
+        </main>
+      </div>
     </div>
   );
 }

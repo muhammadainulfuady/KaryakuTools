@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../../App';
 import { ThemeProvider } from '../../context/ThemeContext';
 
@@ -15,7 +15,7 @@ function renderApp(initialPath = '/') {
   );
 }
 
-describe('HomePage, Design System sub-routes, ThemeToggle, dan AppShell', () => {
+describe('HomePage, Design System Playground, ThemeToggle, dan AppShell', () => {
   it('merender HomePage di / dengan pencarian nyata dan filter kategori', async () => {
     const user = userEvent.setup();
     renderApp('/');
@@ -30,29 +30,38 @@ describe('HomePage, Design System sub-routes, ThemeToggle, dan AppShell', () => 
     expect(screen.queryByRole('heading', { level: 2, name: 'QR Code' })).not.toBeInTheDocument();
   });
 
-  it('merender Design System standalone di /design-system dengan navigasi sub-rute', async () => {
+  it('merender Design System di /design-system dengan sidebar komponen, Copy Code, dan Lanjut', async () => {
     const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
+
     renderApp('/design-system');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Design System KaryakuTools' }),
+      await screen.findByRole('heading', { level: 1, name: 'Button' }),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Lipat sidebar' }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByText('Kode Penggunaan (TSX)')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: 'Card' }));
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Card & Info Tooltip' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { level: 2, name: 'Button & Tombol Salin' }),
-    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Salin Kode' }));
+    expect(screen.getByRole('button', { name: 'Tersalin' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: /Lanjut: Button/i }));
+    await user.click(screen.getByRole('link', { name: /Lanjut: Card/i }));
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Button & Tombol Salin' }),
+      screen.getByRole('heading', { level: 1, name: 'Card' }),
     ).toBeInTheDocument();
+  });
+
+  it('pencarian komponen di /design-system memfilter daftar sidebar secara nyata', async () => {
+    const user = userEvent.setup();
+    renderApp('/design-system');
+
+    const search = await screen.findByLabelText('Cari komponen');
+    await user.type(search, 'Select');
+
+    expect(screen.getByRole('button', { name: /Select/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /BeforeAfterSlider/i })).not.toBeInTheDocument();
   });
 
   it('toggle tema mengubah atribut data-theme antara light dan dark', async () => {
@@ -60,7 +69,7 @@ describe('HomePage, Design System sub-routes, ThemeToggle, dan AppShell', () => 
     document.documentElement.setAttribute('data-theme', 'light');
     renderApp('/design-system');
 
-    const toggle = screen.getByRole('button', { name: 'Ganti ke mode gelap' });
+    const toggle = await screen.findByRole('button', { name: 'Ganti ke mode gelap' });
     await user.click(toggle);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 

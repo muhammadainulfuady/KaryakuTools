@@ -11,16 +11,11 @@ export interface BadgeProps {
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  browser:
-    'bg-[var(--accent-soft)] text-[var(--accent-soft-text)] border-[var(--clay-border-light)]',
-  server:
-    'bg-[var(--signal-amber-soft)] text-[var(--signal-amber-soft-text)] border-[var(--clay-border-light)]',
-  neutral:
-    'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--clay-border-light)]',
-  success:
-    'bg-[var(--status-success-bg)] text-[var(--status-success)] border-[var(--clay-border-light)]',
-  warning:
-    'bg-[var(--status-warning-bg)] text-[var(--status-warning)] border-[var(--clay-border-light)]',
+  browser: 'bg-[var(--accent-soft)] text-[var(--accent-soft-text)]',
+  server: 'bg-[var(--signal-sky-soft)] text-[var(--signal-sky-text)]',
+  neutral: 'bg-[var(--bg-surface)] text-[var(--text-primary)]',
+  success: 'bg-[var(--status-success-bg)] text-[var(--status-success)]',
+  warning: 'bg-[var(--status-warning-bg)] text-[var(--status-warning)]',
 };
 
 export function Badge({
@@ -31,9 +26,9 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      style={{ boxShadow: 'var(--shadow-clay-badge)' }}
+      style={{ boxShadow: 'var(--shadow-control-sm)' }}
       className={cn(
-        'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-full)] border text-[0.8125rem] font-semibold leading-none',
+        'inline-flex items-center gap-1.5 px-3 py-1 rounded-[var(--radius-full)] border-[1.5px] border-[var(--ink-border)] text-[0.8125rem] font-bold leading-none',
         VARIANT_CLASSES[variant],
         className,
       )}

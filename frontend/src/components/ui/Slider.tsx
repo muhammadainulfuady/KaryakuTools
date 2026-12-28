@@ -1,3 +1,4 @@
+import { Slider as BaseSlider } from '@base-ui/react/slider';
 import { useId } from 'react';
 import { cn } from '../../utils/cn';
 
@@ -27,45 +28,61 @@ export function Slider({
   id,
 }: SliderProps) {
   const autoId = useId();
-  const sliderId = id ?? autoId;
-  const hintId = hint ? `${sliderId}-hint` : undefined;
+  const labelId = `${id ?? autoId}-label`;
+  const hintId = hint ? `${id ?? autoId}-hint` : undefined;
 
   return (
-    <div className={cn('flex flex-col gap-1.5 min-w-0', disabled && 'opacity-60')}>
+    <div className={cn('flex flex-col gap-2 min-w-0', disabled && 'opacity-55')}>
       <div className="flex items-baseline justify-between gap-2">
-        <label
-          htmlFor={sliderId}
-          className="text-[0.875rem] font-medium text-[var(--text-primary)]"
+        <span
+          id={labelId}
+          className="text-[0.875rem] font-bold text-[var(--text-primary)]"
         >
           {label}
-        </label>
-        <span className="text-[0.875rem] font-semibold font-mono-data text-[var(--accent-soft-text)] bg-[var(--accent-soft)] px-2 py-0.5 rounded-[var(--radius-sm)]">
+        </span>
+        <span
+          style={{ boxShadow: 'var(--shadow-control-sm)' }}
+          className="text-[0.8125rem] font-bold font-mono-data text-[var(--text-primary)] bg-[var(--surface-sky)] border-[1.5px] border-[var(--ink-border)] px-2.5 py-0.5 rounded-[8px]"
+        >
           {valueDisplay ?? String(value)}
         </span>
       </div>
 
-      <div className="flex items-center min-h-11">
-        <input
-          id={sliderId}
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          disabled={disabled}
-          aria-describedby={hintId}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="kt-slider"
-        />
-      </div>
+      <BaseSlider.Root
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        disabled={disabled}
+        aria-labelledby={labelId}
+        aria-describedby={hintId}
+        onValueChange={(val) => {
+          const next = Array.isArray(val) ? val[0] : val;
+          if (typeof next === 'number') {
+            onChange(next);
+          }
+        }}
+        className="w-full"
+      >
+        <BaseSlider.Control className="flex items-center min-h-11 w-full touch-none select-none">
+          <BaseSlider.Track className="relative h-3 w-full rounded-[var(--radius-full)] border-2 border-[var(--ink-border)] bg-[var(--bg-subtle)]">
+            <BaseSlider.Indicator className="h-full rounded-[var(--radius-full)] bg-[#2563eb]" />
+            <BaseSlider.Thumb
+              aria-label={label}
+              style={{ boxShadow: 'var(--shadow-control-sm)' }}
+              className="h-6 w-6 rounded-[8px] border-2 border-[var(--ink-border)] bg-[#ffffff] hover:bg-[var(--surface-sky)] focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)] focus-visible:outline-offset-2"
+            />
+          </BaseSlider.Track>
+        </BaseSlider.Control>
+      </BaseSlider.Root>
 
-      <div className="flex items-center justify-between text-[0.75rem] text-[var(--text-muted)] font-mono-data">
+      <div className="flex items-center justify-between text-[0.75rem] font-semibold text-[var(--text-muted)] font-mono-data">
         <span>{min}</span>
         <span>{max}</span>
       </div>
 
       {hint && (
-        <p id={hintId} className="text-[0.8125rem] text-[var(--text-muted)]">
+        <p id={hintId} className="text-[0.8125rem] text-[var(--text-muted)] m-0">
           {hint}
         </p>
       )}

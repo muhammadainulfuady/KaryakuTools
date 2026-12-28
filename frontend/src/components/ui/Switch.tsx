@@ -1,3 +1,4 @@
+import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import { useId } from 'react';
 import { cn } from '../../utils/cn';
 
@@ -26,14 +27,14 @@ export function Switch({
     <div
       className={cn(
         'flex items-center justify-between gap-4 min-h-11 py-1',
-        disabled && 'opacity-60',
+        disabled && 'opacity-55',
       )}
     >
       <div className="flex flex-col min-w-0">
         <label
           htmlFor={switchId}
           className={cn(
-            'text-[0.9375rem] font-semibold text-[var(--text-primary)]',
+            'text-[0.9375rem] font-bold text-[var(--text-primary)]',
             disabled && 'cursor-not-allowed',
           )}
         >
@@ -46,45 +47,25 @@ export function Switch({
         )}
       </div>
 
-      <button
+      <BaseSwitch.Root
         id={switchId}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-describedby={descId}
+        checked={checked}
         disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className="relative inline-flex items-center justify-center min-w-14 min-h-11 shrink-0 rounded-[var(--radius-full)]"
+        aria-describedby={descId}
+        onCheckedChange={(nextChecked) => onChange(nextChecked)}
+        style={{ boxShadow: 'var(--shadow-control-sm)' }}
+        className={cn(
+          'relative inline-flex h-8 w-14 shrink-0 items-center rounded-[var(--radius-full)] border-2 border-[var(--ink-border)] p-0.5 transition-colors duration-150',
+          'bg-[var(--bg-subtle)] data-[checked]:bg-[#2563eb]',
+        )}
       >
-        <span
-          aria-hidden="true"
-          style={
-            checked
-              ? {
-                  background: 'var(--clay-btn-primary)',
-                  boxShadow: 'var(--shadow-clay-btn-primary)',
-                }
-              : {
-                  background: 'var(--bg-subtle)',
-                  boxShadow: 'var(--shadow-clay-recessed)',
-                }
-          }
+        <BaseSwitch.Thumb
           className={cn(
-            'relative inline-flex h-7 w-12 items-center rounded-[var(--radius-full)] border transition-all duration-150',
-            checked
-              ? 'border-[var(--clay-border-colored)]'
-              : 'border-[var(--border-strong)]',
+            'block h-5.5 w-5.5 rounded-[var(--radius-full)] border-2 border-[var(--ink-border)] bg-[#ffffff] transition-transform duration-150',
+            'translate-x-0.5 data-[checked]:translate-x-6',
           )}
-        >
-          <span
-            style={{ boxShadow: 'var(--shadow-clay-btn-outline)' }}
-            className={cn(
-              'inline-block h-5 w-5 rounded-[var(--radius-full)] bg-[#ffffff] transition-transform duration-150',
-              checked ? 'translate-x-6' : 'translate-x-1',
-            )}
-          />
-        </span>
-      </button>
+        />
+      </BaseSwitch.Root>
     </div>
   );
 }

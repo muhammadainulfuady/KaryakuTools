@@ -83,9 +83,9 @@ export function BeforeAfterSlider({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      style={{ boxShadow: 'var(--shadow-clay-card)' }}
+      style={{ boxShadow: 'var(--shadow-card)' }}
       className={cn(
-        'relative w-full aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-[var(--clay-border-light)] select-none touch-none',
+        'relative w-full aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] border-2 border-[var(--ink-border)] select-none touch-none',
         checkerboard ? 'bg-checkerboard' : 'bg-[var(--bg-subtle)]',
         className,
       )}
@@ -113,10 +113,10 @@ export function BeforeAfterSlider({
         />
       </div>
 
-      <span className="pointer-events-none absolute top-3 left-3 px-3 py-1 rounded-[var(--radius-full)] bg-[#0f172a]/85 text-[#ffffff] text-[0.75rem] font-semibold">
+      <span className="pointer-events-none absolute top-3 left-3 px-3 py-1 rounded-[var(--radius-full)] border-[1.5px] border-[#ffffff] bg-[#0f172a] text-[#ffffff] text-[0.75rem] font-bold">
         {beforeLabel}
       </span>
-      <span className="pointer-events-none absolute top-3 right-3 px-3 py-1 rounded-[var(--radius-full)] bg-[#15803d]/90 text-[#ffffff] text-[0.75rem] font-semibold">
+      <span className="pointer-events-none absolute top-3 right-3 px-3 py-1 rounded-[var(--radius-full)] border-[1.5px] border-[#ffffff] bg-[#15803d] text-[#ffffff] text-[0.75rem] font-bold">
         {afterLabel}
       </span>
 
@@ -134,15 +134,12 @@ export function BeforeAfterSlider({
       >
         <span
           aria-hidden="true"
-          className="absolute top-0 bottom-0 w-0.5 bg-[#ffffff]"
+          className="absolute top-0 bottom-0 w-0.5 bg-[var(--ink-border)]"
         />
         <span
           aria-hidden="true"
-          style={{
-            background: 'var(--clay-btn-primary)',
-            boxShadow: 'var(--shadow-clay-btn-primary)',
-          }}
-          className="relative inline-flex items-center justify-center w-10 h-10 rounded-[var(--radius-full)] text-[#ffffff] border-2 border-[#ffffff]"
+          style={{ boxShadow: 'var(--shadow-control-sm)' }}
+          className="relative inline-flex items-center justify-center w-10 h-10 rounded-[10px] bg-[#2563eb] text-[#ffffff] border-2 border-[var(--ink-border)]"
         >
           <i className="bx bx-move-horizontal text-[1.2rem]" />
         </span>

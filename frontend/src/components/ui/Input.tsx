@@ -32,21 +32,20 @@ export function Input({
     <div className="flex flex-col gap-2 min-w-0">
       <label
         htmlFor={inputId}
-        className="text-[0.875rem] font-semibold text-[var(--text-primary)]"
+        className="text-[0.875rem] font-bold text-[var(--text-primary)]"
       >
         {label}
       </label>
 
       <div
         className={cn(
-          error ? 'clay-recessed-error' : 'clay-recessed',
-          'flex items-stretch min-h-12 rounded-[var(--radius-control)] transition-all duration-150',
-          'focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/25',
-          disabled && 'opacity-60',
+          error ? 'kt-field-error-box' : 'kt-field',
+          'flex items-stretch min-h-12 overflow-hidden',
+          disabled && 'opacity-55',
         )}
       >
         {prefix && (
-          <span className="inline-flex items-center px-3.5 text-[0.875rem] font-semibold text-[var(--text-secondary)] border-r border-[var(--border-default)] select-none shrink-0 font-mono-data">
+          <span className="inline-flex items-center px-3.5 text-[0.875rem] font-bold text-[var(--text-secondary)] bg-[var(--bg-subtle)] border-r-2 border-[var(--ink-border)] select-none shrink-0 font-mono-data">
             {prefix}
           </span>
         )}
@@ -75,11 +74,11 @@ export function Input({
         <div
           id={errorId}
           role="alert"
-          className="clay-field-error flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-semibold text-[var(--status-error)]"
+          className="kt-error-banner flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-bold text-[var(--status-error)]"
         >
           <span
             aria-hidden="true"
-            className="clay-emblem-error inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0"
+            className="inline-flex items-center justify-center w-6 h-6 rounded-[7px] bg-[#e11d48] text-[#ffffff] border border-[var(--ink-border)] shrink-0"
           >
             <i className="bx bx-error-circle text-[0.95rem]" />
           </span>

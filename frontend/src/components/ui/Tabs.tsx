@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent } from 'react';
+import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { cn } from '../../utils/cn';
 
 export interface TabItem {
@@ -23,62 +23,32 @@ export function Tabs({
   ariaLabel,
   className,
 }: TabsProps) {
-  const baseId = useId();
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-
-  function handleKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if (items.length === 0) return;
-
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowRight') {
-      nextIndex = (index + 1) % items.length;
-    } else if (e.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + items.length) % items.length;
-    } else if (e.key === 'Home') {
-      nextIndex = 0;
-    } else if (e.key === 'End') {
-      nextIndex = items.length - 1;
-    }
-
-    if (nextIndex !== null) {
-      e.preventDefault();
-      const target = items[nextIndex];
-      if (target) {
-        onChange(target.id);
-        tabRefs.current[nextIndex]?.focus();
-      }
-    }
-  }
-
   return (
-    <div
-      role="tablist"
-      aria-label={ariaLabel}
-      className={cn(
-        'clay-recessed inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-[var(--radius-control)] max-w-full',
-        className,
-      )}
+    <BaseTabs.Root
+      value={activeId}
+      onValueChange={(next) => {
+        if (typeof next === 'string') {
+          onChange(next);
+        }
+      }}
     >
-      {items.map((item, index) => {
-        const isActive = item.id === activeId;
-        return (
-          <button
+      <BaseTabs.List
+        activateOnFocus
+        aria-label={ariaLabel}
+        style={{ boxShadow: 'var(--shadow-control-sm)' }}
+        className={cn(
+          'inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-[var(--radius-control)] border-2 border-[var(--ink-border)] bg-[var(--bg-surface)] max-w-full',
+          className,
+        )}
+      >
+        {items.map((item) => (
+          <BaseTabs.Tab
             key={item.id}
-            ref={(el) => {
-              tabRefs.current[index] = el;
-            }}
-            id={`${baseId}-tab-${item.id}`}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            tabIndex={isActive ? 0 : -1}
-            onClick={() => onChange(item.id)}
-            onKeyDown={(e) => handleKeyDown(e, index)}
+            value={item.id}
             className={cn(
-              'clay-btn inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-[12px] text-[0.875rem] font-semibold',
-              isActive
-                ? 'clay-btn-primary'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]/70 border border-transparent',
+              'inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-[9px] text-[0.875rem] font-bold transition-all duration-100 select-none',
+              'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]',
+              'data-[selected]:bg-[#2563eb] data-[selected]:text-[#ffffff] data-[selected]:border-[1.5px] data-[selected]:border-[var(--ink-border)]',
             )}
           >
             {item.icon && (
@@ -86,20 +56,13 @@ export function Tabs({
             )}
             <span>{item.label}</span>
             {item.count !== undefined && (
-              <span
-                className={cn(
-                  'text-[0.75rem] font-mono-data px-1.5 py-0.5 rounded-[var(--radius-full)]',
-                  isActive
-                    ? 'bg-[#ffffff]/20 text-[#ffffff]'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
-                )}
-              >
+              <span className="text-[0.75rem] font-mono-data px-1.5 py-0.5 rounded-[6px] bg-black/10">
                 {item.count}
               </span>
             )}
-          </button>
-        );
-      })}
-    </div>
+          </BaseTabs.Tab>
+        ))}
+      </BaseTabs.List>
+    </BaseTabs.Root>
   );
 }

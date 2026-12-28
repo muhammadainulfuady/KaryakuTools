@@ -21,12 +21,16 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background: var(--bg-canvas-gradient);
-    background-attachment: fixed;
+    background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-size: var(--text-body);
     line-height: 1.6;
     overflow-x: clip;
+    position: relative;
+  }
+
+  #root {
+    isolation: isolate;
   }
 
   /* Base cursor layer (R-39) */
@@ -40,7 +44,9 @@
   input[type='range']:not(:disabled),
   [role='button']:not([aria-disabled='true']),
   [role='tab']:not([aria-disabled='true']),
-  [role='switch']:not([aria-disabled='true']) {
+  [role='switch']:not([aria-disabled='true']),
+  [role='combobox']:not([aria-disabled='true']),
+  [role='option']:not([aria-disabled='true']) {
     cursor: pointer;
   }
 
@@ -59,9 +65,9 @@
 
   h1 {
     font-size: var(--text-h1);
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1.2;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     color: var(--text-primary);
   }
 
@@ -75,7 +81,7 @@
 
   h3 {
     font-size: var(--text-h3);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.35;
     color: var(--text-primary);
   }
@@ -88,237 +94,175 @@
 }
 
 /* ==========================================================================
-   Claymorphism Tactile Surface & Control Classes
+   Soft Tactile Matte Components (Pushable 2D Paper-Pop — Zero Glossy)
    ========================================================================== */
 
-.clay-card {
+.kt-card {
   border-radius: var(--radius-card);
-  border: 1.5px solid var(--clay-border-light);
-  background: var(--clay-card-ceramic);
-  box-shadow: var(--shadow-clay-card);
+  border: 2px solid var(--ink-border);
+  background-color: var(--surface-ceramic);
+  box-shadow: var(--shadow-card);
   transition:
-    transform 160ms ease,
-    box-shadow 160ms ease;
+    transform 120ms ease,
+    box-shadow 120ms ease;
 }
 
-.clay-card-sky {
-  background: var(--clay-card-sky);
+.kt-card-sky {
+  background-color: var(--surface-sky);
 }
 
-.clay-card-mint {
-  background: var(--clay-card-mint);
-  box-shadow: var(--shadow-clay-card-mint);
+.kt-card-mint {
+  background-color: var(--surface-mint);
 }
 
-.clay-card-interactive:hover {
-  transform: translateY(-2px);
+.kt-card-butter {
+  background-color: var(--surface-butter);
 }
 
-.clay-recessed {
-  background: var(--bg-subtle);
-  border: 1.5px solid var(--border-default);
-  box-shadow: var(--shadow-clay-recessed);
+.kt-card-interactive:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: var(--shadow-card-hover);
 }
 
-.clay-recessed-error {
-  background: var(--status-error-bg);
-  border: 1.5px solid var(--status-error);
-  box-shadow:
-    inset 2px 3px 6px rgba(225, 29, 72, 0.11),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.9);
-}
-
-[data-theme='dark'] .clay-recessed-error {
-  box-shadow:
-    inset 2px 3px 7px rgba(136, 19, 55, 0.45),
-    inset -1.5px -1.5px 4px rgba(253, 164, 175, 0.14);
-}
-
-/* Tactile Claymorphism field error banner (menggantikan teks merah polos) */
-.clay-field-error {
-  border-radius: 14px;
-  border: 1.5px solid var(--clay-border-light);
-  background: linear-gradient(145deg, #ffffff 0%, #fff1f2 55%, #ffe4e6 100%);
-  box-shadow:
-    inset 1.5px 2px 4px rgba(255, 255, 255, 0.96),
-    inset -2px -3px 6px rgba(225, 29, 72, 0.12),
-    0 8px 18px -8px rgba(225, 29, 72, 0.22);
-}
-
-[data-theme='dark'] .clay-field-error {
-  background: linear-gradient(145deg, #3c1725 0%, #2d111c 100%);
-  box-shadow:
-    inset 1.5px 2px 4px rgba(253, 164, 175, 0.14),
-    inset -2px -3px 6px rgba(20, 4, 10, 0.55),
-    0 10px 20px -8px rgba(15, 3, 8, 0.65);
-}
-
-/* Rich 3D Claymorphism Alert surfaces */
-.clay-alert {
-  border-radius: 20px;
-  border: 1.5px solid var(--clay-border-light);
-}
-
-.clay-alert-info {
-  background: linear-gradient(145deg, #ffffff 0%, #eff6ff 52%, #dbeafe 100%);
-  box-shadow:
-    inset 2px 3px 6px rgba(255, 255, 255, 0.98),
-    inset -3px -4px 8px rgba(37, 99, 235, 0.1),
-    0 12px 24px -10px rgba(37, 99, 235, 0.16);
-}
-
-.clay-alert-success {
-  background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 52%, #dcfce7 100%);
-  box-shadow:
-    inset 2px 3px 6px rgba(255, 255, 255, 0.98),
-    inset -3px -4px 8px rgba(21, 128, 61, 0.11),
-    0 12px 24px -10px rgba(21, 128, 61, 0.16);
-}
-
-.clay-alert-warning {
-  background: linear-gradient(145deg, #ffffff 0%, #fffbeb 52%, #fef3c7 100%);
-  box-shadow:
-    inset 2px 3px 6px rgba(255, 255, 255, 0.98),
-    inset -3px -4px 8px rgba(217, 119, 6, 0.13),
-    0 12px 24px -10px rgba(217, 119, 6, 0.18);
-}
-
-.clay-alert-error {
-  background: linear-gradient(145deg, #ffffff 0%, #fff1f2 52%, #ffe4e6 100%);
-  box-shadow:
-    inset 2px 3px 6px rgba(255, 255, 255, 0.98),
-    inset -3px -4px 8px rgba(225, 29, 72, 0.12),
-    0 12px 24px -10px rgba(225, 29, 72, 0.18);
-}
-
-[data-theme='dark'] .clay-alert-info {
-  background: linear-gradient(145deg, #1b2f52 0%, #14233e 100%);
-  box-shadow: var(--shadow-clay-card);
-}
-
-[data-theme='dark'] .clay-alert-success {
-  background: linear-gradient(145deg, #153324 0%, #0f261b 100%);
-  box-shadow: var(--shadow-clay-card-mint);
-}
-
-[data-theme='dark'] .clay-alert-warning {
-  background: linear-gradient(145deg, #352811 0%, #271d0c 100%);
-  box-shadow: var(--shadow-clay-card);
-}
-
-[data-theme='dark'] .clay-alert-error {
-  background: linear-gradient(145deg, #3c1725 0%, #2b101b 100%);
-  box-shadow: var(--shadow-clay-card);
-}
-
-/* 3D Glossy Icon Emblems untuk Alert, Field Error, & Progress */
-.clay-emblem-info {
-  background: var(--clay-btn-primary);
-  color: #ffffff;
-  box-shadow: var(--shadow-clay-btn-primary);
-}
-
-.clay-emblem-success {
-  background: var(--clay-btn-success);
-  color: #ffffff;
-  box-shadow: var(--shadow-clay-btn-success);
-}
-
-.clay-emblem-warning {
-  background: linear-gradient(145deg, #d97706 0%, #b45309 100%);
-  color: #ffffff;
-  box-shadow:
-    inset 2px 2px 5px rgba(255, 255, 255, 0.44),
-    inset -2px -3px 6px rgba(120, 53, 15, 0.36),
-    0 8px 16px -6px rgba(217, 119, 6, 0.42);
-}
-
-.clay-emblem-error {
-  background: var(--clay-btn-danger);
-  color: #ffffff;
-  box-shadow: var(--shadow-clay-btn-danger);
-}
-
-/* 3D Glossy Progress Fill */
-.clay-progress-fill {
-  background: var(--clay-btn-primary);
-  box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.48),
-    inset 0 -2px 4px rgba(23, 37, 84, 0.34),
-    0 2px 8px rgba(37, 99, 235, 0.36);
-}
-
-.clay-btn {
+/* Mechanical tactile pushable buttons */
+.kt-btn {
+  border-radius: var(--radius-control);
+  border: 2px solid var(--ink-border);
+  box-shadow: var(--shadow-control);
   transition:
-    transform 140ms ease,
-    box-shadow 160ms ease,
-    filter 140ms ease,
-    background 160ms ease;
+    transform 100ms ease,
+    box-shadow 100ms ease,
+    background-color 120ms ease;
 }
 
-.clay-btn:not(:disabled):hover {
-  transform: translateY(-1.5px);
+.kt-btn:not(:disabled):hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-control-hover);
 }
 
-.clay-btn:not(:disabled):active {
-  transform: translateY(1px) scale(0.985);
-  box-shadow: var(--shadow-clay-btn-active) !important;
+.kt-btn:not(:disabled):active {
+  transform: translate(2.5px, 2.5px);
+  box-shadow: 0px 0px 0px var(--ink-border);
 }
 
-.clay-btn-primary {
-  background: var(--clay-btn-primary);
+.kt-btn-primary {
+  background-color: #2563eb;
   color: #ffffff;
-  border: 1.5px solid var(--clay-border-colored);
-  box-shadow: var(--shadow-clay-btn-primary);
 }
 
-.clay-btn-primary:not(:disabled):hover {
-  box-shadow: var(--shadow-clay-btn-primary-hover);
-  filter: brightness(1.04);
+.kt-btn-primary:not(:disabled):hover {
+  background-color: #1d4ed8;
 }
 
-.clay-btn-success {
-  background: var(--clay-btn-success);
+.kt-btn-success {
+  background-color: #15803d;
   color: #ffffff;
-  border: 1.5px solid var(--clay-border-colored);
-  box-shadow: var(--shadow-clay-btn-success);
 }
 
-.clay-btn-success:not(:disabled):hover {
-  filter: brightness(1.05);
+.kt-btn-success:not(:disabled):hover {
+  background-color: #166534;
 }
 
-.clay-btn-secondary {
-  background: var(--clay-btn-secondary);
+.kt-btn-secondary {
+  background-color: var(--btn-secondary-bg);
   color: var(--text-primary);
-  border: 1.5px solid var(--clay-border-light);
-  box-shadow: var(--shadow-clay-btn-secondary);
 }
 
-.clay-btn-outline {
-  background: var(--clay-btn-outline);
+.kt-btn-secondary:not(:disabled):hover {
+  background-color: var(--btn-secondary-hover);
+}
+
+.kt-btn-outline {
+  background-color: var(--bg-surface);
   color: var(--text-primary);
-  border: 1.5px solid var(--border-strong);
-  box-shadow: var(--shadow-clay-btn-outline);
 }
 
-.clay-btn-ghost {
-  background: var(--clay-btn-ghost);
+.kt-btn-outline:not(:disabled):hover {
+  background-color: var(--bg-subtle);
+}
+
+.kt-btn-ghost {
+  background-color: transparent;
   color: var(--text-primary);
-  border: 1.5px solid var(--clay-border-light);
-  box-shadow: var(--shadow-clay-btn-ghost);
+  border: 2px solid transparent;
+  box-shadow: none;
 }
 
-.clay-btn-ghost:not(:disabled):hover {
-  background: var(--clay-btn-secondary);
-  box-shadow: var(--shadow-clay-btn-secondary);
+.kt-btn-ghost:not(:disabled):hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--ink-border);
+  box-shadow: var(--shadow-control-sm);
 }
 
-.clay-btn-danger {
-  background: var(--clay-btn-danger);
+.kt-btn-danger {
+  background-color: #e11d48;
   color: #ffffff;
-  border: 1.5px solid var(--clay-border-colored);
-  box-shadow: var(--shadow-clay-btn-danger);
+}
+
+.kt-btn-danger:not(:disabled):hover {
+  background-color: #be123c;
+}
+
+/* Crisp Matte Form Field */
+.kt-field {
+  border-radius: var(--radius-control);
+  border: 2px solid var(--ink-border);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-control-sm);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.kt-field:focus-within {
+  border-color: var(--accent-primary);
+  box-shadow: 3px 3px 0px var(--accent-primary);
+}
+
+.kt-field-error-box {
+  border-radius: var(--radius-control);
+  border: 2px solid var(--status-error-fill);
+  background-color: var(--status-error-bg);
+  box-shadow: 2px 2px 0px var(--status-error-fill);
+}
+
+/* Tactile field error banner */
+.kt-error-banner {
+  border-radius: 10px;
+  border: 2px solid var(--status-error-fill);
+  background-color: var(--status-error-bg);
+  box-shadow: 2px 2px 0px var(--status-error-fill);
+}
+
+/* Matte Tactile Alerts */
+.kt-alert {
+  border-radius: var(--radius-card);
+  border: 2px solid var(--ink-border);
+  box-shadow: var(--shadow-control);
+}
+
+.kt-alert-info {
+  background-color: var(--status-info-bg);
+}
+
+.kt-alert-success {
+  background-color: var(--status-success-bg);
+}
+
+.kt-alert-warning {
+  background-color: var(--status-warning-bg);
+}
+
+.kt-alert-error {
+  background-color: var(--status-error-bg);
+}
+
+/* Floating Popover / Listbox surface (Base UI) */
+.kt-popover {
+  border-radius: var(--radius-card);
+  border: 2px solid var(--ink-border);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-popover);
 }
 
 /* Skip to content link */
@@ -329,18 +273,20 @@
   z-index: 100;
   padding: 10px 16px;
   border-radius: var(--radius-control);
-  background: var(--clay-btn-primary);
+  border: 2px solid var(--ink-border);
+  background-color: #2563eb;
   color: #ffffff;
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
+  box-shadow: var(--shadow-control);
 }
 
 .skip-link:focus {
   top: 12px;
 }
 
-/* Checkerboard background untuk pratinjau PNG transparan */
+/* Checkerboard background untuk pratinjau latar transparan */
 .bg-checkerboard {
   background-color: var(--checker-b);
   background-image:
@@ -354,38 +300,6 @@
     0 8px,
     8px -8px,
     -8px 0;
-}
-
-/* Claymorphism Slider (recessed track + convex 3D thumb) */
-.kt-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 10px;
-  border-radius: var(--radius-full);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-default);
-  box-shadow: var(--shadow-clay-recessed);
-}
-
-.kt-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-full);
-  background: var(--clay-btn-primary);
-  border: 2px solid #ffffff;
-  box-shadow: var(--shadow-clay-btn-primary);
-}
-
-.kt-slider::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-full);
-  background: var(--clay-btn-primary);
-  border: 2px solid #ffffff;
-  box-shadow: var(--shadow-clay-btn-primary);
 }
 
 @keyframes kt-indeterminate {
@@ -422,9 +336,9 @@
     scroll-behavior: auto !important;
   }
 
-  .clay-btn:not(:disabled):hover,
-  .clay-btn:not(:disabled):active,
-  .clay-card-interactive:hover {
+  .kt-btn:not(:disabled):hover,
+  .kt-btn:not(:disabled):active,
+  .kt-card-interactive:hover {
     transform: none !important;
   }
 }

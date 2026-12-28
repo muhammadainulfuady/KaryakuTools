@@ -13,26 +13,26 @@ export interface AlertProps {
 
 const VARIANT_CONFIG: Record<
   AlertVariant,
-  { surface: string; emblem: string; icon: string }
+  { surface: string; badgeBg: string; icon: string }
 > = {
   info: {
-    surface: 'clay-alert-info',
-    emblem: 'clay-emblem-info',
+    surface: 'kt-alert-info',
+    badgeBg: 'bg-[#2563eb] text-[#ffffff]',
     icon: 'bx-info-circle',
   },
   success: {
-    surface: 'clay-alert-success',
-    emblem: 'clay-emblem-success',
+    surface: 'kt-alert-success',
+    badgeBg: 'bg-[#15803d] text-[#ffffff]',
     icon: 'bx-check',
   },
   warning: {
-    surface: 'clay-alert-warning',
-    emblem: 'clay-emblem-warning',
+    surface: 'kt-alert-warning',
+    badgeBg: 'bg-[#d97706] text-[#ffffff]',
     icon: 'bx-error',
   },
   error: {
-    surface: 'clay-alert-error',
-    emblem: 'clay-emblem-error',
+    surface: 'kt-alert-error',
+    badgeBg: 'bg-[#e11d48] text-[#ffffff]',
     icon: 'bx-error-circle',
   },
 };
@@ -51,7 +51,7 @@ export function Alert({
     <div
       role={role}
       className={cn(
-        'clay-alert flex flex-col sm:flex-row sm:items-start gap-3.5 p-4 sm:p-5',
+        'kt-alert flex flex-col sm:flex-row sm:items-start gap-3.5 p-4 sm:p-5',
         cfg.surface,
         className,
       )}
@@ -59,8 +59,8 @@ export function Alert({
       <span
         aria-hidden="true"
         className={cn(
-          'inline-flex items-center justify-center w-9 h-9 rounded-[12px] shrink-0 border border-[var(--clay-border-colored)]',
-          cfg.emblem,
+          'inline-flex items-center justify-center w-9 h-9 rounded-[10px] border-2 border-[var(--ink-border)] shrink-0',
+          cfg.badgeBg,
         )}
       >
         <i className={cn('bx text-[1.2rem]', cfg.icon)} />

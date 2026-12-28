@@ -119,18 +119,12 @@ export function HomePage() {
                 <div className="flex items-center gap-3 min-w-0">
                   <span
                     aria-hidden="true"
-                    style={
+                    style={{ boxShadow: 'var(--shadow-control-sm)' }}
+                    className={
                       tool.privacyMode === 'browser'
-                        ? {
-                            background: 'var(--clay-btn-success)',
-                            boxShadow: 'var(--shadow-clay-btn-success)',
-                          }
-                        : {
-                            background: 'var(--clay-btn-primary)',
-                            boxShadow: 'var(--shadow-clay-btn-primary)',
-                          }
+                        ? 'inline-flex items-center justify-center w-11 h-11 rounded-[12px] border-2 border-[var(--ink-border)] bg-[#15803d] text-[#ffffff] shrink-0'
+                        : 'inline-flex items-center justify-center w-11 h-11 rounded-[12px] border-2 border-[var(--ink-border)] bg-[#2563eb] text-[#ffffff] shrink-0'
                     }
-                    className="inline-flex items-center justify-center w-11 h-11 rounded-[14px] text-[#ffffff] shrink-0"
                   >
                     <i className={`bx ${tool.icon} text-[1.35rem]`} />
                   </span>

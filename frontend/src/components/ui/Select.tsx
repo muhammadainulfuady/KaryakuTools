@@ -1,10 +1,5 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from 'react';
+import { Select as BaseSelect } from '@base-ui/react/select';
+import { useId } from 'react';
 import { cn } from '../../utils/cn';
 
 export interface SelectOption {
@@ -27,9 +22,8 @@ export interface SelectProps {
 }
 
 /**
- * Custom accessible Claymorphism 3D Dropdown Listbox.
- * Menggantikan popup <select> bawaan OS agar dropdown ikut memiliki kedalaman 3D,
- * sudut membulat halus, dan dukungan keyboard penuh (ArrowUp/Down, Enter, Space, Escape).
+ * Custom accessible Dropdown berbasis @base-ui/react/select + Floating UI.
+ * Menggantikan popup bawaan browser dengan menu Soft Tactile Matte yang rapi dan responsif.
  */
 export function Select({
   label,
@@ -46,210 +40,95 @@ export function Select({
   const autoId = useId();
   const triggerId = id ?? autoId;
   const labelId = `${triggerId}-label`;
-  const listboxId = `${triggerId}-listbox`;
   const errorId = error ? `${triggerId}-error` : undefined;
   const hintId = hint ? `${triggerId}-hint` : undefined;
   const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
 
-  const [open, setOpen] = useState(false);
-  const [highlightedIndex, setHighlightedIndex] = useState<number>(() =>
-    Math.max(
-      0,
-      options.findIndex((o) => o.value === value && !o.disabled),
-    ),
-  );
-
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-
   const selectedOption = options.find((o) => o.value === value);
 
-  useEffect(() => {
-    if (!open) return;
-
-    function handleOutsideClick(e: MouseEvent) {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, [open]);
-
-  function findNextEnabledIndex(start: number, direction: 1 | -1): number {
-    if (options.length === 0) return -1;
-    let idx = start;
-    for (let step = 0; step < options.length; step++) {
-      idx = (idx + direction + options.length) % options.length;
-      if (!options[idx]?.disabled) {
-        return idx;
-      }
-    }
-    return -1;
-  }
-
-  function openMenu() {
-    if (disabled) return;
-    const currentIdx = options.findIndex((o) => o.value === value && !o.disabled);
-    setHighlightedIndex(currentIdx >= 0 ? currentIdx : findNextEnabledIndex(-1, 1));
-    setOpen(true);
-  }
-
-  function selectIndex(idx: number) {
-    const opt = options[idx];
-    if (!opt || opt.disabled) return;
-    onChange(opt.value);
-    setOpen(false);
-    triggerRef.current?.focus();
-  }
-
-  function handleKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
-    if (disabled) return;
-
-    if (!open) {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openMenu();
-      }
-      return;
-    }
-
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      setOpen(false);
-      triggerRef.current?.focus();
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      const next = findNextEnabledIndex(highlightedIndex, 1);
-      if (next >= 0) setHighlightedIndex(next);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      const prev = findNextEnabledIndex(highlightedIndex, -1);
-      if (prev >= 0) setHighlightedIndex(prev);
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      const first = findNextEnabledIndex(-1, 1);
-      if (first >= 0) setHighlightedIndex(first);
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      const last = findNextEnabledIndex(0, -1);
-      if (last >= 0) setHighlightedIndex(last);
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      selectIndex(highlightedIndex);
-    } else if (e.key === 'Tab') {
-      setOpen(false);
-    }
-  }
-
   return (
-    <div ref={wrapperRef} className={cn('flex flex-col gap-2 min-w-0', className)}>
+    <div className={cn('flex flex-col gap-2 min-w-0', className)}>
       <label
         id={labelId}
         htmlFor={triggerId}
-        className="text-[0.875rem] font-semibold text-[var(--text-primary)]"
+        className="text-[0.875rem] font-bold text-[var(--text-primary)]"
       >
         {label}
       </label>
 
-      <div className="relative">
-        <button
-          ref={triggerRef}
+      <BaseSelect.Root
+        value={value}
+        disabled={disabled}
+        onValueChange={(nextValue) => {
+          if (typeof nextValue === 'string') {
+            onChange(nextValue);
+          }
+        }}
+      >
+        <BaseSelect.Trigger
           id={triggerId}
-          type="button"
-          role="combobox"
-          disabled={disabled}
           aria-labelledby={labelId}
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-controls={listboxId}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
-          onClick={() => (open ? setOpen(false) : openMenu())}
-          onKeyDown={handleKeyDown}
           className={cn(
-            error ? 'clay-recessed-error' : 'clay-recessed',
-            'w-full min-h-12 flex items-center justify-between gap-3 rounded-[var(--radius-control)] px-3.5 py-2.5 text-left text-[0.9375rem] transition-all duration-150',
-            open && 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/25',
-            disabled && 'opacity-60',
+            error ? 'kt-field-error-box' : 'kt-field',
+            'w-full min-h-12 flex items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[0.9375rem]',
+            'data-[popup-open]:border-[var(--accent-primary)] data-[popup-open]:shadow-[3px_3px_0px_var(--accent-primary)]',
+            disabled && 'opacity-55',
           )}
         >
           <span
             className={cn(
               'truncate',
               selectedOption
-                ? 'text-[var(--text-primary)] font-medium'
+                ? 'text-[var(--text-primary)] font-semibold'
                 : 'text-[var(--text-muted)]',
             )}
           >
             {selectedOption ? selectedOption.label : placeholder}
           </span>
-          <i
-            className={cn(
-              'bx bx-chevron-down text-[1.25rem] text-[var(--text-secondary)] shrink-0 transition-transform duration-150',
-              open && 'rotate-180',
-            )}
-            aria-hidden="true"
-          />
-        </button>
+          <BaseSelect.Icon className="inline-flex shrink-0 text-[var(--text-secondary)]">
+            <i className="bx bx-chevron-down text-[1.25rem]" aria-hidden="true" />
+          </BaseSelect.Icon>
+        </BaseSelect.Trigger>
 
-        {open && (
-          <ul
-            id={listboxId}
-            role="listbox"
-            aria-labelledby={labelId}
-            style={{
-              background: 'var(--clay-card-ceramic)',
-              boxShadow: 'var(--shadow-clay-popover)',
-            }}
-            className="absolute left-0 right-0 top-full mt-2 z-40 list-none m-0 p-1.5 rounded-[20px] border-[1.5px] border-[var(--clay-border-light)] max-h-64 overflow-y-auto space-y-1"
-          >
-            {options.map((option, index) => {
-              const isSelected = option.value === value;
-              const isHighlighted = index === highlightedIndex;
-              return (
-                <li
+        <BaseSelect.Portal>
+          <BaseSelect.Positioner sideOffset={8} alignItemWithTrigger={false} className="z-50">
+            <BaseSelect.Popup className="kt-popover min-w-[var(--anchor-width)] max-h-64 overflow-y-auto p-1.5 space-y-1 outline-none">
+              {options.map((option) => (
+                <BaseSelect.Item
                   key={option.value}
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-disabled={option.disabled || undefined}
-                  onMouseEnter={() => {
-                    if (!option.disabled) setHighlightedIndex(index);
-                  }}
-                  onClick={() => selectIndex(index)}
+                  value={option.value}
+                  disabled={option.disabled}
                   className={cn(
-                    'flex items-center justify-between gap-2 min-h-11 px-3.5 py-2 rounded-[13px] text-[0.9375rem] transition-all duration-150 select-none',
-                    option.disabled
-                      ? 'opacity-45 cursor-not-allowed text-[var(--text-muted)]'
-                      : 'cursor-pointer',
-                    isSelected
-                      ? 'clay-btn-primary font-semibold'
-                      : isHighlighted
-                        ? 'bg-[var(--bg-hover)] text-[var(--text-primary)] font-medium'
-                        : 'text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]',
+                    'flex items-center justify-between gap-2 min-h-11 px-3.5 py-2 rounded-[10px] text-[0.9375rem] font-medium outline-none select-none transition-colors duration-100',
+                    'text-[var(--text-primary)] data-[highlighted]:bg-[var(--bg-subtle)]',
+                    'data-[selected]:bg-[#2563eb] data-[selected]:text-[#ffffff] data-[selected]:font-bold data-[selected]:border-[1.5px] data-[selected]:border-[var(--ink-border)]',
+                    'data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed',
                   )}
                 >
-                  <span className="truncate">{option.label}</span>
-                  {isSelected && (
-                    <i className="bx bx-check text-[1.2rem] shrink-0" aria-hidden="true" />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+                  <BaseSelect.ItemText className="truncate">
+                    {option.label}
+                  </BaseSelect.ItemText>
+                  <BaseSelect.ItemIndicator className="inline-flex shrink-0">
+                    <i className="bx bx-check text-[1.2rem]" aria-hidden="true" />
+                  </BaseSelect.ItemIndicator>
+                </BaseSelect.Item>
+              ))}
+            </BaseSelect.Popup>
+          </BaseSelect.Positioner>
+        </BaseSelect.Portal>
+      </BaseSelect.Root>
 
       {error && (
         <div
           id={errorId}
           role="alert"
-          className="clay-field-error flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-semibold text-[var(--status-error)]"
+          className="kt-error-banner flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-bold text-[var(--status-error)]"
         >
           <span
             aria-hidden="true"
-            className="clay-emblem-error inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0"
+            className="inline-flex items-center justify-center w-6 h-6 rounded-[7px] bg-[#e11d48] text-[#ffffff] border border-[var(--ink-border)] shrink-0"
           >
             <i className="bx bx-error-circle text-[0.95rem]" />
           </span>

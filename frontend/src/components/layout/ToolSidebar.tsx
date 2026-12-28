@@ -39,11 +39,11 @@ function SidebarNavItem({
       aria-label={collapsed ? label : undefined}
       title={collapsed ? label : undefined}
       className={cn(
-        'relative flex items-center gap-3 min-h-11 rounded-[14px] text-[0.875rem] no-underline transition-all duration-150',
+        'relative flex items-center gap-3 min-h-11 rounded-[12px] text-[0.875rem] no-underline transition-all duration-100',
         collapsed ? 'justify-center px-2' : 'px-3',
         active
-          ? 'clay-btn-primary font-semibold'
-          : 'text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] border border-transparent',
+          ? 'kt-btn kt-btn-primary font-bold'
+          : 'text-[var(--text-secondary)] font-semibold hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] border-2 border-transparent',
       )}
     >
       <i className={cn('bx text-[1.2rem] shrink-0', icon)} aria-hidden="true" />

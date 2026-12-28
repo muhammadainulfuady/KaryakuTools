@@ -22,18 +22,18 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'clay-btn-primary',
-  success: 'clay-btn-success',
-  secondary: 'clay-btn-secondary',
-  outline: 'clay-btn-outline',
-  ghost: 'clay-btn-ghost',
-  danger: 'clay-btn-danger',
+  primary: 'kt-btn kt-btn-primary',
+  success: 'kt-btn kt-btn-success',
+  secondary: 'kt-btn kt-btn-secondary',
+  outline: 'kt-btn kt-btn-outline',
+  ghost: 'kt-btn kt-btn-ghost',
+  danger: 'kt-btn kt-btn-danger',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-11 px-4 text-[0.875rem] rounded-[var(--radius-control)] gap-1.5',
-  md: 'min-h-11 px-5 text-[0.9375rem] rounded-[var(--radius-control)] gap-2',
-  lg: 'min-h-12 px-6 text-[1rem] rounded-[var(--radius-control)] gap-2',
+  sm: 'min-h-11 px-4 text-[0.875rem] gap-1.5',
+  md: 'min-h-11 px-5 text-[0.9375rem] gap-2',
+  lg: 'min-h-12 px-6 text-[1rem] gap-2',
 };
 
 export function Button({
@@ -58,8 +58,8 @@ export function Button({
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={cn(
-        'clay-btn inline-flex items-center justify-center font-semibold select-none whitespace-nowrap',
-        'disabled:opacity-55',
+        'inline-flex items-center justify-center font-bold select-none whitespace-nowrap',
+        'disabled:opacity-50',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         fullWidth && 'w-full',

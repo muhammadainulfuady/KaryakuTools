@@ -61,9 +61,7 @@ export function FileDropzone({
 
   function handleDragOver(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
-    if (!disabled) {
-      setIsDragging(true);
-    }
+    if (!disabled) setIsDragging(true);
   }
 
   function handleDragLeave(e: DragEvent<HTMLDivElement>) {
@@ -79,34 +77,31 @@ export function FileDropzone({
   }
 
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn('flex flex-col gap-2.5', className)}>
       <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'clay-recessed flex flex-col items-center justify-center text-center gap-3 p-6 sm:p-8 rounded-[var(--radius-card)] border-2 border-dashed transition-colors duration-150',
+          'flex flex-col items-center justify-center text-center gap-3 p-6 sm:p-8 rounded-[var(--radius-card)] border-2 border-dashed transition-colors duration-150',
           isDragging
-            ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
+            ? 'border-[#2563eb] bg-[var(--surface-sky)]'
             : displayedError
-              ? 'border-[var(--status-error)] bg-[var(--status-error-bg)]/50'
-              : 'border-[var(--border-strong)]',
-          disabled && 'opacity-60',
+              ? 'border-[var(--status-error-fill)] bg-[var(--status-error-bg)]'
+              : 'border-[var(--ink-border)] bg-[var(--bg-subtle)]',
+          disabled && 'opacity-55',
         )}
       >
         <span
           aria-hidden="true"
-          style={{
-            background: 'var(--clay-btn-secondary)',
-            boxShadow: 'var(--shadow-clay-btn-secondary)',
-          }}
-          className="inline-flex items-center justify-center w-14 h-14 rounded-[18px] border border-[var(--clay-border-light)] text-[var(--accent-primary)]"
+          style={{ boxShadow: 'var(--shadow-control-sm)' }}
+          className="inline-flex items-center justify-center w-13 h-13 rounded-[14px] border-2 border-[var(--ink-border)] bg-[var(--surface-sky)] text-[var(--accent-primary)]"
         >
-          <i className="bx bx-cloud-upload text-[1.85rem]" />
+          <i className="bx bx-cloud-upload text-[1.75rem]" />
         </span>
 
         <div className="space-y-1 max-w-md">
-          <p className="text-[0.9375rem] font-semibold text-[var(--text-primary)] m-0">
+          <p className="text-[0.9375rem] font-bold text-[var(--text-primary)] m-0">
             {title}
           </p>
           <p className="text-[0.8125rem] text-[var(--text-muted)] m-0">
@@ -137,11 +132,11 @@ export function FileDropzone({
       {displayedError && (
         <div
           role="alert"
-          className="clay-field-error flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-semibold text-[var(--status-error)]"
+          className="kt-error-banner flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-bold text-[var(--status-error)]"
         >
           <span
             aria-hidden="true"
-            className="clay-emblem-error inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0"
+            className="inline-flex items-center justify-center w-6 h-6 rounded-[7px] bg-[#e11d48] text-[#ffffff] border border-[var(--ink-border)] shrink-0"
           >
             <i className="bx bx-error-circle text-[0.95rem]" />
           </span>

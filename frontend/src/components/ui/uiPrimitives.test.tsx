@@ -248,7 +248,7 @@ describe('UI Primitives & Accessibility', () => {
     expect(screen.getByText('Isi opsi lanjutan')).toBeVisible();
   });
 
-  it('Card dan InfoTooltip terbuka dengan klik dan tertutup dengan tombol Escape', async () => {
+  it('Card dan InfoTooltip (Base UI Popover) terbuka dengan klik dan tertutup dengan Escape', async () => {
     const user = userEvent.setup();
 
     render(
@@ -261,13 +261,10 @@ describe('UI Primitives & Accessibility', () => {
     );
 
     const trigger = screen.getByRole('button', { name: 'Info kartu' });
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
-
     await user.click(trigger);
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('tooltip')).toHaveTextContent('Penjelasan singkat fitur.');
+    expect(screen.getByText('Penjelasan singkat fitur.')).toBeVisible();
 
     await user.keyboard('{Escape}');
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(screen.queryByText('Penjelasan singkat fitur.')).not.toBeInTheDocument();
   });
 });

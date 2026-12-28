@@ -36,17 +36,17 @@ export function Textarea({
         : 0;
 
   return (
-    <div className="flex flex-col gap-1.5 min-w-0">
+    <div className="flex flex-col gap-2 min-w-0">
       <div className="flex items-baseline justify-between gap-2">
         <label
           htmlFor={textareaId}
-          className="text-[0.875rem] font-semibold text-[var(--text-primary)]"
+          className="text-[0.875rem] font-bold text-[var(--text-primary)]"
         >
           {label}
         </label>
         {showCount && (
           <span
-            className="text-[0.8125rem] text-[var(--text-muted)] font-mono-data"
+            className="text-[0.8125rem] font-semibold text-[var(--text-muted)] font-mono-data"
             aria-live="polite"
           >
             {maxLength ? `${currentLength} / ${maxLength}` : `${currentLength} karakter`}
@@ -64,10 +64,9 @@ export function Textarea({
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={describedBy}
         className={cn(
-          error ? 'clay-recessed-error' : 'clay-recessed',
-          'w-full min-w-0 rounded-[var(--radius-control)] px-3.5 py-2.5 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all duration-150 resize-y',
-          'focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/25 focus:outline-none',
-          disabled && 'opacity-60',
+          error ? 'kt-field-error-box' : 'kt-field',
+          'w-full min-w-0 px-3.5 py-2.5 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] resize-y focus:outline-none',
+          disabled && 'opacity-55',
           className,
         )}
         {...rest}
@@ -77,11 +76,11 @@ export function Textarea({
         <div
           id={errorId}
           role="alert"
-          className="clay-field-error flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-semibold text-[var(--status-error)]"
+          className="kt-error-banner flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-bold text-[var(--status-error)]"
         >
           <span
             aria-hidden="true"
-            className="clay-emblem-error inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0"
+            className="inline-flex items-center justify-center w-6 h-6 rounded-[7px] bg-[#e11d48] text-[#ffffff] border border-[var(--ink-border)] shrink-0"
           >
             <i className="bx bx-error-circle text-[0.95rem]" />
           </span>
