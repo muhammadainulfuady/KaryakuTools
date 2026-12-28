@@ -89,7 +89,8 @@ export interface AppTranslations {
   footer: {
     tagline: string;
     downloaderHeading: string;
-    converterHeading: string;
+    mediaHeading: string;
+    utilitiesHeading: string;
     infoHeading: string;
     allTools: string;
     github: string;
@@ -204,7 +205,8 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       tagline:
         'Free, open-source daily web utilities built for speed and privacy. No sign-up, no tracking.',
       downloaderHeading: 'Downloader',
-      converterHeading: 'Converters & Tools',
+      mediaHeading: 'Media & Photo',
+      utilitiesHeading: 'Utilities',
       infoHeading: 'Project',
       allTools: 'All 9 Tools',
       github: 'GitHub Repository',
@@ -317,7 +319,8 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       tagline:
         'Kumpulan alat web harian gratis dan open-source yang cepat serta ramah privasi. Tanpa login, tanpa pelacakan.',
       downloaderHeading: 'Downloader',
-      converterHeading: 'Converter & Alat',
+      mediaHeading: 'Media & Foto',
+      utilitiesHeading: 'Utilitas',
       infoHeading: 'Informasi',
       allTools: 'Semua 9 Alat',
       github: 'Repositori GitHub',
