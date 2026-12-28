@@ -126,7 +126,9 @@ export function TopNavbar() {
 
           {/* Language Switcher (Desktop) + Mobile Menu */}
           <div className="flex items-center gap-2 shrink-0">
-            <LanguageSwitcher className="hidden md:inline-flex" />
+            <div className="hidden md:flex">
+              <LanguageSwitcher />
+            </div>
 
             <button
               ref={menuButtonRef}
