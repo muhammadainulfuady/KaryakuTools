@@ -69,6 +69,14 @@ export interface AppTranslations {
     creatorAfterName: string;
     githubButton: string;
     privacyButton: string;
+    logoMeaningTitle: string;
+    logoMeaningLead: string;
+    logoPoint1Lead: string;
+    logoPoint1Text: string;
+    logoPoint2Lead: string;
+    logoPoint2Text: string;
+    logoPoint3Lead: string;
+    logoPoint3Text: string;
   };
   privacy: {
     docTitle: string;
@@ -180,6 +188,18 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
         'as a free public web utility to help students, creators, and everyday users finish digital tasks faster and more safely.',
       githubButton: 'Creator on GitHub',
       privacyButton: 'Read Privacy Policy',
+      logoMeaningTitle: 'Meaning Behind the Logo',
+      logoMeaningLead:
+        'Our logo reflects the spirit of KaryakuTools: fast, approachable, and built to protect your privacy.',
+      logoPoint1Lead: 'Letter K with an upward-right arrow:',
+      logoPoint1Text:
+        'stands for KaryakuTools and instant action: shorten links, download videos, or convert files without friction.',
+      logoPoint2Lead: 'Mint green accent dot:',
+      logoPoint2Text:
+        'symbolizes safety, clarity, and privacy-first processing right on your own device.',
+      logoPoint3Lead: 'Bold cobalt blue tactile tile:',
+      logoPoint3Text:
+        'represents reliability and a playful, easy-to-press utility workspace anyone can use right away.',
     },
     privacy: {
       docTitle: 'Privacy & Security | KaryakuTools',
@@ -294,6 +314,18 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
         'sebagai layanan utilitas web gratis untuk membantu pelajar, kreator, dan pengguna sehari-hari menyelesaikan tugas digital dengan lebih cepat dan aman.',
       githubButton: 'Profil GitHub Pembuat',
       privacyButton: 'Baca Kebijakan Privasi',
+      logoMeaningTitle: 'Makna di Balik Logo',
+      logoMeaningLead:
+        'Logo KaryakuTools dirancang sederhana agar langsung menggambarkan karakter utama platform ini: cepat, ramah, dan menjaga privasi.',
+      logoPoint1Lead: 'Huruf K berujung panah ke kanan atas:',
+      logoPoint1Text:
+        'melambangkan KaryakuTools sekaligus aksi cepat untuk memperpendek tautan, mengunduh video, dan mengolah file tanpa ribet.',
+      logoPoint2Lead: 'Titik aksen hijau mint:',
+      logoPoint2Text:
+        'melambangkan rasa aman, jernih, dan pemrosesan langsung di perangkat Anda sendiri.',
+      logoPoint3Lead: 'Kotak biru kobalt yang tegas:',
+      logoPoint3Text:
+        'menggambarkan ruang kerja utilitas yang andal, mudah dipakai, dan siap membantu siapa saja kapan pun dibutuhkan.',
     },
     privacy: {
       docTitle: 'Privasi & Keamanan | KaryakuTools',

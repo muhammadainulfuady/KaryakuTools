@@ -188,7 +188,7 @@ describe('createApp (Health, Error Handling & Short URL HTTP)', () => {
     });
     expect(notFoundHtml.status).toBe(302);
     expect(notFoundHtml.headers.get('location')).toBe(
-      'https://karyakutools.com/tools/short-url?notFound=tidak_ada_123',
+      'https://karyakutools.com/short-url?notFound=tidak_ada_123',
     );
   });
 

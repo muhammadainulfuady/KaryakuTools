@@ -5,16 +5,36 @@ import { Skeleton } from './components/ui';
 import { TOOLS_CATALOG } from './data/toolsCatalog';
 import { LanguageProvider } from './i18n';
 import { AboutPage } from './pages/AboutPage';
+import { CapCutDownloaderPage } from './pages/CapCutDownloaderPage';
 import { CategoryToolsPage } from './pages/CategoryToolsPage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PasswordGenPage } from './pages/PasswordGenPage';
 import { PrivacyPage } from './pages/PrivacyPage';
-import { ToolPlaceholderPage } from './pages/ToolPlaceholderPage';
+import { ShortUrlPage } from './pages/ShortUrlPage';
+import { TikTokDownloaderPage } from './pages/TikTokDownloaderPage';
+import { YouTubeDownloaderPage } from './pages/YouTubeDownloaderPage';
 
 const ComponentShowcasePage = lazy(() =>
   import('./pages/ComponentShowcasePage').then((mod) => ({
     default: mod.ComponentShowcasePage,
   })),
+);
+
+const QrCodePage = lazy(() =>
+  import('./pages/QrCodePage').then((mod) => ({ default: mod.QrCodePage })),
+);
+
+const VideoToMp3Page = lazy(() =>
+  import('./pages/VideoToMp3Page').then((mod) => ({ default: mod.VideoToMp3Page })),
+);
+
+const RemoveBgPage = lazy(() =>
+  import('./pages/RemoveBgPage').then((mod) => ({ default: mod.RemoveBgPage })),
+);
+
+const UpscalerPage = lazy(() =>
+  import('./pages/UpscalerPage').then((mod) => ({ default: mod.UpscalerPage })),
 );
 
 function RouteLoadingFallback() {
@@ -76,18 +96,79 @@ export function AppRoutes() {
           }
         />
 
-        {/* Rute langsung per alat (/youtube, /tiktok, /capcut, /short-url, dst.) */}
-        {TOOLS_CATALOG.map((tool) => (
-          <Route
-            key={tool.id}
-            path={tool.path}
-            element={
-              <AppShell>
-                <ToolPlaceholderPage tool={tool} />
-              </AppShell>
-            }
-          />
-        ))}
+        {/* 9 Rute Alat Interaktif Langsung */}
+        <Route
+          path="/short-url"
+          element={
+            <AppShell>
+              <ShortUrlPage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/youtube"
+          element={
+            <AppShell>
+              <YouTubeDownloaderPage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/tiktok"
+          element={
+            <AppShell>
+              <TikTokDownloaderPage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/capcut"
+          element={
+            <AppShell>
+              <CapCutDownloaderPage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/password"
+          element={
+            <AppShell>
+              <PasswordGenPage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/qr-code"
+          element={
+            <AppShell>
+              <QrCodePage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/video-to-mp3"
+          element={
+            <AppShell>
+              <VideoToMp3Page />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/remove-bg"
+          element={
+            <AppShell>
+              <RemoveBgPage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/upscale"
+          element={
+            <AppShell>
+              <UpscalerPage />
+            </AppShell>
+          }
+        />
 
         {/* Redirect kompatibilitas untuk rute lama /tools/* */}
         {TOOLS_CATALOG.map((tool) => (

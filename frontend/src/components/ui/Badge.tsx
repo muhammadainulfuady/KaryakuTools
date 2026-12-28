@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../utils/cn';
 
-export type BadgeVariant = 'browser' | 'server' | 'neutral' | 'success' | 'warning';
+export type BadgeVariant =
+  | 'browser'
+  | 'server'
+  | 'neutral'
+  | 'success'
+  | 'warning'
+  | 'info'
+  | 'error';
 
 export interface BadgeProps {
   variant?: BadgeVariant;
@@ -16,6 +23,8 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   neutral: 'bg-[var(--bg-surface)] text-[var(--text-primary)]',
   success: 'bg-[var(--status-success-bg)] text-[var(--status-success)]',
   warning: 'bg-[var(--status-warning-bg)] text-[var(--status-warning)]',
+  info: 'bg-[var(--status-info-bg)] text-[var(--status-info)]',
+  error: 'bg-[var(--status-error-bg)] text-[var(--status-error)]',
 };
 
 export function Badge({

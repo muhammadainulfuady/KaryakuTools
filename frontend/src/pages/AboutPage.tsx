@@ -55,6 +55,38 @@ export function AboutPage() {
         </Card>
       </div>
 
+      <Card variant="ceramic" padding="md" className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+          <BrandLogo size={64} className="shrink-0" />
+          <div className="space-y-2 min-w-0">
+            <h2 className="m-0">{t.about.logoMeaningTitle}</h2>
+            <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0 leading-relaxed">
+              {t.about.logoMeaningLead}
+            </p>
+            <ul className="list-none p-0 m-0 space-y-2 pt-1">
+              <li className="text-[0.9375rem] text-[var(--text-secondary)] text-justify leading-relaxed">
+                <strong className="text-[var(--text-primary)]">
+                  {t.about.logoPoint1Lead}
+                </strong>{' '}
+                {t.about.logoPoint1Text}
+              </li>
+              <li className="text-[0.9375rem] text-[var(--text-secondary)] text-justify leading-relaxed">
+                <strong className="text-[var(--text-primary)]">
+                  {t.about.logoPoint2Lead}
+                </strong>{' '}
+                {t.about.logoPoint2Text}
+              </li>
+              <li className="text-[0.9375rem] text-[var(--text-secondary)] text-justify leading-relaxed">
+                <strong className="text-[var(--text-primary)]">
+                  {t.about.logoPoint3Lead}
+                </strong>{' '}
+                {t.about.logoPoint3Text}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </Card>
+
       <Card variant="butter" padding="md" className="space-y-3.5">
         <h2 className="m-0">{t.about.creatorTitle}</h2>
         <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0 leading-relaxed max-w-3xl">
@@ -66,7 +98,7 @@ export function AboutPage() {
           <a
             href="https://github.com/muhammadainulfuady"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="no-underline w-full sm:w-auto"
           >
             <Button

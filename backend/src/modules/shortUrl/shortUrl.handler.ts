@@ -46,7 +46,7 @@ export function createShortUrlRedirectHandler(
 
         if (prefersHtml) {
           return c.redirect(
-            `${cleanFrontendUrl}/tools/short-url?notFound=${encodeURIComponent(code)}`,
+            `${cleanFrontendUrl}/short-url?notFound=${encodeURIComponent(code)}`,
             302,
           );
         }

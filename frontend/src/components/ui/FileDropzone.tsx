@@ -21,6 +21,29 @@ function formatSize(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
+function matchesAcceptSpec(file: File, accept: string): boolean {
+  const tokens = accept
+    .split(',')
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
+  if (tokens.length === 0) return true;
+
+  const fileName = file.name.toLowerCase();
+  const mime = (file.type || '').toLowerCase();
+
+  return tokens.some((token) => {
+    if (token === '*/*') return true;
+    if (token.startsWith('.')) {
+      return fileName.endsWith(token);
+    }
+    if (token.endsWith('/*')) {
+      const prefix = token.slice(0, -1);
+      return mime.startsWith(prefix);
+    }
+    return mime === token;
+  });
+}
+
 export function FileDropzone({
   accept,
   maxSizeBytes,
@@ -41,6 +64,11 @@ export function FileDropzone({
 
   function processFile(file: File | undefined) {
     if (!file || disabled) return;
+
+    if (!matchesAcceptSpec(file, accept)) {
+      setLocalError('Format file tidak didukung. Pilih file dengan format yang sesuai.');
+      return;
+    }
 
     if (file.size > maxSizeBytes) {
       setLocalError(

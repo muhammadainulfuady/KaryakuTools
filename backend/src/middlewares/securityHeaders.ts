@@ -18,6 +18,7 @@ export function createSecurityHeadersMiddleware(
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('X-Frame-Options', 'DENY');
     c.header('Referrer-Policy', 'no-referrer');
+    c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
     c.header(
       'Permissions-Policy',
       'camera=(), microphone=(), geolocation=(), payment=()',
