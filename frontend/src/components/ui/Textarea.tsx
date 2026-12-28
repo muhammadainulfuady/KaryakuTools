@@ -40,7 +40,7 @@ export function Textarea({
       <div className="flex items-baseline justify-between gap-2">
         <label
           htmlFor={textareaId}
-          className="text-[0.875rem] font-medium text-[var(--text-primary)]"
+          className="text-[0.875rem] font-semibold text-[var(--text-primary)]"
         >
           {label}
         </label>
@@ -64,10 +64,10 @@ export function Textarea({
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={describedBy}
         className={cn(
-          'w-full min-w-0 rounded-[var(--radius-sm)] border bg-[var(--bg-surface)] px-3 py-2.5 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 resize-y',
+          'clay-recessed w-full min-w-0 rounded-[var(--radius-control)] px-3.5 py-2.5 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 resize-y',
           'focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/25 focus:outline-none',
-          error ? 'border-[var(--status-error)]' : 'border-[var(--border-strong)]',
-          disabled && 'opacity-60 bg-[var(--bg-subtle)]',
+          error && 'border-[var(--status-error)]',
+          disabled && 'opacity-60',
           className,
         )}
         {...rest}
@@ -77,7 +77,7 @@ export function Textarea({
         <p
           id={errorId}
           role="alert"
-          className="flex items-start gap-1.5 text-[0.8125rem] font-medium text-[var(--status-error)]"
+          className="flex items-start gap-1.5 text-[0.8125rem] font-medium text-[var(--status-error)] m-0"
         >
           <i className="bx bx-error-circle text-[1rem] mt-0.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -85,7 +85,7 @@ export function Textarea({
       )}
 
       {hint && !error && (
-        <p id={hintId} className="text-[0.8125rem] text-[var(--text-muted)]">
+        <p id={hintId} className="text-[0.8125rem] text-[var(--text-muted)] m-0">
           {hint}
         </p>
       )}

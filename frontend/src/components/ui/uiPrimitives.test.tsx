@@ -6,10 +6,12 @@ import {
   Badge,
   BeforeAfterSlider,
   Button,
+  Card,
   CopyButton,
   Disclosure,
   EmptyState,
   FileDropzone,
+  InfoTooltip,
   Input,
   ProgressBar,
   Select,
@@ -242,5 +244,28 @@ describe('UI Primitives & Accessibility', () => {
 
     await user.click(screen.getByText('Opsi Lanjutan'));
     expect(screen.getByText('Isi opsi lanjutan')).toBeVisible();
+  });
+
+  it('Card dan InfoTooltip terbuka dengan klik dan tertutup dengan tombol Escape', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Card variant="ocean">
+        <InfoTooltip
+          label="Info kartu"
+          content="Penjelasan singkat fitur."
+        />
+      </Card>,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Info kartu' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Penjelasan singkat fitur.');
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 });

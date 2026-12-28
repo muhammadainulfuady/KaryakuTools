@@ -9,7 +9,7 @@ export function Skeleton({ className }: SkeletonProps) {
     <div
       aria-hidden="true"
       className={cn(
-        'rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] border border-[var(--border-default)]/50',
+        'clay-recessed rounded-[12px] opacity-80',
         className,
       )}
     />

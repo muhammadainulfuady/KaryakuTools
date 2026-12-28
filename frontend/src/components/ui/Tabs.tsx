@@ -55,7 +55,7 @@ export function Tabs({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex flex-wrap items-center gap-1.5 p-1 rounded-[var(--radius-md)] bg-[var(--bg-subtle)] border border-[var(--border-default)] max-w-full',
+        'clay-recessed inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-[var(--radius-control)] max-w-full',
         className,
       )}
     >
@@ -75,10 +75,10 @@ export function Tabs({
             onClick={() => onChange(item.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={cn(
-              'inline-flex items-center justify-center gap-2 min-h-11 px-3.5 rounded-[var(--radius-sm)] text-[0.875rem] font-medium transition-colors duration-150',
+              'clay-btn inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-[12px] text-[0.875rem] font-semibold',
               isActive
-                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)] border border-[var(--border-default)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-transparent',
+                ? 'clay-btn-primary'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]/70 border border-transparent',
             )}
           >
             {item.icon && (
@@ -86,7 +86,14 @@ export function Tabs({
             )}
             <span>{item.label}</span>
             {item.count !== undefined && (
-              <span className="text-[0.75rem] font-mono-data px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+              <span
+                className={cn(
+                  'text-[0.75rem] font-mono-data px-1.5 py-0.5 rounded-[var(--radius-full)]',
+                  isActive
+                    ? 'bg-[#ffffff]/20 text-[#ffffff]'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
+                )}
+              >
                 {item.count}
               </span>
             )}

@@ -16,7 +16,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
       aria-pressed={isDark}
       className={cn(
-        'inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[0.875rem] font-medium hover:bg-[var(--bg-subtle)] active:bg-[var(--bg-hover)] transition-colors duration-150',
+        'clay-btn clay-btn-outline inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3.5 rounded-[var(--radius-control)] text-[0.875rem] font-semibold',
         className,
       )}
     >
@@ -24,7 +24,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
         className={cn('bx text-[1.15rem]', isDark ? 'bx-sun' : 'bx-moon')}
         aria-hidden="true"
       />
-      <span className="hidden sm:inline">{isDark ? 'Terang' : 'Gelap'}</span>
+      <span>{isDark ? 'Mode Terang' : 'Mode Gelap'}</span>
     </button>
   );
 }

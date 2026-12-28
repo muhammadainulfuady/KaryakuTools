@@ -83,13 +83,13 @@ export function BeforeAfterSlider({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      style={{ boxShadow: 'var(--shadow-clay-card)' }}
       className={cn(
-        'relative w-full aspect-[16/10] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-default)] select-none touch-none',
+        'relative w-full aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] border-[1.5px] border-[var(--clay-border-light)] select-none touch-none',
         checkerboard ? 'bg-checkerboard' : 'bg-[var(--bg-subtle)]',
         className,
       )}
     >
-      {/* Layer Sesudah (penuh di belakang) */}
       <img
         src={afterSrc}
         alt={afterAlt}
@@ -99,7 +99,6 @@ export function BeforeAfterSlider({
         className="absolute inset-0 w-full h-full object-cover"
       />
 
-      {/* Layer Sebelum (dipotong sesuai posisi slider) */}
       <div
         className="absolute inset-0 overflow-hidden"
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
@@ -114,15 +113,13 @@ export function BeforeAfterSlider({
         />
       </div>
 
-      {/* Label Sebelum / Sesudah */}
-      <span className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[#18181b]/85 text-[#faf9f6] text-[0.75rem] font-medium">
+      <span className="pointer-events-none absolute top-3 left-3 px-3 py-1 rounded-[var(--radius-full)] bg-[#082f49]/85 text-[#ffffff] text-[0.75rem] font-semibold">
         {beforeLabel}
       </span>
-      <span className="pointer-events-none absolute top-3 right-3 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[#18181b]/85 text-[#faf9f6] text-[0.75rem] font-medium">
+      <span className="pointer-events-none absolute top-3 right-3 px-3 py-1 rounded-[var(--radius-full)] bg-[#047857]/90 text-[#ffffff] text-[0.75rem] font-semibold">
         {afterLabel}
       </span>
 
-      {/* Garis pemisah dan handle keyboard-accessible */}
       <div
         role="slider"
         tabIndex={0}
@@ -137,13 +134,17 @@ export function BeforeAfterSlider({
       >
         <span
           aria-hidden="true"
-          className="absolute top-0 bottom-0 w-0.5 bg-[#ffffff] shadow-[var(--shadow-sm)]"
+          className="absolute top-0 bottom-0 w-0.5 bg-[#ffffff]"
         />
         <span
           aria-hidden="true"
-          className="relative inline-flex items-center justify-center w-9 h-9 rounded-[var(--radius-full)] bg-[var(--bg-surface)] text-[var(--text-primary)] border-2 border-[var(--accent-primary)] shadow-[var(--shadow-md)]"
+          style={{
+            background: 'var(--clay-btn-primary)',
+            boxShadow: 'var(--shadow-clay-btn-primary)',
+          }}
+          className="relative inline-flex items-center justify-center w-10 h-10 rounded-[var(--radius-full)] text-[#ffffff] border-2 border-[#ffffff]"
         >
-          <i className="bx bx-move-horizontal text-[1.15rem]" />
+          <i className="bx bx-move-horizontal text-[1.2rem]" />
         </span>
       </div>
     </div>

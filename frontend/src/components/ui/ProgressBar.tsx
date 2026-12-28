@@ -24,17 +24,17 @@ export function ProgressBar({
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 p-4 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-subtle)]',
+        'clay-card flex flex-col gap-3 p-4 sm:p-5',
         className,
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <i
-            className="bx bx-loader-alt kt-spin text-[1.15rem] text-[var(--accent-primary)] shrink-0"
+            className="bx bx-loader-alt kt-spin text-[1.2rem] text-[var(--accent-primary)] shrink-0"
             aria-hidden="true"
           />
-          <span className="text-[0.9375rem] font-medium text-[var(--text-primary)] truncate">
+          <span className="text-[0.9375rem] font-semibold text-[var(--text-primary)] truncate">
             {stageLabel}
           </span>
         </div>
@@ -46,33 +46,40 @@ export function ProgressBar({
             </span>
           )}
           {onCancel && (
-            <Button variant="secondary" size="sm" onClick={onCancel}>
+            <Button variant="outline" size="sm" onClick={onCancel}>
               {cancelLabel}
             </Button>
           )}
         </div>
       </div>
 
+      {/* Recessed Clay Progress Track + Glossy 3D Fill */}
       <div
         role="progressbar"
         aria-label={stageLabel}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={isIndeterminate ? undefined : clamped}
-        className="w-full h-2.5 rounded-[var(--radius-full)] bg-[var(--border-default)] overflow-hidden"
+        className="clay-recessed w-full h-3.5 rounded-[var(--radius-full)] overflow-hidden p-0.5"
       >
         {isIndeterminate ? (
-          <div className="h-full rounded-[var(--radius-full)] bg-[var(--accent-primary)] kt-progress-indeterminate" />
+          <div
+            style={{ background: 'var(--clay-btn-primary)' }}
+            className="h-full rounded-[var(--radius-full)] kt-progress-indeterminate"
+          />
         ) : (
           <div
-            className="h-full rounded-[var(--radius-full)] bg-[var(--accent-primary)] transition-[width] duration-200"
-            style={{ width: `${clamped}%` }}
+            style={{
+              width: `${clamped}%`,
+              background: 'var(--clay-btn-primary)',
+            }}
+            className="h-full rounded-[var(--radius-full)] transition-[width] duration-200"
           />
         )}
       </div>
 
       {detailText && (
-        <p className="text-[0.8125rem] text-[var(--text-muted)]">{detailText}</p>
+        <p className="text-[0.8125rem] text-[var(--text-muted)] m-0">{detailText}</p>
       )}
     </div>
   );

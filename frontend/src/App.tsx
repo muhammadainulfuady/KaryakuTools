@@ -9,20 +9,39 @@ import { ToolPlaceholderPage } from './pages/ToolPlaceholderPage';
 
 export function AppRoutes() {
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<ComponentShowcasePage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
-        {TOOLS_CATALOG.map((tool) => (
-          <Route
-            key={tool.id}
-            path={tool.path}
-            element={<ToolPlaceholderPage tool={tool} />}
-          />
-        ))}
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </AppShell>
+    <Routes>
+      {/* Standalone UI Component Kit preview (tanpa AppShell penuh agar fokus review komponen) */}
+      <Route path="/" element={<ComponentShowcasePage />} />
+
+      {/* Preview halaman dengan AppShell tetap tersedia */}
+      <Route
+        path="/privacy"
+        element={
+          <AppShell>
+            <PrivacyPage />
+          </AppShell>
+        }
+      />
+      {TOOLS_CATALOG.map((tool) => (
+        <Route
+          key={tool.id}
+          path={tool.path}
+          element={
+            <AppShell>
+              <ToolPlaceholderPage tool={tool} />
+            </AppShell>
+          }
+        />
+      ))}
+      <Route
+        path="*"
+        element={
+          <AppShell>
+            <NotFoundPage />
+          </AppShell>
+        }
+      />
+    </Routes>
   );
 }
 

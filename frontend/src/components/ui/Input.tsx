@@ -32,23 +32,21 @@ export function Input({
     <div className="flex flex-col gap-1.5 min-w-0">
       <label
         htmlFor={inputId}
-        className="text-[0.875rem] font-medium text-[var(--text-primary)]"
+        className="text-[0.875rem] font-semibold text-[var(--text-primary)]"
       >
         {label}
       </label>
 
       <div
         className={cn(
-          'flex items-stretch min-h-11 rounded-[var(--radius-sm)] border bg-[var(--bg-surface)] transition-colors duration-150',
+          'clay-recessed flex items-stretch min-h-12 rounded-[var(--radius-control)] transition-colors duration-150',
           'focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/25',
-          error
-            ? 'border-[var(--status-error)]'
-            : 'border-[var(--border-strong)]',
-          disabled && 'opacity-60 bg-[var(--bg-subtle)]',
+          error && 'border-[var(--status-error)]',
+          disabled && 'opacity-60',
         )}
       >
         {prefix && (
-          <span className="inline-flex items-center px-3 text-[0.875rem] text-[var(--text-secondary)] bg-[var(--bg-subtle)] border-r border-[var(--border-default)] rounded-l-[calc(var(--radius-sm)-1px)] select-none shrink-0 font-mono-data">
+          <span className="inline-flex items-center px-3.5 text-[0.875rem] font-medium text-[var(--text-secondary)] border-r border-[var(--border-default)] select-none shrink-0 font-mono-data">
             {prefix}
           </span>
         )}
@@ -59,7 +57,7 @@ export function Input({
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
           className={cn(
-            'w-full min-w-0 bg-transparent px-3 py-2 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none',
+            'w-full min-w-0 bg-transparent px-3.5 py-2.5 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none',
             mono && 'font-mono-data',
             className,
           )}
@@ -77,7 +75,7 @@ export function Input({
         <p
           id={errorId}
           role="alert"
-          className="flex items-start gap-1.5 text-[0.8125rem] font-medium text-[var(--status-error)]"
+          className="flex items-start gap-1.5 text-[0.8125rem] font-medium text-[var(--status-error)] m-0"
         >
           <i className="bx bx-error-circle text-[1rem] mt-0.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -85,7 +83,7 @@ export function Input({
       )}
 
       {hint && !error && (
-        <p id={hintId} className="text-[0.8125rem] text-[var(--text-muted)]">
+        <p id={hintId} className="text-[0.8125rem] text-[var(--text-muted)] m-0">
           {hint}
         </p>
       )}

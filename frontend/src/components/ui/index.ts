@@ -10,10 +10,17 @@ export {
   type ButtonSize,
   type ButtonVariant,
 } from './Button';
+export {
+  Card,
+  type CardPadding,
+  type CardProps,
+  type CardVariant,
+} from './Card';
 export { CopyButton, type CopyButtonProps } from './CopyButton';
 export { Disclosure, type DisclosureProps } from './Disclosure';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { FileDropzone, type FileDropzoneProps } from './FileDropzone';
+export { InfoTooltip, type InfoTooltipProps } from './InfoTooltip';
 export { Input, type InputProps } from './Input';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { Select, type SelectOption, type SelectProps } from './Select';

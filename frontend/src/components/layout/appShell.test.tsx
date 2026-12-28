@@ -15,16 +15,19 @@ function renderApp(initialPath = '/') {
   );
 }
 
-describe('AppShell, ThemeToggle, Sidebar, dan Katalog Komponen', () => {
-  it('merender halaman katalog komponen dengan 1 heading h1 dan skip link', () => {
+describe('UI Kit Gallery, ThemeToggle, dan AppShell', () => {
+  it('merender UI Kit standalone di / tanpa sidebar penuh', () => {
     renderApp('/');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Katalog Komponen UI' }),
+      screen.getByRole('heading', { level: 1, name: 'KaryakuTools UI Kit' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Langsung ke konten utama' }),
-    ).toHaveAttribute('href', '#main-content');
+      screen.getByRole('link', { name: 'Langsung ke katalog komponen' }),
+    ).toHaveAttribute('href', '#ui-kit-main');
+    expect(
+      screen.queryByRole('button', { name: 'Lipat sidebar' }),
+    ).not.toBeInTheDocument();
   });
 
   it('toggle tema mengubah atribut data-theme antara light dan dark', async () => {
@@ -41,13 +44,12 @@ describe('AppShell, ThemeToggle, Sidebar, dan Katalog Komponen', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 
-  it('drawer mobile terbuka dari tombol Menu dan tertutup dengan tombol Escape', async () => {
+  it('AppShell di /privacy mendukung drawer mobile Escape dan lipat sidebar desktop', async () => {
     const user = userEvent.setup();
-    renderApp('/');
+    renderApp('/privacy');
 
     const menuBtn = screen.getByRole('button', { name: 'Buka menu navigasi' });
     await user.click(menuBtn);
-
     expect(
       screen.getByRole('dialog', { name: 'Navigasi alat KaryakuTools' }),
     ).toBeInTheDocument();
@@ -56,22 +58,13 @@ describe('AppShell, ThemeToggle, Sidebar, dan Katalog Komponen', () => {
     expect(
       screen.queryByRole('dialog', { name: 'Navigasi alat KaryakuTools' }),
     ).not.toBeInTheDocument();
-  });
-
-  it('sidebar desktop dapat dilipat dengan aria-expanded dan navigasi ke /privacy berfungsi', async () => {
-    const user = userEvent.setup();
-    renderApp('/');
 
     const collapseBtn = screen.getByRole('button', { name: 'Lipat sidebar' });
     expect(collapseBtn).toHaveAttribute('aria-expanded', 'true');
-
     await user.click(collapseBtn);
-    const expandBtn = screen.getByRole('button', { name: 'Perluas sidebar' });
-    expect(expandBtn).toHaveAttribute('aria-expanded', 'false');
-
-    await user.click(screen.getByRole('link', { name: 'Privasi' }));
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Privasi & Cara Kerja' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Perluas sidebar' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 });

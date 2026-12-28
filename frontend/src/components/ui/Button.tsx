@@ -1,7 +1,13 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '../../utils/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant =
+  | 'primary'
+  | 'success'
+  | 'secondary'
+  | 'outline'
+  | 'ghost'
+  | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -16,20 +22,18 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    'bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border border-transparent hover:bg-[var(--accent-hover)] active:bg-[var(--accent-active)]',
-  secondary:
-    'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] active:bg-[var(--bg-hover)]',
-  ghost:
-    'bg-transparent text-[var(--text-primary)] border border-transparent hover:bg-[var(--bg-subtle)] active:bg-[var(--bg-hover)]',
-  danger:
-    'bg-[var(--status-error)] text-[var(--status-error-on)] border border-transparent hover:opacity-90 active:opacity-80',
+  primary: 'clay-btn-primary',
+  success: 'clay-btn-success',
+  secondary: 'clay-btn-secondary',
+  outline: 'clay-btn-outline',
+  ghost: 'clay-btn-ghost',
+  danger: 'clay-btn-danger',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-11 px-3.5 text-[0.875rem] rounded-[var(--radius-sm)] gap-1.5',
-  md: 'min-h-11 px-4 text-[0.9375rem] rounded-[var(--radius-md)] gap-2',
-  lg: 'min-h-12 px-5 text-[1rem] rounded-[var(--radius-md)] gap-2',
+  sm: 'min-h-11 px-4 text-[0.875rem] rounded-[var(--radius-control)] gap-1.5',
+  md: 'min-h-11 px-5 text-[0.9375rem] rounded-[var(--radius-control)] gap-2',
+  lg: 'min-h-12 px-6 text-[1rem] rounded-[var(--radius-control)] gap-2',
 };
 
 export function Button({
@@ -54,7 +58,7 @@ export function Button({
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex items-center justify-center font-medium transition-colors duration-150 select-none',
+        'clay-btn inline-flex items-center justify-center font-semibold select-none whitespace-nowrap',
         'disabled:opacity-55',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],

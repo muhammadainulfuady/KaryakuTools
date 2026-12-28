@@ -28,13 +28,6 @@ function resolveInitialTheme(): ThemeMode {
     // Abaikan jika storage diblokir
   }
 
-  if (
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches
-  ) {
-    return 'dark';
-  }
-
   return 'light';
 }
 

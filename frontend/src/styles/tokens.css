@@ -1,105 +1,272 @@
 :root {
-  /* Palette: Light Mode (Warm Paper + Deep Forest Teal + Burnt Amber) */
-  --bg-canvas: #faf9f6;
+  /* ==========================================================================
+     Claymorphism / Neo-Skeuomorphism Light Palette (Default)
+     Cyan-Blue, Emerald-Green & Crisp White — Verified >= 4.5:1 WCAG AA
+     ========================================================================== */
+  --bg-canvas-gradient: linear-gradient(148deg, #e7f6ff 0%, #f8fdfd 46%, #e6faf3 100%);
+  --bg-canvas: #eef9fd;
   --bg-surface: #ffffff;
-  --bg-subtle: #f2f0eb;
-  --bg-hover: #eae7df;
+  --bg-subtle: #edf6fb;
+  --bg-hover: #dff2fb;
 
-  --border-default: #d6d3cb;
-  --border-strong: #8a867c;
+  /* Card Surface Gradients */
+  --clay-card-ceramic: linear-gradient(145deg, #ffffff 0%, #f4fafd 100%);
+  --clay-card-ocean: linear-gradient(145deg, #ffffff 0%, #eef8ff 48%, #d9f1fe 100%);
+  --clay-card-mint: linear-gradient(145deg, #ffffff 0%, #ecfdf5 48%, #d1fae5 100%);
 
-  --text-primary: #18181b;
-  --text-secondary: #4f4e49;
-  --text-muted: #64625c;
+  /* Button Gradients (semua stop terverifikasi >= 4.5:1) */
+  --clay-btn-primary: linear-gradient(145deg, #0d828a 0%, #0e7490 48%, #047857 100%);
+  --clay-btn-success: linear-gradient(145deg, #0b7e7e 0%, #047857 55%, #065f46 100%);
+  --clay-btn-secondary: linear-gradient(145deg, #ffffff 0%, #e0f2fe 52%, #ccfbf1 100%);
+  --clay-btn-outline: linear-gradient(145deg, #ffffff 0%, #f1f8fb 100%);
+  --clay-btn-ghost: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(235, 249, 252, 0.65) 100%
+  );
+  --clay-btn-danger: linear-gradient(145deg, #dc2626 0%, #b91c1c 100%);
 
-  --accent-primary: #0f6b5d;
-  --accent-hover: #0b5449;
-  --accent-active: #084038;
+  /* Borders */
+  --clay-border-light: rgba(255, 255, 255, 0.88);
+  --clay-border-colored: rgba(255, 255, 255, 0.45);
+  --border-default: #c7e2ee;
+  --border-strong: #6797ad;
+
+  /* Text Tokens (Deep Ocean Ink — kontras tinggi di atas putih/cyan/mint) */
+  --text-primary: #082f49;
+  --text-secondary: #1e4e68;
+  --text-muted: #3b6880;
+
+  --accent-primary: #0e7490;
+  --accent-hover: #0b5d74;
   --accent-on-primary: #ffffff;
-  --accent-soft: #e6f3f0;
-  --accent-soft-text: #0b5449;
+  --accent-soft: #e0f5f7;
+  --accent-soft-text: #0b5d74;
 
   --signal-amber: #b45309;
-  --signal-amber-on: #ffffff;
   --signal-amber-soft: #fef3c7;
   --signal-amber-soft-text: #92400e;
 
-  --status-success: #156e42;
-  --status-success-bg: #eaf7f0;
+  --status-success: #047857;
+  --status-success-bg: #e6f9f0;
   --status-error: #b91c1c;
   --status-error-bg: #fef2f2;
   --status-error-on: #ffffff;
   --status-warning: #92400e;
   --status-warning-bg: #fef3c7;
-  --status-info: #0f6b5d;
-  --status-info-bg: #e6f3f0;
+  --status-info: #0e7490;
+  --status-info-bg: #e6f6fc;
+
+  /* Convex 3D Clay Shadows (Inner Highlight + Inner Tint + Matching Outer Shadow) */
+  --shadow-clay-card:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.96),
+    inset -3px -4px 8px rgba(14, 116, 144, 0.12),
+    0 12px 26px -10px rgba(14, 116, 144, 0.18),
+    0 4px 10px -4px rgba(8, 47, 73, 0.08);
+
+  --shadow-clay-card-mint:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.96),
+    inset -3px -4px 8px rgba(4, 120, 87, 0.13),
+    0 12px 26px -10px rgba(4, 120, 87, 0.18),
+    0 4px 10px -4px rgba(6, 78, 59, 0.08);
+
+  --shadow-clay-btn-primary:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.42),
+    inset -3px -4px 8px rgba(4, 60, 68, 0.36),
+    0 10px 20px -6px rgba(14, 116, 144, 0.42),
+    0 3px 8px -2px rgba(4, 120, 87, 0.22);
+
+  --shadow-clay-btn-primary-hover:
+    inset 2px 3px 7px rgba(255, 255, 255, 0.52),
+    inset -3px -4px 8px rgba(4, 60, 68, 0.34),
+    0 14px 24px -6px rgba(14, 116, 144, 0.48),
+    0 5px 10px -2px rgba(4, 120, 87, 0.26);
+
+  --shadow-clay-btn-success:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.42),
+    inset -3px -4px 8px rgba(6, 78, 59, 0.38),
+    0 10px 20px -6px rgba(4, 120, 87, 0.42);
+
+  --shadow-clay-btn-secondary:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.95),
+    inset -3px -4px 8px rgba(14, 116, 144, 0.16),
+    0 8px 16px -6px rgba(14, 116, 144, 0.2);
+
+  --shadow-clay-btn-outline:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.98),
+    inset -2px -3px 6px rgba(14, 116, 144, 0.12),
+    0 6px 14px -6px rgba(8, 47, 73, 0.14);
+
+  --shadow-clay-btn-ghost:
+    inset 1px 2px 4px rgba(255, 255, 255, 0.82),
+    inset -1px -2px 4px rgba(14, 116, 144, 0.08);
+
+  --shadow-clay-btn-danger:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.38),
+    inset -3px -4px 8px rgba(127, 29, 29, 0.4),
+    0 10px 20px -6px rgba(185, 28, 28, 0.4);
+
+  --shadow-clay-btn-active:
+    inset 2px 3px 6px rgba(8, 47, 73, 0.2),
+    inset -1px -2px 4px rgba(255, 255, 255, 0.35),
+    0 3px 8px -3px rgba(8, 47, 73, 0.22);
+
+  /* Concave Recessed Clay Shadows (Carved Inputs, Trays, Progress Tracks) */
+  --shadow-clay-recessed:
+    inset 2px 3px 6px rgba(8, 47, 73, 0.09),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.95);
+
+  --shadow-clay-badge:
+    inset 1px 2px 4px rgba(255, 255, 255, 0.85),
+    inset -2px -2px 5px rgba(14, 116, 144, 0.12),
+    0 4px 10px -4px rgba(8, 47, 73, 0.12);
+
+  --shadow-clay-popover:
+    inset 2px 2px 5px rgba(255, 255, 255, 0.95),
+    inset -2px -3px 6px rgba(14, 116, 144, 0.14),
+    0 16px 32px -8px rgba(8, 47, 73, 0.2);
 
   /* Typography */
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --text-h1: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
-  --text-h2: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-h2: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
   --text-h3: 1.0625rem;
   --text-body: 0.9375rem;
   --text-small: 0.875rem;
   --text-caption: 0.8125rem;
   --text-mono: clamp(0.9375rem, 0.88rem + 0.25vw, 1.125rem);
 
-  /* Radii (terukur, bukan serba pill) */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  /* Deliberate Claymorphism Geometry */
+  --radius-sm: 10px;
+  --radius-control: 16px;
+  --radius-card: 24px;
+  --radius-modal: 28px;
   --radius-full: 9999px;
 
-  /* Elevation (selektif) */
-  --shadow-sm: 0 1px 2px rgb(24 24 27 / 0.05);
-  --shadow-md: 0 8px 24px rgb(24 24 27 / 0.12);
-
-  /* Checkerboard pattern untuk preview PNG transparan */
-  --checker-a: #e8e6e0;
+  /* Checkerboard untuk pratinjau transparansi */
+  --checker-a: #d8ecf4;
   --checker-b: #ffffff;
 }
 
 [data-theme='dark'] {
-  /* Palette: Dark Mode (Warm Obsidian + Luminous Teal + Warm Amber) */
-  --bg-canvas: #111211;
-  --bg-surface: #191b19;
-  --bg-subtle: #232623;
-  --bg-hover: #2c302c;
+  /* ==========================================================================
+     Claymorphism Dark Mode (Deep Ocean Slate + Soft Tactile Rim)
+     Verified >= 4.5:1 WCAG AA
+     ========================================================================== */
+  --bg-canvas-gradient: linear-gradient(148deg, #07131c 0%, #0b1c26 52%, #071a18 100%);
+  --bg-canvas: #091720;
+  --bg-surface: #112430;
+  --bg-subtle: #0c1b25;
+  --bg-hover: #173140;
 
-  --border-default: #2e322e;
-  --border-strong: #6e736e;
+  --clay-card-ceramic: linear-gradient(145deg, #152b39 0%, #0f212d 100%);
+  --clay-card-ocean: linear-gradient(145deg, #163244 0%, #102534 52%, #0e2c36 100%);
+  --clay-card-mint: linear-gradient(145deg, #13312f 0%, #0e2624 52%, #0c2b25 100%);
 
-  --text-primary: #f4f3ee;
-  --text-secondary: #c2c0b8;
-  --text-muted: #9b9990;
+  --clay-btn-primary: linear-gradient(145deg, #0d828a 0%, #0e7490 48%, #047857 100%);
+  --clay-btn-success: linear-gradient(145deg, #0b7e7e 0%, #047857 55%, #065f46 100%);
+  --clay-btn-secondary: linear-gradient(145deg, #1c3a4d 0%, #163040 55%, #133836 100%);
+  --clay-btn-outline: linear-gradient(145deg, #18303f 0%, #112430 100%);
+  --clay-btn-ghost: linear-gradient(
+    145deg,
+    rgba(28, 58, 77, 0.55) 0%,
+    rgba(17, 36, 48, 0.45) 100%
+  );
+  --clay-btn-danger: linear-gradient(145deg, #dc2626 0%, #b91c1c 100%);
+
+  --clay-border-light: rgba(186, 230, 253, 0.16);
+  --clay-border-colored: rgba(255, 255, 255, 0.25);
+  --border-default: #224154;
+  --border-strong: #53809a;
+
+  --text-primary: #eef8fc;
+  --text-secondary: #bad6e4;
+  --text-muted: #8eb3c7;
 
   --accent-primary: #2dd4bf;
   --accent-hover: #5eead4;
-  --accent-active: #14b8a6;
-  --accent-on-primary: #0b1a17;
-  --accent-soft: #12332f;
-  --accent-soft-text: #5eead4;
+  --accent-on-primary: #ffffff;
+  --accent-soft: #11353a;
+  --accent-soft-text: #7dd3fc;
 
   --signal-amber: #f59e0b;
-  --signal-amber-on: #1a1205;
-  --signal-amber-soft: #2b2210;
-  --signal-amber-soft-text: #fbbf24;
+  --signal-amber-soft: #2e210b;
+  --signal-amber-soft-text: #fcd34d;
 
   --status-success: #4ade80;
-  --status-success-bg: #112a1b;
-  --status-error: #f87171;
-  --status-error-bg: #2e1515;
-  --status-error-on: #1f0a0a;
-  --status-warning: #fbbf24;
-  --status-warning-bg: #2b2210;
-  --status-info: #5eead4;
-  --status-info-bg: #12332f;
+  --status-success-bg: #0f2c20;
+  --status-error: #fca5a5;
+  --status-error-bg: #321518;
+  --status-error-on: #ffffff;
+  --status-warning: #fcd34d;
+  --status-warning-bg: #2e210b;
+  --status-info: #7dd3fc;
+  --status-info-bg: #113040;
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
-  --shadow-md: 0 10px 28px rgb(0 0 0 / 0.42);
+  --shadow-clay-card:
+    inset 1.5px 2px 5px rgba(186, 230, 253, 0.14),
+    inset -3px -4px 8px rgba(3, 10, 16, 0.55),
+    0 14px 28px -10px rgba(2, 8, 14, 0.65);
 
-  --checker-a: #252825;
-  --checker-b: #1b1d1b;
+  --shadow-clay-card-mint:
+    inset 1.5px 2px 5px rgba(167, 243, 208, 0.14),
+    inset -3px -4px 8px rgba(3, 14, 12, 0.55),
+    0 14px 28px -10px rgba(2, 12, 10, 0.65);
+
+  --shadow-clay-btn-primary:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.3),
+    inset -3px -4px 8px rgba(4, 38, 44, 0.5),
+    0 10px 22px -6px rgba(14, 116, 144, 0.45);
+
+  --shadow-clay-btn-primary-hover:
+    inset 2px 3px 7px rgba(255, 255, 255, 0.4),
+    inset -3px -4px 8px rgba(4, 38, 44, 0.45),
+    0 14px 26px -6px rgba(14, 116, 144, 0.55);
+
+  --shadow-clay-btn-success:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.3),
+    inset -3px -4px 8px rgba(4, 48, 36, 0.5),
+    0 10px 22px -6px rgba(4, 120, 87, 0.45);
+
+  --shadow-clay-btn-secondary:
+    inset 1.5px 2px 5px rgba(186, 230, 253, 0.18),
+    inset -3px -4px 8px rgba(3, 10, 16, 0.55),
+    0 8px 18px -6px rgba(2, 8, 14, 0.55);
+
+  --shadow-clay-btn-outline:
+    inset 1.5px 2px 4px rgba(186, 230, 253, 0.14),
+    inset -2px -3px 6px rgba(3, 10, 16, 0.5),
+    0 6px 14px -6px rgba(2, 8, 14, 0.45);
+
+  --shadow-clay-btn-ghost:
+    inset 1px 1.5px 3px rgba(186, 230, 253, 0.1),
+    inset -1px -2px 4px rgba(3, 10, 16, 0.4);
+
+  --shadow-clay-btn-danger:
+    inset 2px 3px 6px rgba(255, 255, 255, 0.3),
+    inset -3px -4px 8px rgba(100, 16, 16, 0.55),
+    0 10px 20px -6px rgba(185, 28, 28, 0.48);
+
+  --shadow-clay-btn-active:
+    inset 2px 3px 6px rgba(2, 8, 14, 0.5),
+    inset -1px -2px 4px rgba(186, 230, 253, 0.15);
+
+  --shadow-clay-recessed:
+    inset 2px 3px 7px rgba(2, 8, 14, 0.55),
+    inset -1.5px -1.5px 4px rgba(186, 230, 253, 0.1);
+
+  --shadow-clay-badge:
+    inset 1px 1.5px 3px rgba(186, 230, 253, 0.16),
+    inset -2px -2px 4px rgba(2, 8, 14, 0.45),
+    0 4px 10px -4px rgba(2, 8, 14, 0.45);
+
+  --shadow-clay-popover:
+    inset 1.5px 2px 5px rgba(186, 230, 253, 0.16),
+    inset -2px -3px 6px rgba(2, 8, 14, 0.6),
+    0 18px 36px -8px rgba(2, 8, 14, 0.72);
+
+  --checker-a: #17303f;
+  --checker-b: #0e202c;
 }

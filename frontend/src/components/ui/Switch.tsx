@@ -33,7 +33,7 @@ export function Switch({
         <label
           htmlFor={switchId}
           className={cn(
-            'text-[0.9375rem] font-medium text-[var(--text-primary)]',
+            'text-[0.9375rem] font-semibold text-[var(--text-primary)]',
             disabled && 'cursor-not-allowed',
           )}
         >
@@ -54,23 +54,33 @@ export function Switch({
         aria-describedby={descId}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className="relative inline-flex items-center justify-center min-w-12 min-h-11 shrink-0 rounded-[var(--radius-sm)]"
+        className="relative inline-flex items-center justify-center min-w-14 min-h-11 shrink-0 rounded-[var(--radius-full)]"
       >
         <span
           aria-hidden="true"
-          className={cn(
-            'relative inline-flex h-6 w-11 items-center rounded-[var(--radius-full)] border transition-colors duration-150',
+          style={
             checked
-              ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)]'
-              : 'bg-[var(--bg-subtle)] border-[var(--border-strong)]',
+              ? {
+                  background: 'var(--clay-btn-primary)',
+                  boxShadow: 'var(--shadow-clay-btn-primary)',
+                }
+              : {
+                  background: 'var(--bg-subtle)',
+                  boxShadow: 'var(--shadow-clay-recessed)',
+                }
+          }
+          className={cn(
+            'relative inline-flex h-7 w-12 items-center rounded-[var(--radius-full)] border transition-all duration-150',
+            checked
+              ? 'border-[var(--clay-border-colored)]'
+              : 'border-[var(--border-strong)]',
           )}
         >
           <span
+            style={{ boxShadow: 'var(--shadow-clay-btn-outline)' }}
             className={cn(
-              'inline-block h-4 w-4 rounded-[var(--radius-full)] transition-transform duration-150',
-              checked
-                ? 'translate-x-5 bg-[var(--accent-on-primary)]'
-                : 'translate-x-1 bg-[var(--text-secondary)]',
+              'inline-block h-5 w-5 rounded-[var(--radius-full)] bg-[#ffffff] transition-transform duration-150',
+              checked ? 'translate-x-6' : 'translate-x-1',
             )}
           />
         </span>
