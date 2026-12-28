@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useLanguage } from '../../i18n';
 import { Footer } from './Footer';
 import { TopNavbar } from './TopNavbar';
 
@@ -11,10 +12,12 @@ export interface AppShellProps {
  * TopNavbar sticky + konten terpusat lega + Footer ringkas.
  */
 export function AppShell({ children }: AppShellProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <a href="#main-content" className="skip-link">
-        Langsung ke konten utama
+        {t.skipToContent}
       </a>
 
       <TopNavbar />

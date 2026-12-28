@@ -1,22 +1,25 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, EmptyState } from '../components/ui';
+import { useLanguage } from '../i18n';
 
 export function NotFoundPage() {
+  const { t } = useLanguage();
+
   useEffect(() => {
-    document.title = 'Halaman Tidak Ditemukan | KaryakuTools';
-  }, []);
+    document.title = t.notFound.docTitle;
+  }, [t.notFound.docTitle]);
 
   return (
     <div className="py-8">
       <EmptyState
         icon="bx-compass"
-        title="Halaman tidak ditemukan"
-        description="Tautan yang Anda buka tidak tersedia di KaryakuTools. Kembali ke halaman utama untuk memilih alat."
+        title={t.notFound.title}
+        description={t.notFound.description}
         action={
           <Link to="/" className="no-underline">
-            <Button variant="primary" leftIcon="bx-home-alt">
-              Kembali ke Beranda
+            <Button variant="primary" size="sm" leftIcon="bx-home-alt">
+              {t.notFound.backHome}
             </Button>
           </Link>
         }

@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout';
 import { Skeleton } from './components/ui';
 import { TOOLS_CATALOG } from './data/toolsCatalog';
+import { LanguageProvider } from './i18n';
 import { AboutPage } from './pages/AboutPage';
 import { CategoryToolsPage } from './pages/CategoryToolsPage';
 import { HomePage } from './pages/HomePage';
@@ -112,9 +113,11 @@ export function AppRoutes() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
+    <LanguageProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </LanguageProvider>
   );
 }
 

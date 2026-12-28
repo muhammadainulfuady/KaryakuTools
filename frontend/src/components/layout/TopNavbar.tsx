@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useLanguage } from '../../i18n';
 import { cn } from '../../utils/cn';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface NavLinkItem {
   to: string;
-  label: string;
+  labelKey: 'downloader' | 'converter' | 'about' | 'privacy';
   icon: string;
   matchPaths?: readonly string[];
 }
@@ -12,13 +14,13 @@ interface NavLinkItem {
 const MAIN_NAV_LINKS: readonly NavLinkItem[] = [
   {
     to: '/downloader',
-    label: 'Downloader',
+    labelKey: 'downloader',
     icon: 'bx-download',
     matchPaths: ['/downloader', '/youtube', '/tiktok', '/capcut'],
   },
   {
     to: '/converter',
-    label: 'Converter',
+    labelKey: 'converter',
     icon: 'bx-slider-alt',
     matchPaths: [
       '/converter',
@@ -32,13 +34,13 @@ const MAIN_NAV_LINKS: readonly NavLinkItem[] = [
   },
   {
     to: '/about',
-    label: 'Tentang',
+    labelKey: 'about',
     icon: 'bx-user-circle',
     matchPaths: ['/about'],
   },
   {
     to: '/privacy',
-    label: 'Privasi',
+    labelKey: 'privacy',
     icon: 'bx-shield-quarter',
     matchPaths: ['/privacy'],
   },
@@ -46,6 +48,7 @@ const MAIN_NAV_LINKS: readonly NavLinkItem[] = [
 
 export function TopNavbar() {
   const { pathname } = useLocation();
+  const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -78,7 +81,7 @@ export function TopNavbar() {
   return (
     <>
       <header className="sticky top-0 z-30 border-b-2 border-[var(--ink-border)] bg-[var(--bg-surface)]">
-        <div className="max-w-[1160px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1160px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
           <Link
             to="/"
@@ -96,11 +99,12 @@ export function TopNavbar() {
 
           {/* Desktop Navigation */}
           <nav
-            aria-label="Navigasi utama"
+            aria-label={t.nav.ariaMain}
             className="hidden md:flex items-center gap-1.5"
           >
             {MAIN_NAV_LINKS.map((item) => {
               const active = isActiveLink(item);
+              const label = t.nav[item.labelKey];
               return (
                 <Link
                   key={item.to}
@@ -114,25 +118,27 @@ export function TopNavbar() {
                   )}
                 >
                   <i className={cn('bx text-[1.1rem]', item.icon)} aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <span>{label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* Mobile menu button */}
-          <div className="flex items-center md:hidden shrink-0">
+          {/* Language Switcher + Mobile Menu */}
+          <div className="flex items-center gap-2 shrink-0">
+            <LanguageSwitcher />
+
             <button
               ref={menuButtonRef}
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-sheet"
-              aria-label="Buka menu navigasi"
-              className="kt-btn kt-btn-outline inline-flex items-center gap-1.5 min-h-11 px-3 text-[0.875rem] font-bold"
+              aria-label={t.nav.openMenuAria}
+              className="kt-btn kt-btn-outline md:hidden inline-flex items-center gap-1.5 min-h-11 px-3 text-[0.875rem] font-bold"
             >
               <i className="bx bx-menu text-[1.25rem]" aria-hidden="true" />
-              <span>Menu</span>
+              <span>{t.nav.menu}</span>
             </button>
           </div>
         </div>
@@ -144,7 +150,7 @@ export function TopNavbar() {
           id="mobile-nav-sheet"
           role="dialog"
           aria-modal="true"
-          aria-label="Menu navigasi KaryakuTools"
+          aria-label={t.nav.mobileDialogAria}
           className="fixed inset-0 z-50 md:hidden flex justify-end"
         >
           <div
@@ -155,21 +161,21 @@ export function TopNavbar() {
           <div className="relative z-10 w-[280px] max-w-[85vw] h-full bg-[var(--bg-surface)] border-l-2 border-[var(--ink-border)] p-4 flex flex-col gap-4">
             <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--border-default)]">
               <span className="text-[1rem] font-extrabold text-[var(--text-primary)]">
-                Menu
+                {t.nav.menu}
               </span>
               <button
                 ref={closeButtonRef}
                 type="button"
                 onClick={closeMobile}
-                aria-label="Tutup menu navigasi"
+                aria-label={t.nav.closeMenuAria}
                 className="kt-btn kt-btn-outline inline-flex items-center gap-1 min-h-11 px-3 text-[0.875rem] font-bold"
               >
                 <i className="bx bx-x text-[1.25rem]" aria-hidden="true" />
-                <span>Tutup</span>
+                <span>{t.nav.close}</span>
               </button>
             </div>
 
-            <nav aria-label="Navigasi ponsel" className="flex flex-col gap-2">
+            <nav aria-label={t.nav.ariaMobile} className="flex flex-col gap-2">
               <Link
                 to="/"
                 onClick={closeMobile}
@@ -182,11 +188,12 @@ export function TopNavbar() {
                 )}
               >
                 <i className="bx bx-home-alt text-[1.15rem]" aria-hidden="true" />
-                <span>Beranda</span>
+                <span>{t.nav.home}</span>
               </Link>
 
               {MAIN_NAV_LINKS.map((item) => {
                 const active = isActiveLink(item);
+                const label = t.nav[item.labelKey];
                 return (
                   <Link
                     key={item.to}
@@ -201,7 +208,7 @@ export function TopNavbar() {
                     )}
                   >
                     <i className={cn('bx text-[1.15rem]', item.icon)} aria-hidden="true" />
-                    <span>{item.label}</span>
+                    <span>{label}</span>
                   </Link>
                 );
               })}

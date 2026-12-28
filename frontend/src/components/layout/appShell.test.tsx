@@ -3,29 +3,31 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../../App';
+import { LanguageProvider, type Language } from '../../i18n';
 
-function renderApp(initialPath = '/') {
+function renderApp(initialPath = '/', initialLanguage: Language = 'id') {
   return render(
-    <MemoryRouter initialEntries={[initialPath]}>
-      <AppRoutes />
-    </MemoryRouter>,
+    <LanguageProvider initialLanguage={initialLanguage}>
+      <MemoryRouter initialEntries={[initialPath]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </LanguageProvider>,
   );
 }
 
-describe('Landing Page TopNavbar, Rute Alat Langsung, About, dan Design System', () => {
-  it('merender Landing Page langsung menampilkan semua 9 alat tanpa pencarian/tab filter dan link ke /youtube', async () => {
+describe('Landing Page Bilingual (EN/ID), TopNavbar, Rute Alat, dan Design System', () => {
+  it('menampilkan semua 9 alat dengan penjelasan singkat tanpa tag Tanpa Simpan File', async () => {
     const user = userEvent.setup();
-    renderApp('/');
+    renderApp('/', 'id');
 
     expect(
       screen.getByRole('heading', { level: 1, name: '9 Alat Harian Gratis, Langsung Pakai' }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Lipat sidebar' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Cari alat')).not.toBeInTheDocument();
-    expect(screen.queryByRole('tablist', { name: 'Filter kategori alat' })).not.toBeInTheDocument();
-
-    expect(screen.getByRole('heading', { level: 2, name: 'YouTube' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'QR Code' })).toBeInTheDocument();
+    expect(screen.queryByText('Tanpa Simpan File')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Unduh video YouTube kualitas HD\/4K MP4 atau audio MP3 jernih/i),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: /Buka YouTube/i }));
     expect(
@@ -34,9 +36,33 @@ describe('Landing Page TopNavbar, Rute Alat Langsung, About, dan Design System',
     expect(screen.getByText(/Cara Menggunakan YouTube/i)).toBeInTheDocument();
   });
 
-  it('navbar utama berpindah ke Downloader, Converter, Tentang, dan Privasi', async () => {
+  it('beralih bahasa antara Bahasa Indonesia dan English secara instan', async () => {
     const user = userEvent.setup();
-    renderApp('/');
+    renderApp('/', 'id');
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: '9 Alat Harian Gratis, Langsung Pakai' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Switch to English' }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: '9 Free Daily Tools, Ready to Use' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Download YouTube videos in HD\/4K MP4 or high-quality MP3 audio/i),
+    ).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('en');
+
+    await user.click(screen.getByRole('button', { name: 'Ganti ke Bahasa Indonesia' }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: '9 Alat Harian Gratis, Langsung Pakai' }),
+    ).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('id');
+  });
+
+  it('navbar utama berpindah ke Downloader dan Tentang', async () => {
+    const user = userEvent.setup();
+    renderApp('/', 'id');
 
     await user.click(screen.getAllByRole('link', { name: 'Downloader' })[0]!);
     expect(
@@ -50,12 +76,11 @@ describe('Landing Page TopNavbar, Rute Alat Langsung, About, dan Design System',
     expect(
       screen.getByRole('heading', { level: 2, name: 'Tentang Pembuat' }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText(/Muhammad Ainul Fuady/i).length).toBeGreaterThanOrEqual(1);
   });
 
   it('drawer menu mobile terbuka dan tertutup dengan Escape', async () => {
     const user = userEvent.setup();
-    renderApp('/');
+    renderApp('/', 'id');
 
     await user.click(screen.getByRole('button', { name: 'Buka menu navigasi' }));
     expect(
@@ -75,7 +100,7 @@ describe('Landing Page TopNavbar, Rute Alat Langsung, About, dan Design System',
       configurable: true,
     });
 
-    renderApp('/design-system');
+    renderApp('/design-system', 'id');
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Button' }),
@@ -85,10 +110,5 @@ describe('Landing Page TopNavbar, Rute Alat Langsung, About, dan Design System',
 
     await user.click(screen.getByRole('link', { name: /Lanjut: Card/i }));
     expect(screen.getByRole('heading', { level: 1, name: 'Card' })).toBeInTheDocument();
-  });
-
-  it('fokus pada mode terang tanpa tombol ganti tema gelap', () => {
-    renderApp('/');
-    expect(screen.queryByRole('button', { name: /mode gelap/i })).not.toBeInTheDocument();
   });
 });

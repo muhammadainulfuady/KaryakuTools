@@ -7,36 +7,20 @@ import {
   DOWNLOADER_TOOLS,
   type ToolCategory,
 } from '../data/toolsCatalog';
+import { useLanguage } from '../i18n';
 
 export interface CategoryToolsPageProps {
   category: ToolCategory;
 }
 
-const CATEGORY_META: Record<
-  ToolCategory,
-  { title: string; pageTitle: string; description: string }
-> = {
-  downloader: {
-    title: 'Downloader Video & Audio',
-    pageTitle: 'Downloader Video | KaryakuTools',
-    description:
-      'Pilih platform di bawah ini untuk menyimpan video HD/SD atau mengambil audio MP3 tanpa tanda air dan tanpa menyimpan file Anda.',
-  },
-  converter: {
-    title: 'Converter & Utilitas Harian',
-    pageTitle: 'Converter & Utilitas | KaryakuTools',
-    description:
-      'Kumpulan alat edit foto, konversi video ke MP3, buat QR Code, kata sandi, dan tautan pendek custom langsung di browser Anda.',
-  },
-};
-
 export function CategoryToolsPage({ category }: CategoryToolsPageProps) {
-  const meta = CATEGORY_META[category];
+  const { t } = useLanguage();
+  const meta = t.categories[category];
   const tools = category === 'downloader' ? DOWNLOADER_TOOLS : CONVERTER_TOOLS;
 
   useEffect(() => {
-    document.title = meta.pageTitle;
-  }, [meta.pageTitle]);
+    document.title = meta.docTitle;
+  }, [meta.docTitle]);
 
   return (
     <div className="space-y-6">
@@ -56,7 +40,7 @@ export function CategoryToolsPage({ category }: CategoryToolsPageProps) {
       <div>
         <Link to="/" className="no-underline">
           <Button variant="outline" size="sm" leftIcon="bx-arrow-back">
-            Lihat Semua 9 Alat
+            {t.categories.viewAllTools}
           </Button>
         </Link>
       </div>

@@ -1,16 +1,20 @@
 import { Link } from 'react-router-dom';
 import type { ToolCatalogItem } from '../../data/toolsCatalog';
-import { PrivacyBadge } from '../layout/PrivacyBadge';
-import { InfoTooltip, ToolBrandIcon } from '../ui';
+import { useLanguage } from '../../i18n';
+import { ToolBrandIcon } from '../ui';
 
 export interface ToolCardProps {
   tool: ToolCatalogItem;
 }
 
 /**
- * Kartu alat dengan warna identitas unik & ikon aplikasi asli (YouTube, TikTok, CapCut, dst.).
+ * Kartu alat ringkas dengan ikon asli, warna unik, dan penjelasan singkat tanpa tag tambahan.
  */
 export function ToolCard({ tool }: ToolCardProps) {
+  const { t, pick } = useLanguage();
+  const shortName = pick(tool.shortName);
+  const cardDesc = pick(tool.cardDescription);
+
   return (
     <article
       style={{
@@ -18,7 +22,7 @@ export function ToolCard({ tool }: ToolCardProps) {
       }}
       className="kt-card kt-card-interactive p-4 flex flex-col justify-between gap-3.5"
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="space-y-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
           <span
             aria-hidden="true"
@@ -30,18 +34,14 @@ export function ToolCard({ tool }: ToolCardProps) {
           >
             <ToolBrandIcon toolId={tool.id} className="w-5 h-5" />
           </span>
-          <div className="min-w-0">
-            <h2 className="text-[1rem] font-extrabold text-[var(--text-primary)] m-0 leading-snug">
-              {tool.shortName}
-            </h2>
-          </div>
+          <h2 className="text-[1rem] font-extrabold text-[var(--text-primary)] m-0 leading-snug">
+            {shortName}
+          </h2>
         </div>
 
-        <InfoTooltip label={`Penjelasan ${tool.name}`} content={tool.description} />
-      </div>
-
-      <div className="flex items-center">
-        <PrivacyBadge mode={tool.privacyMode} />
+        <p className="text-[0.8125rem] leading-relaxed text-[var(--text-secondary)] m-0">
+          {cardDesc}
+        </p>
       </div>
 
       <Link
@@ -49,7 +49,9 @@ export function ToolCard({ tool }: ToolCardProps) {
         style={{ backgroundColor: tool.theme.buttonBg }}
         className="kt-btn inline-flex items-center justify-center gap-1.5 min-h-11 px-3.5 text-[0.875rem] font-bold text-[#ffffff] no-underline w-full hover:brightness-95"
       >
-        <span>Buka {tool.shortName}</span>
+        <span>
+          {t.home.openToolPrefix} {shortName}
+        </span>
         <i className="bx bx-right-arrow-alt text-[1.1rem]" aria-hidden="true" />
       </Link>
     </article>

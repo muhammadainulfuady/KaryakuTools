@@ -1,4 +1,5 @@
 import type { ToolPrivacyMode } from '../../data/toolsCatalog';
+import { useLanguage } from '../../i18n';
 import { Badge, type BadgeVariant } from '../ui/Badge';
 
 export interface PrivacyBadgeProps {
@@ -6,32 +7,30 @@ export interface PrivacyBadgeProps {
   className?: string;
 }
 
-const PRIVACY_CONFIG: Record<
+const PRIVACY_META: Record<
   ToolPrivacyMode,
-  { label: string; icon: string; variant: BadgeVariant }
+  { icon: string; variant: BadgeVariant }
 > = {
   browser: {
-    label: 'Diproses di Perangkat',
     icon: 'bx-shield-quarter',
     variant: 'browser',
   },
   server: {
-    label: 'Tanpa Simpan File',
     icon: 'bx-check-shield',
     variant: 'server',
   },
   public: {
-    label: 'Gratis Tanpa Akun',
     icon: 'bx-link',
     variant: 'neutral',
   },
 };
 
 export function PrivacyBadge({ mode, className }: PrivacyBadgeProps) {
-  const cfg = PRIVACY_CONFIG[mode];
+  const { t } = useLanguage();
+  const meta = PRIVACY_META[mode];
   return (
-    <Badge variant={cfg.variant} icon={cfg.icon} className={className}>
-      {cfg.label}
+    <Badge variant={meta.variant} icon={meta.icon} className={className}>
+      {t.privacyBadge[mode]}
     </Badge>
   );
 }
