@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment variables (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Logs & test coverage
+*.log
+npm-debug.log*
+coverage/
+
+# Temporary runtime files
+backend/tmp/
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
