@@ -17,8 +17,13 @@ export function NotFoundPage() {
         title={t.notFound.title}
         description={t.notFound.description}
         action={
-          <Link to="/" className="no-underline">
-            <Button variant="primary" size="sm" leftIcon="bx-home-alt">
+          <Link to="/" className="no-underline w-full sm:w-auto">
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon="bx-home-alt"
+              className="w-full sm:w-auto"
+            >
               {t.notFound.backHome}
             </Button>
           </Link>

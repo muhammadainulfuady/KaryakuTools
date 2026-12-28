@@ -52,14 +52,24 @@ export function ToolPlaceholderPage({ tool }: ToolPlaceholderPageProps) {
         title={t.toolPage.comingSoonTitle(shortName)}
         description={t.toolPage.comingSoonDescription}
         action={
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <Link to={backCategoryPath} className="no-underline">
-              <Button variant="primary" size="sm" leftIcon="bx-arrow-back">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full sm:w-auto">
+            <Link to={backCategoryPath} className="no-underline w-full sm:w-auto">
+              <Button
+                variant="primary"
+                size="sm"
+                leftIcon="bx-arrow-back"
+                className="w-full sm:w-auto"
+              >
                 {backCategoryLabel}
               </Button>
             </Link>
-            <Link to="/" className="no-underline">
-              <Button variant="outline" size="sm" leftIcon="bx-home-alt">
+            <Link to="/" className="no-underline w-full sm:w-auto">
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon="bx-home-alt"
+                className="w-full sm:w-auto"
+              >
                 {t.toolPage.allToolsButton}
               </Button>
             </Link>

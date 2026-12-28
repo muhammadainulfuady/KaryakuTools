@@ -97,8 +97,13 @@ export function PrivacyPage() {
       </Card>
 
       <div>
-        <Link to="/" className="no-underline">
-          <Button variant="secondary" size="sm" leftIcon="bx-arrow-back">
+        <Link to="/" className="no-underline block sm:inline-block">
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon="bx-arrow-back"
+            className="w-full sm:w-auto"
+          >
             {t.privacy.backHome}
           </Button>
         </Link>

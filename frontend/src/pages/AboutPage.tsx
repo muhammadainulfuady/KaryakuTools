@@ -59,19 +59,29 @@ export function AboutPage() {
           <strong className="text-[var(--text-primary)]">Muhammad Ainul Fuady</strong>{' '}
           {t.about.creatorAfterName}
         </p>
-        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
           <a
             href="https://github.com/muhammadainulfuady/KaryakuTools"
             target="_blank"
             rel="noreferrer"
-            className="no-underline"
+            className="no-underline w-full sm:w-auto"
           >
-            <Button variant="primary" size="sm" leftIcon="bxl-github">
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon="bxl-github"
+              className="w-full sm:w-auto"
+            >
               {t.about.githubButton}
             </Button>
           </a>
-          <Link to="/privacy" className="no-underline">
-            <Button variant="outline" size="sm" leftIcon="bx-shield-quarter">
+          <Link to="/privacy" className="no-underline w-full sm:w-auto">
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon="bx-shield-quarter"
+              className="w-full sm:w-auto"
+            >
               {t.about.privacyButton}
             </Button>
           </Link>

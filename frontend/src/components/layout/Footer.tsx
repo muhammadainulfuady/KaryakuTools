@@ -38,12 +38,12 @@ export function Footer() {
               </p>
             </div>
 
-            <div className="shrink-0 lg:pt-1">
+            <div className="shrink-0 w-full sm:w-auto lg:pt-1">
               <a
                 href="https://github.com/muhammadainulfuady/KaryakuTools"
                 target="_blank"
                 rel="noreferrer"
-                className="kt-btn kt-btn-outline inline-flex items-center gap-2 min-h-10 px-3.5 text-[0.8125rem] font-bold text-[var(--text-primary)] no-underline"
+                className="kt-btn kt-btn-outline inline-flex items-center justify-center gap-2 min-h-10 px-3.5 w-full sm:w-auto text-[0.8125rem] font-bold text-[var(--text-primary)] no-underline"
               >
                 <i className="bx bxl-github text-[1.1rem]" aria-hidden="true" />
                 <span>{t.footer.github}</span>

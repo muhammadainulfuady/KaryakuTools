@@ -38,8 +38,13 @@ export function CategoryToolsPage({ category }: CategoryToolsPageProps) {
       </div>
 
       <div>
-        <Link to="/" className="no-underline">
-          <Button variant="outline" size="sm" leftIcon="bx-arrow-back">
+        <Link to="/" className="no-underline block sm:inline-block">
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon="bx-arrow-back"
+            className="w-full sm:w-auto"
+          >
             {t.categories.viewAllTools}
           </Button>
         </Link>
