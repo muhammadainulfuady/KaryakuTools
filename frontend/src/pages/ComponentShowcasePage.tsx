@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { PrivacyBadge, ThemeToggle } from '../components/layout';
 import {
   Alert,
@@ -17,17 +18,25 @@ import {
   Skeleton,
   Slider,
   Switch,
-  Tabs,
   Textarea,
-  type TabItem,
 } from '../components/ui';
+import { cn } from '../utils/cn';
 
-const GALLERY_TABS: readonly TabItem[] = [
-  { id: 'all', label: 'Semua', icon: 'bx-grid-alt' },
-  { id: 'cards', label: 'Card', icon: 'bx-card' },
-  { id: 'buttons', label: 'Button', icon: 'bx-pointer' },
-  { id: 'forms', label: 'Form & Input', icon: 'bx-slider-alt' },
-  { id: 'media', label: 'Status & Media', icon: 'bx-image' },
+type DesignSectionId = 'all' | 'card' | 'button' | 'form' | 'media';
+
+interface DesignRouteItem {
+  id: DesignSectionId;
+  to: string;
+  label: string;
+  icon: string;
+}
+
+const DESIGN_ROUTES: readonly DesignRouteItem[] = [
+  { id: 'all', to: '/design-system', label: 'Semua', icon: 'bx-grid-alt' },
+  { id: 'card', to: '/design-system/card', label: 'Card', icon: 'bx-card' },
+  { id: 'button', to: '/design-system/button', label: 'Button', icon: 'bx-pointer' },
+  { id: 'form', to: '/design-system/form', label: 'Form & Select', icon: 'bx-slider-alt' },
+  { id: 'media', to: '/design-system/media', label: 'Status & Media', icon: 'bx-image' },
 ];
 
 const BITRATE_OPTIONS = [
@@ -60,8 +69,22 @@ const SAMPLE_AFTER_SVG =
       '</svg>',
   );
 
+function resolveSection(raw: string | undefined): DesignSectionId {
+  if (raw === 'card' || raw === 'button' || raw === 'form' || raw === 'media') {
+    return raw;
+  }
+  return 'all';
+}
+
 export function ComponentShowcasePage() {
-  const [activeTab, setActiveTab] = useState('all');
+  const { section } = useParams<{ section?: string }>();
+  const activeSection = resolveSection(section);
+  const currentRouteIndex = DESIGN_ROUTES.findIndex((r) => r.id === activeSection);
+  const prevRoute = currentRouteIndex > 0 ? DESIGN_ROUTES[currentRouteIndex - 1] : null;
+  const nextRoute =
+    currentRouteIndex >= 0 && currentRouteIndex < DESIGN_ROUTES.length - 1
+      ? DESIGN_ROUTES[currentRouteIndex + 1]
+      : null;
 
   const [clickCount, setClickCount] = useState(0);
   const [demoLoading, setDemoLoading] = useState(false);
@@ -83,13 +106,17 @@ export function ComponentShowcasePage() {
   const progressTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    document.title = 'KaryakuTools UI Kit';
+    const activeItem = DESIGN_ROUTES.find((r) => r.id === activeSection);
+    document.title = activeItem && activeItem.id !== 'all'
+      ? `${activeItem.label} | Design System KaryakuTools`
+      : 'Design System | KaryakuTools';
+
     return () => {
       if (progressTimerRef.current !== null) {
         window.clearInterval(progressTimerRef.current);
       }
     };
-  }, []);
+  }, [activeSection]);
 
   const aliasError = useMemo(() => {
     if (simulateError) {
@@ -134,10 +161,10 @@ export function ComponentShowcasePage() {
     setProgress(0);
   }
 
-  const showCards = activeTab === 'all' || activeTab === 'cards';
-  const showButtons = activeTab === 'all' || activeTab === 'buttons';
-  const showForms = activeTab === 'all' || activeTab === 'forms';
-  const showMedia = activeTab === 'all' || activeTab === 'media';
+  const showCards = activeSection === 'all' || activeSection === 'card';
+  const showButtons = activeSection === 'all' || activeSection === 'button';
+  const showForms = activeSection === 'all' || activeSection === 'form';
+  const showMedia = activeSection === 'all' || activeSection === 'media';
 
   return (
     <div className="min-h-dvh">
@@ -148,36 +175,57 @@ export function ComponentShowcasePage() {
       <main
         id="ui-kit-main"
         tabIndex={-1}
-        className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 focus:outline-none"
+        className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8 focus:outline-none"
       >
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div className="space-y-1.5">
-            <h1>KaryakuTools UI Kit</h1>
+            <h1>Design System KaryakuTools</h1>
             <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 max-w-xl">
-              Pratinjau komponen dasar (Card, Button, Form, Badge, Tooltip, Progress, Unggah File, dan Perbandingan Gambar) dengan palet cerah dan halus khas KaryakuTools.
+              Pratinjau komponen dasar secara terpisah per rute agar mudah diperiksa satu per satu.
             </p>
           </div>
-          <div className="shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link to="/" className="no-underline">
+              <Button variant="outline" size="sm" leftIcon="bx-home-alt">
+                Beranda
+              </Button>
+            </Link>
             <ThemeToggle />
           </div>
         </header>
 
-        <div>
-          <Tabs
-            items={GALLERY_TABS}
-            activeId={activeTab}
-            onChange={setActiveTab}
-            ariaLabel="Filter jenis komponen UI"
-          />
-        </div>
+        {/* Navigasi sub-rute /design-system/* */}
+        <nav
+          aria-label="Navigasi komponen Design System"
+          className="clay-recessed inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-[var(--radius-control)] max-w-full"
+        >
+          {DESIGN_ROUTES.map((item) => {
+            const isActive = item.id === activeSection;
+            return (
+              <Link
+                key={item.id}
+                to={item.to}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'clay-btn inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-[12px] text-[0.875rem] font-semibold no-underline',
+                  isActive
+                    ? 'clay-btn-primary'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]/75 border border-transparent',
+                )}
+              >
+                <i className={cn('bx text-[1.1rem]', item.icon)} aria-hidden="true" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
         {/* 1. CARDS */}
         {showCards && (
           <section aria-labelledby="sec-cards" className="space-y-4">
-            <h2 id="sec-cards">1. Card & Info Tooltip</h2>
+            <h2 id="sec-cards">Card & Info Tooltip</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {/* Sky Card */}
               <Card variant="sky" interactive className="flex flex-col justify-between gap-5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
@@ -208,7 +256,6 @@ export function ComponentShowcasePage() {
                 </Button>
               </Card>
 
-              {/* Mint Card */}
               <Card variant="mint" interactive className="flex flex-col justify-between gap-5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
@@ -239,7 +286,6 @@ export function ComponentShowcasePage() {
                 </Button>
               </Card>
 
-              {/* Ceramic Card */}
               <Card variant="ceramic" interactive className="flex flex-col justify-between gap-5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
@@ -276,7 +322,7 @@ export function ComponentShowcasePage() {
         {/* 2. BUTTONS */}
         {showButtons && (
           <section aria-labelledby="sec-buttons" className="space-y-4">
-            <h2 id="sec-buttons">2. Button & Tombol Salin</h2>
+            <h2 id="sec-buttons">Button & Tombol Salin</h2>
 
             <Card variant="ceramic" className="space-y-6">
               <div className="space-y-2.5">
@@ -343,10 +389,10 @@ export function ComponentShowcasePage() {
           </section>
         )}
 
-        {/* 3. FORM & INPUTS */}
+        {/* 3. FORM & SELECT 3D */}
         {showForms && (
           <section aria-labelledby="sec-forms" className="space-y-4">
-            <h2 id="sec-forms">3. Input, Pilihan, Sakelar & Slider</h2>
+            <h2 id="sec-forms">Input, Dropdown Select 3D, Sakelar & Slider</h2>
 
             <Card variant="ceramic" className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -372,7 +418,8 @@ export function ComponentShowcasePage() {
                     label="Kualitas Suara MP3"
                     options={BITRATE_OPTIONS}
                     value={bitrate}
-                    onChange={(e) => setBitrate(e.target.value)}
+                    onChange={setBitrate}
+                    hint={`Dipilih saat ini: ${bitrate} kbps`}
                   />
                 </div>
 
@@ -421,7 +468,7 @@ export function ComponentShowcasePage() {
         {/* 4. STATUS, PROGRESS & MEDIA */}
         {showMedia && (
           <section aria-labelledby="sec-media" className="space-y-5">
-            <h2 id="sec-media">4. Label Status, Peringatan, Progres & Media</h2>
+            <h2 id="sec-media">Label Status, Peringatan, Progres & Media</h2>
 
             <Card variant="ceramic" padding="sm" className="flex flex-wrap items-center gap-2.5">
               <PrivacyBadge mode="browser" />
@@ -548,13 +595,11 @@ export function ComponentShowcasePage() {
                 title="Belum ada hasil"
                 description="Masukkan tautan atau pilih file terlebih dahulu untuk mulai memproses."
                 action={
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setActiveTab('cards')}
-                  >
-                    Lihat Kartu
-                  </Button>
+                  <Link to="/design-system/card" className="no-underline">
+                    <Button variant="secondary" size="sm">
+                      Lihat Card
+                    </Button>
+                  </Link>
                 }
               />
 
@@ -571,6 +616,28 @@ export function ComponentShowcasePage() {
             </div>
           </section>
         )}
+
+        {/* Navigasi berurutan antar sub-halaman Design System */}
+        <footer className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--border-default)]">
+          <div>
+            {prevRoute && (
+              <Link to={prevRoute.to} className="no-underline">
+                <Button variant="outline" size="sm" leftIcon="bx-left-arrow-alt">
+                  Sebelumnya: {prevRoute.label}
+                </Button>
+              </Link>
+            )}
+          </div>
+          <div>
+            {nextRoute && (
+              <Link to={nextRoute.to} className="no-underline">
+                <Button variant="primary" size="sm" rightIcon="bx-right-arrow-alt">
+                  Lanjut: {nextRoute.label}
+                </Button>
+              </Link>
+            )}
+          </div>
+        </footer>
       </main>
     </div>
   );

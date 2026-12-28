@@ -15,25 +15,50 @@ function renderApp(initialPath = '/') {
   );
 }
 
-describe('UI Kit Gallery, ThemeToggle, dan AppShell', () => {
-  it('merender UI Kit standalone di / tanpa sidebar penuh', () => {
+describe('HomePage, Design System sub-routes, ThemeToggle, dan AppShell', () => {
+  it('merender HomePage di / dengan pencarian nyata dan filter kategori', async () => {
+    const user = userEvent.setup();
     renderApp('/');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'KaryakuTools UI Kit' }),
+      screen.getByRole('heading', { level: 1, name: 'Alat Harian Gratis, Langsung Pakai' }),
     ).toBeInTheDocument();
+
+    const searchInput = screen.getByLabelText('Cari alat');
+    await user.type(searchInput, 'TikTok');
+    expect(screen.getByRole('heading', { level: 2, name: 'TikTok' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: 'QR Code' })).not.toBeInTheDocument();
+  });
+
+  it('merender Design System standalone di /design-system dengan navigasi sub-rute', async () => {
+    const user = userEvent.setup();
+    renderApp('/design-system');
+
     expect(
-      screen.getByRole('link', { name: 'Langsung ke katalog komponen' }),
-    ).toHaveAttribute('href', '#ui-kit-main');
+      screen.getByRole('heading', { level: 1, name: 'Design System KaryakuTools' }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Lipat sidebar' }),
     ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Card' }));
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Card & Info Tooltip' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 2, name: 'Button & Tombol Salin' }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: /Lanjut: Button/i }));
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Button & Tombol Salin' }),
+    ).toBeInTheDocument();
   });
 
   it('toggle tema mengubah atribut data-theme antara light dan dark', async () => {
     const user = userEvent.setup();
     document.documentElement.setAttribute('data-theme', 'light');
-    renderApp('/');
+    renderApp('/design-system');
 
     const toggle = screen.getByRole('button', { name: 'Ganti ke mode gelap' });
     await user.click(toggle);
@@ -44,9 +69,9 @@ describe('UI Kit Gallery, ThemeToggle, dan AppShell', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 
-  it('AppShell di /privacy mendukung drawer mobile Escape dan lipat sidebar desktop', async () => {
+  it('AppShell di / mendukung drawer mobile Escape dan lipat sidebar desktop', async () => {
     const user = userEvent.setup();
-    renderApp('/privacy');
+    renderApp('/');
 
     const menuBtn = screen.getByRole('button', { name: 'Buka menu navigasi' });
     await user.click(menuBtn);

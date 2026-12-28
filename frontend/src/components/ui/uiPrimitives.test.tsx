@@ -90,7 +90,7 @@ describe('UI Primitives & Accessibility', () => {
         <Select
           label="Bitrate"
           value="192"
-          onChange={(e) => onSelect(e.target.value)}
+          onChange={onSelect}
           options={[
             { value: '128', label: '128 kbps' },
             { value: '192', label: '192 kbps' },
@@ -108,7 +108,9 @@ describe('UI Primitives & Accessibility', () => {
       </div>,
     );
 
-    await user.selectOptions(screen.getByLabelText('Bitrate'), '128');
+    const selectTrigger = screen.getByRole('combobox', { name: 'Bitrate' });
+    await user.click(selectTrigger);
+    await user.click(screen.getByRole('option', { name: '128 kbps' }));
     expect(onSelect).toHaveBeenCalledWith('128');
 
     const switchBtn = screen.getByRole('switch', { name: 'Simbol' });

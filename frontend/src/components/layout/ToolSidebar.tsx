@@ -39,10 +39,10 @@ function SidebarNavItem({
       aria-label={collapsed ? label : undefined}
       title={collapsed ? label : undefined}
       className={cn(
-        'relative flex items-center gap-3 min-h-11 rounded-[var(--radius-md)] text-[0.875rem] no-underline transition-colors duration-150',
+        'relative flex items-center gap-3 min-h-11 rounded-[14px] text-[0.875rem] no-underline transition-all duration-150',
         collapsed ? 'justify-center px-2' : 'px-3',
         active
-          ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-text)] font-semibold border border-[var(--accent-primary)]/30'
+          ? 'clay-btn-primary font-semibold'
           : 'text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] border border-transparent',
       )}
     >
@@ -120,15 +120,15 @@ function SidebarContent({
       >
         <SidebarNavItem
           to="/"
-          label="Katalog UI"
+          label="Beranda"
           icon="bx-grid-alt"
           active={pathname === '/'}
           collapsed={collapsed}
           onNavigate={onNavigate}
         />
 
-        {renderGroup('Diproses di Browser', BROWSER_TOOLS)}
-        {renderGroup('Server & Utilitas Web', SERVER_TOOLS)}
+        {renderGroup('Diproses di Perangkat', BROWSER_TOOLS)}
+        {renderGroup('Tautan & Video', SERVER_TOOLS)}
       </nav>
 
       {!isMobileSheet && onToggleCollapse && (

@@ -3,6 +3,7 @@ import { AppShell } from './components/layout';
 import { ThemeProvider } from './context/ThemeContext';
 import { TOOLS_CATALOG } from './data/toolsCatalog';
 import { ComponentShowcasePage } from './pages/ComponentShowcasePage';
+import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { ToolPlaceholderPage } from './pages/ToolPlaceholderPage';
@@ -10,10 +11,19 @@ import { ToolPlaceholderPage } from './pages/ToolPlaceholderPage';
 export function AppRoutes() {
   return (
     <Routes>
-      {/* Standalone UI Component Kit preview (tanpa AppShell penuh agar fokus review komponen) */}
-      <Route path="/" element={<ComponentShowcasePage />} />
+      {/* Design System standalone terpisah dengan sub-rute (/design-system/card, /button, /form, /media) */}
+      <Route path="/design-system" element={<ComponentShowcasePage />} />
+      <Route path="/design-system/:section" element={<ComponentShowcasePage />} />
 
-      {/* Preview halaman dengan AppShell tetap tersedia */}
+      {/* Aplikasi utama KaryakuTools */}
+      <Route
+        path="/"
+        element={
+          <AppShell>
+            <HomePage />
+          </AppShell>
+        }
+      />
       <Route
         path="/privacy"
         element={
