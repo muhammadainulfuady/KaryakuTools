@@ -17,26 +17,28 @@ export function Footer() {
         {/* Main layout: Brand kiri + 4 kolom tautan simetris (masing-masing 3 item) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-start">
           {/* Brand column */}
-          <div className="lg:col-span-4 space-y-3">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2.5 h-8 text-[1.0625rem] font-extrabold tracking-[-0.02em] text-[var(--text-primary)] no-underline"
-            >
-              <span
-                aria-hidden="true"
-                style={{ boxShadow: 'var(--shadow-control-sm)' }}
-                className="inline-flex items-center justify-center w-8 h-8 rounded-[9px] border-2 border-[var(--ink-border)] bg-[#2563eb] text-[#ffffff] text-[0.9rem] font-extrabold"
+          <div className="lg:col-span-4 flex flex-col sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start lg:justify-start gap-4 lg:gap-3">
+            <div className="space-y-2.5 sm:max-w-md lg:max-w-xs">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2.5 h-8 text-[1.0625rem] font-extrabold tracking-[-0.02em] text-[var(--text-primary)] no-underline"
               >
-                K
-              </span>
-              <span>KaryakuTools</span>
-            </Link>
+                <span
+                  aria-hidden="true"
+                  style={{ boxShadow: 'var(--shadow-control-sm)' }}
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-[9px] border-2 border-[var(--ink-border)] bg-[#2563eb] text-[#ffffff] text-[0.9rem] font-extrabold"
+                >
+                  K
+                </span>
+                <span>KaryakuTools</span>
+              </Link>
 
-            <p className="text-[0.875rem] text-[var(--text-secondary)] text-justify leading-relaxed m-0 max-w-xs">
-              {t.footer.tagline}
-            </p>
+              <p className="text-[0.875rem] text-[var(--text-secondary)] text-justify leading-relaxed m-0">
+                {t.footer.tagline}
+              </p>
+            </div>
 
-            <div className="pt-1">
+            <div className="shrink-0 lg:pt-1">
               <a
                 href="https://github.com/muhammadainulfuady/KaryakuTools"
                 target="_blank"
