@@ -29,3 +29,4 @@ export { Slider, type SliderProps } from './Slider';
 export { Switch, type SwitchProps } from './Switch';
 export { Tabs, type TabItem, type TabsProps } from './Tabs';
 export { Textarea, type TextareaProps } from './Textarea';
+export { ToolBrandIcon, type ToolBrandIconProps } from './ToolBrandIcon';

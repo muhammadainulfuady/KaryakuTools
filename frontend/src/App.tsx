@@ -1,9 +1,11 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout';
 import { Skeleton } from './components/ui';
 import { ThemeProvider } from './context/ThemeContext';
 import { TOOLS_CATALOG } from './data/toolsCatalog';
+import { AboutPage } from './pages/AboutPage';
+import { CategoryToolsPage } from './pages/CategoryToolsPage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPage } from './pages/PrivacyPage';
@@ -28,16 +30,40 @@ export function AppRoutes() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
-        {/* Design System Playground terpisah dengan sub-rute (/design-system/:id) */}
+        {/* Design System Playground terpisah (/design-system & /design-system/:section) */}
         <Route path="/design-system" element={<ComponentShowcasePage />} />
         <Route path="/design-system/:section" element={<ComponentShowcasePage />} />
 
-        {/* Aplikasi utama KaryakuTools */}
+        {/* Landing Page & Kategori Utama */}
         <Route
           path="/"
           element={
             <AppShell>
               <HomePage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/downloader"
+          element={
+            <AppShell>
+              <CategoryToolsPage category="downloader" />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/converter"
+          element={
+            <AppShell>
+              <CategoryToolsPage category="converter" />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <AppShell>
+              <AboutPage />
             </AppShell>
           }
         />
@@ -49,6 +75,8 @@ export function AppRoutes() {
             </AppShell>
           }
         />
+
+        {/* Rute langsung per alat (/youtube, /tiktok, /capcut, /short-url, dst.) */}
         {TOOLS_CATALOG.map((tool) => (
           <Route
             key={tool.id}
@@ -60,6 +88,16 @@ export function AppRoutes() {
             }
           />
         ))}
+
+        {/* Redirect kompatibilitas untuk rute lama /tools/* */}
+        {TOOLS_CATALOG.map((tool) => (
+          <Route
+            key={`legacy-${tool.id}`}
+            path={tool.legacyPath}
+            element={<Navigate to={tool.path} replace />}
+          />
+        ))}
+
         <Route
           path="*"
           element={
