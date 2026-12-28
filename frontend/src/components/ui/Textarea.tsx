@@ -64,9 +64,9 @@ export function Textarea({
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={describedBy}
         className={cn(
-          'clay-recessed w-full min-w-0 rounded-[var(--radius-control)] px-3.5 py-2.5 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150 resize-y',
+          error ? 'clay-recessed-error' : 'clay-recessed',
+          'w-full min-w-0 rounded-[var(--radius-control)] px-3.5 py-2.5 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all duration-150 resize-y',
           'focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/25 focus:outline-none',
-          error && 'border-[var(--status-error)]',
           disabled && 'opacity-60',
           className,
         )}
@@ -74,14 +74,19 @@ export function Textarea({
       />
 
       {error && (
-        <p
+        <div
           id={errorId}
           role="alert"
-          className="flex items-start gap-1.5 text-[0.8125rem] font-medium text-[var(--status-error)] m-0"
+          className="clay-field-error flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-semibold text-[var(--status-error)]"
         >
-          <i className="bx bx-error-circle text-[1rem] mt-0.5 shrink-0" aria-hidden="true" />
+          <span
+            aria-hidden="true"
+            className="clay-emblem-error inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0"
+          >
+            <i className="bx bx-error-circle text-[0.95rem]" />
+          </span>
           <span>{error}</span>
-        </p>
+        </div>
       )}
 
       {hint && !error && (

@@ -29,7 +29,7 @@ export function Input({
   const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className="flex flex-col gap-1.5 min-w-0">
+    <div className="flex flex-col gap-2 min-w-0">
       <label
         htmlFor={inputId}
         className="text-[0.875rem] font-semibold text-[var(--text-primary)]"
@@ -39,14 +39,14 @@ export function Input({
 
       <div
         className={cn(
-          'clay-recessed flex items-stretch min-h-12 rounded-[var(--radius-control)] transition-colors duration-150',
+          error ? 'clay-recessed-error' : 'clay-recessed',
+          'flex items-stretch min-h-12 rounded-[var(--radius-control)] transition-all duration-150',
           'focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/25',
-          error && 'border-[var(--status-error)]',
           disabled && 'opacity-60',
         )}
       >
         {prefix && (
-          <span className="inline-flex items-center px-3.5 text-[0.875rem] font-medium text-[var(--text-secondary)] border-r border-[var(--border-default)] select-none shrink-0 font-mono-data">
+          <span className="inline-flex items-center px-3.5 text-[0.875rem] font-semibold text-[var(--text-secondary)] border-r border-[var(--border-default)] select-none shrink-0 font-mono-data">
             {prefix}
           </span>
         )}
@@ -72,14 +72,19 @@ export function Input({
       </div>
 
       {error && (
-        <p
+        <div
           id={errorId}
           role="alert"
-          className="flex items-start gap-1.5 text-[0.8125rem] font-medium text-[var(--status-error)] m-0"
+          className="clay-field-error flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-semibold text-[var(--status-error)]"
         >
-          <i className="bx bx-error-circle text-[1rem] mt-0.5 shrink-0" aria-hidden="true" />
+          <span
+            aria-hidden="true"
+            className="clay-emblem-error inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0"
+          >
+            <i className="bx bx-error-circle text-[0.95rem]" />
+          </span>
           <span>{error}</span>
-        </p>
+        </div>
       )}
 
       {hint && !error && (

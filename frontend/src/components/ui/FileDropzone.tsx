@@ -135,13 +135,18 @@ export function FileDropzone({
       </div>
 
       {displayedError && (
-        <p
+        <div
           role="alert"
-          className="flex items-start gap-1.5 text-[0.8125rem] font-medium text-[var(--status-error)] m-0"
+          className="clay-field-error flex items-center gap-2.5 px-3 py-2 text-[0.8125rem] font-semibold text-[var(--status-error)]"
         >
-          <i className="bx bx-error-circle text-[1rem] mt-0.5 shrink-0" aria-hidden="true" />
+          <span
+            aria-hidden="true"
+            className="clay-emblem-error inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0"
+          >
+            <i className="bx bx-error-circle text-[0.95rem]" />
+          </span>
           <span>{displayedError}</span>
-        </p>
+        </div>
       )}
     </div>
   );

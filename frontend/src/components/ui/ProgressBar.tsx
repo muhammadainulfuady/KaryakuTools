@@ -24,24 +24,36 @@ export function ProgressBar({
   return (
     <div
       className={cn(
-        'clay-card flex flex-col gap-3 p-4 sm:p-5',
+        'clay-card clay-card-apricot flex flex-col gap-3.5 p-5',
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <i
-            className="bx bx-loader-alt kt-spin text-[1.2rem] text-[var(--accent-primary)] shrink-0"
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <span
             aria-hidden="true"
-          />
-          <span className="text-[0.9375rem] font-semibold text-[var(--text-primary)] truncate">
+            className="clay-emblem-info inline-flex items-center justify-center w-9 h-9 rounded-[12px] shrink-0 border border-[var(--clay-border-colored)]"
+          >
+            <i
+              className={cn(
+                'bx text-[1.2rem]',
+                !isIndeterminate && clamped === 100
+                  ? 'bx-check'
+                  : 'bx-loader-alt kt-spin',
+              )}
+            />
+          </span>
+          <span className="text-[0.9375rem] font-bold text-[var(--text-primary)] truncate">
             {stageLabel}
           </span>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           {!isIndeterminate && (
-            <span className="text-[0.875rem] font-semibold font-mono-data text-[var(--text-primary)]">
+            <span
+              style={{ boxShadow: 'var(--shadow-clay-badge)' }}
+              className="px-3 py-1 rounded-[var(--radius-full)] bg-[var(--bg-surface)] border border-[var(--clay-border-light)] text-[0.875rem] font-bold font-mono-data text-[var(--accent-primary)]"
+            >
               {clamped}%
             </span>
           )}
@@ -53,33 +65,27 @@ export function ProgressBar({
         </div>
       </div>
 
-      {/* Recessed Clay Progress Track + Glossy 3D Fill */}
+      {/* Recessed Clay Progress Track + Glossy 3D Jelly Fill */}
       <div
         role="progressbar"
         aria-label={stageLabel}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={isIndeterminate ? undefined : clamped}
-        className="clay-recessed w-full h-3.5 rounded-[var(--radius-full)] overflow-hidden p-0.5"
+        className="clay-recessed w-full h-4 rounded-[var(--radius-full)] overflow-hidden p-0.5"
       >
         {isIndeterminate ? (
-          <div
-            style={{ background: 'var(--clay-btn-primary)' }}
-            className="h-full rounded-[var(--radius-full)] kt-progress-indeterminate"
-          />
+          <div className="clay-progress-fill h-full rounded-[var(--radius-full)] kt-progress-indeterminate" />
         ) : (
           <div
-            style={{
-              width: `${clamped}%`,
-              background: 'var(--clay-btn-primary)',
-            }}
-            className="h-full rounded-[var(--radius-full)] transition-[width] duration-200"
+            style={{ width: `${clamped}%` }}
+            className="clay-progress-fill h-full rounded-[var(--radius-full)] transition-[width] duration-200"
           />
         )}
       </div>
 
       {detailText && (
-        <p className="text-[0.8125rem] text-[var(--text-muted)] m-0">{detailText}</p>
+        <p className="text-[0.8125rem] text-[var(--text-secondary)] m-0">{detailText}</p>
       )}
     </div>
   );

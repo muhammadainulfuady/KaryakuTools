@@ -13,31 +13,27 @@ export interface AlertProps {
 
 const VARIANT_CONFIG: Record<
   AlertVariant,
-  { container: string; icon: string; iconColor: string }
+  { surface: string; emblem: string; icon: string }
 > = {
   info: {
-    container:
-      'bg-[var(--status-info-bg)] border-[var(--clay-border-light)] text-[var(--text-primary)]',
+    surface: 'clay-alert-info',
+    emblem: 'clay-emblem-info',
     icon: 'bx-info-circle',
-    iconColor: 'text-[var(--status-info)]',
   },
   success: {
-    container:
-      'bg-[var(--status-success-bg)] border-[var(--clay-border-light)] text-[var(--text-primary)]',
-    icon: 'bx-check-circle',
-    iconColor: 'text-[var(--status-success)]',
+    surface: 'clay-alert-success',
+    emblem: 'clay-emblem-success',
+    icon: 'bx-check',
   },
   warning: {
-    container:
-      'bg-[var(--status-warning-bg)] border-[var(--clay-border-light)] text-[var(--text-primary)]',
+    surface: 'clay-alert-warning',
+    emblem: 'clay-emblem-warning',
     icon: 'bx-error',
-    iconColor: 'text-[var(--status-warning)]',
   },
   error: {
-    container:
-      'bg-[var(--status-error-bg)] border-[var(--clay-border-light)] text-[var(--text-primary)]',
+    surface: 'clay-alert-error',
+    emblem: 'clay-emblem-error',
     icon: 'bx-error-circle',
-    iconColor: 'text-[var(--status-error)]',
   },
 };
 
@@ -54,26 +50,32 @@ export function Alert({
   return (
     <div
       role={role}
-      style={{ boxShadow: 'var(--shadow-clay-badge)' }}
       className={cn(
-        'flex flex-col sm:flex-row sm:items-start gap-3 p-4 rounded-[var(--radius-control)] border-[1.5px]',
-        cfg.container,
+        'clay-alert flex flex-col sm:flex-row sm:items-start gap-3.5 p-4 sm:p-5',
+        cfg.surface,
         className,
       )}
     >
-      <i
-        className={cn('bx text-[1.3rem] mt-0.5 shrink-0', cfg.icon, cfg.iconColor)}
+      <span
         aria-hidden="true"
-      />
+        className={cn(
+          'inline-flex items-center justify-center w-9 h-9 rounded-[12px] shrink-0 border border-[var(--clay-border-colored)]',
+          cfg.emblem,
+        )}
+      >
+        <i className={cn('bx text-[1.2rem]', cfg.icon)} />
+      </span>
       <div className="flex-1 min-w-0 space-y-1">
         {title && (
-          <p className="text-[0.9375rem] font-semibold text-[var(--text-primary)] m-0">
+          <p className="text-[0.9375rem] font-bold text-[var(--text-primary)] m-0">
             {title}
           </p>
         )}
-        <div className="text-[0.875rem] text-[var(--text-secondary)]">{children}</div>
+        <div className="text-[0.875rem] text-[var(--text-secondary)] leading-relaxed">
+          {children}
+        </div>
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="shrink-0 self-start sm:self-center">{action}</div>}
     </div>
   );
 }
