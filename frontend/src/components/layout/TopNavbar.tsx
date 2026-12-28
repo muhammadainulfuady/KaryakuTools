@@ -146,7 +146,7 @@ export function TopNavbar() {
         </div>
       </header>
 
-      {/* Mobile slide-over menu (smooth dari kiri) */}
+      {/* Mobile slide-over menu (smooth dari kanan) */}
       <div
         id="mobile-nav-sheet"
         role={mobileOpen ? 'dialog' : undefined}
@@ -154,7 +154,7 @@ export function TopNavbar() {
         aria-label={mobileOpen ? t.nav.mobileDialogAria : undefined}
         aria-hidden={!mobileOpen}
         className={cn(
-          'fixed inset-0 z-50 md:hidden flex justify-start transition-[visibility] duration-250',
+          'fixed inset-0 z-50 md:hidden flex justify-end transition-[visibility] duration-250',
           mobileOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none',
         )}
       >
@@ -168,8 +168,8 @@ export function TopNavbar() {
         />
         <div
           className={cn(
-            'relative z-10 w-[280px] max-w-[85vw] h-full bg-[var(--bg-surface)] border-r-2 border-[var(--ink-border)] p-4 flex flex-col gap-4 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-            mobileOpen ? 'translate-x-0' : '-translate-x-full',
+            'relative z-10 w-[280px] max-w-[85vw] h-full bg-[var(--bg-surface)] border-l-2 border-[var(--ink-border)] p-4 flex flex-col gap-4 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+            mobileOpen ? 'translate-x-0' : 'translate-x-full',
           )}
         >
           <div className="flex items-center justify-between pb-3 border-b-2 border-[var(--border-default)]">
