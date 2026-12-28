@@ -191,4 +191,159 @@ describe('createApp (Health, Error Handling & Short URL HTTP)', () => {
       'https://karyakutools.com/tools/short-url?notFound=tidak_ada_123',
     );
   });
+
+  it('enforces CORS allowlist, security headers, body size guard, and rate limiting', async () => {
+    const app = createApp({
+      env: parseEnv({
+        NODE_ENV: 'production',
+        CORS_ORIGINS: 'https://karyakutools.com',
+        DOWNLOAD_TOKEN_SECRET: 'prod-secret-key-for-testing-at-least-32-chars',
+      }),
+      probeBinary: mockHealthyProbe,
+      shortUrlRepository: createMockShortUrlRepo(),
+      rateLimits: { shortUrlCreate: 2 },
+    });
+
+    const allowedCors = await app.request('/api/v1/health', {
+      headers: { Origin: 'https://karyakutools.com' },
+    });
+    expect(allowedCors.headers.get('access-control-allow-origin')).toBe(
+      'https://karyakutools.com',
+    );
+    expect(allowedCors.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(allowedCors.headers.get('x-frame-options')).toBe('DENY');
+    expect(allowedCors.headers.get('strict-transport-security')).toContain(
+      'max-age=31536000',
+    );
+
+    const blockedCors = await app.request('/api/v1/health', {
+      headers: { Origin: 'https://evil.example.com' },
+    });
+    expect(blockedCors.headers.get('access-control-allow-origin')).toBeNull();
+
+    // Oversized body (> 16 KB) ditolak 413
+    const hugeRes = await app.request('/api/v1/short-urls', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ originalUrl: 'https://hono.dev/' + 'a'.repeat(20_000) }),
+    });
+    expect(hugeRes.status).toBe(413);
+    expect((await hugeRes.json()).errorCode).toBe('PAYLOAD_TOO_LARGE');
+
+    // Rate limit terpicu pada request ke-3 (batas = 2)
+    for (let i = 0; i < 2; i++) {
+      const ok = await app.request('/api/v1/short-urls', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ originalUrl: `https://hono.dev/page-${i}` }),
+      });
+      expect(ok.status).toBe(201);
+    }
+
+    const limited = await app.request('/api/v1/short-urls', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ originalUrl: 'https://hono.dev/page-3' }),
+    });
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBeTruthy();
+    expect((await limited.json()).errorCode).toBe('RATE_LIMIT_EXCEEDED');
+  });
+
+  it('handles downloader inspect and binary stream download with security headers', async () => {
+    const { createDownloaderService } = await import(
+      './modules/downloader/downloader.service.js'
+    );
+    const { createDownloadTokenService } = await import(
+      './modules/downloader/downloader.token.js'
+    );
+    const { createConcurrencySemaphore } = await import(
+      './modules/downloader/downloader.semaphore.js'
+    );
+
+    const mockDownloaderService = createDownloaderService({
+      primaryAdapter: {
+        async inspect() {
+          return {
+            platform: 'youtube',
+            sourceUrl: 'https://youtu.be/dQw4w9WgXcQ',
+            title: 'Test Clip',
+            author: 'Tester',
+            durationSeconds: 60,
+            thumbnailUrl: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+            isLive: false,
+            formats: [
+              {
+                formatId: '18',
+                ext: 'mp4',
+                vcodec: 'avc1',
+                acodec: 'mp4a',
+                height: 360,
+                width: 640,
+                filesize: 1234,
+                filesizeApprox: null,
+                formatNote: '360p',
+                abr: 96,
+                tbr: 500,
+                url: null,
+                hasWatermarkHint: false,
+              },
+            ],
+          };
+        },
+        async openDownloadStream() {
+          return {
+            stream: new ReadableStream<Uint8Array>({
+              start(controller) {
+                controller.enqueue(new TextEncoder().encode('FAKE-MP4-STREAM'));
+                controller.close();
+              },
+            }),
+            contentType: 'video/mp4',
+            contentLength: 15,
+            cleanup: async () => {},
+          };
+        },
+        killActiveProcesses() {},
+      },
+      tokenService: createDownloadTokenService({
+        secret: testEnv.DOWNLOAD_TOKEN_SECRET,
+      }),
+      semaphore: createConcurrencySemaphore(2),
+    });
+
+    const app = createApp({
+      env: testEnv,
+      probeBinary: mockHealthyProbe,
+      downloaderService: mockDownloaderService,
+    });
+
+    const inspectRes = await app.request('/api/v1/downloader/inspect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        platform: 'youtube',
+        url: 'https://youtu.be/dQw4w9WgXcQ',
+      }),
+    });
+    expect(inspectRes.status).toBe(200);
+    const inspectBody = await inspectRes.json();
+    const token = inspectBody.data.formats[0].downloadToken as string;
+
+    const dlRes = await app.request(
+      `/api/v1/downloader/download?token=${encodeURIComponent(token)}`,
+    );
+    expect(dlRes.status).toBe(200);
+    expect(dlRes.headers.get('content-type')).toBe('video/mp4');
+    expect(dlRes.headers.get('content-disposition')).toBe(
+      'attachment; filename="Test_Clip.mp4"',
+    );
+    expect(dlRes.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(dlRes.headers.get('cache-control')).toBe('no-store');
+    expect(await dlRes.text()).toBe('FAKE-MP4-STREAM');
+
+    const badTokenRes = await app.request('/api/v1/downloader/download?token=tampered.sig');
+    expect(badTokenRes.status).toBe(401);
+    expect((await badTokenRes.json()).errorCode).toBe('INVALID_OR_EXPIRED_TOKEN');
+  });
 });

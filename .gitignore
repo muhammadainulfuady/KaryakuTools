@@ -19,6 +19,9 @@ coverage/
 backend/tmp/
 *.tmp
 
+# Internal agent specification docs (kept locally, excluded from GitHub)
+agents/
+
 # OS & editor files
 .DS_Store
 Thumbs.db

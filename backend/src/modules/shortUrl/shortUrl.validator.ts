@@ -89,40 +89,70 @@ function isPrivateIpv4(host: string): boolean {
   return false;
 }
 
+const CONTROL_CHAR_REGEX = /[\u0000-\u001F\u007F]/;
+
+function parseIpv4MappedHex(mapped: string): string | null {
+  const parts = mapped.split(':');
+  if (parts.length !== 2) {
+    return null;
+  }
+  const hi = Number.parseInt(parts[0] ?? '', 16);
+  const lo = Number.parseInt(parts[1] ?? '', 16);
+  if (
+    !Number.isInteger(hi) ||
+    !Number.isInteger(lo) ||
+    hi < 0 ||
+    hi > 0xffff ||
+    lo < 0 ||
+    lo > 0xffff
+  ) {
+    return null;
+  }
+  return `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+}
+
 export function isPrivateOrLoopbackHost(rawHostname: string): boolean {
-  const host = rawHostname.toLowerCase().replace(/^\[|\]$/g, '');
+  const host = rawHostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.+$/, '');
 
   if (
+    host === '' ||
     host === 'localhost' ||
     host.endsWith('.localhost') ||
-    host.endsWith('.local') ||
-    host === '::1' ||
-    host === '::' ||
-    host.startsWith('fc') ||
-    host.startsWith('fd') ||
-    host.startsWith('fe8') ||
-    host.startsWith('fe9') ||
-    host.startsWith('fea') ||
-    host.startsWith('feb')
+    host.endsWith('.local')
   ) {
     return true;
   }
 
-  if (host.startsWith('::ffff:')) {
-    const mapped = host.slice('::ffff:'.length);
-    if (isPrivateIpv4(mapped)) {
-      return true;
-    }
-    // Node URL parser normalizes IPv4-mapped IPv6 to hex pairs (e.g. ::ffff:7f00:1)
+  // IPv6 checks hanya berlaku jika hostname benar-benar berisi ':' (hindari false positive domain seperti fcm.googleapis.com)
+  if (host.includes(':')) {
     if (
-      mapped.startsWith('7f') ||
-      mapped.startsWith('a') ||
-      mapped.startsWith('a9fe:') ||
-      mapped.startsWith('c0a8:') ||
-      mapped.startsWith('0:')
+      host === '::1' ||
+      host === '::' ||
+      host.startsWith('fc') ||
+      host.startsWith('fd') ||
+      host.startsWith('fe8') ||
+      host.startsWith('fe9') ||
+      host.startsWith('fea') ||
+      host.startsWith('feb')
     ) {
       return true;
     }
+
+    if (host.startsWith('::ffff:')) {
+      const mapped = host.slice('::ffff:'.length);
+      if (isPrivateIpv4(mapped)) {
+        return true;
+      }
+      const decodedIpv4 = parseIpv4MappedHex(mapped);
+      if (decodedIpv4 && isPrivateIpv4(decodedIpv4)) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   return isPrivateIpv4(host);
@@ -133,7 +163,7 @@ export function extractBlockedHostnames(urls: string[]): ReadonlySet<string> {
   for (const raw of urls) {
     try {
       const parsed = new URL(raw);
-      hosts.add(parsed.hostname.toLowerCase());
+      hosts.add(parsed.hostname.toLowerCase().replace(/\.+$/, ''));
     } catch {
       // Ignore malformed config URL (already validated by env.ts)
     }
@@ -146,7 +176,11 @@ export function validateOriginalUrl(
   blockedHostnames: ReadonlySet<string>,
 ): string {
   const trimmed = rawUrl.trim();
-  if (trimmed.length === 0 || trimmed.length > MAX_URL_LENGTH) {
+  if (
+    trimmed.length === 0 ||
+    trimmed.length > MAX_URL_LENGTH ||
+    CONTROL_CHAR_REGEX.test(trimmed)
+  ) {
     throw new AppError(
       422,
       'INVALID_URL',
@@ -173,7 +207,15 @@ export function validateOriginalUrl(
     );
   }
 
-  const hostname = parsed.hostname.toLowerCase();
+  if (parsed.username !== '' || parsed.password !== '') {
+    throw new AppError(
+      422,
+      'INVALID_URL',
+      'URL dengan kredensial tersemat (user:pass@host) tidak diizinkan.',
+    );
+  }
+
+  const hostname = parsed.hostname.toLowerCase().replace(/\.+$/, '');
   if (!hostname || isPrivateOrLoopbackHost(hostname)) {
     throw new AppError(
       422,

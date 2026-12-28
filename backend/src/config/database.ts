@@ -13,7 +13,7 @@ export async function connectDatabase(
 
   await mongoose.connect(uri, {
     autoIndex: options.autoIndex ?? false,
-    serverSelectionTimeoutMS: 5000,
+    serverSelectionTimeoutMS: 10000,
     socketTimeoutMS: 20000,
   });
 

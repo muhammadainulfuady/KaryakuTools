@@ -196,6 +196,13 @@ export function createShortUrlService(options: ShortUrlServiceOptions) {
         throw new AppError(404, 'SHORT_URL_NOT_FOUND', 'Short URL sudah kedaluwarsa.');
       }
 
+      if (
+        !target.originalUrl.startsWith('http://') &&
+        !target.originalUrl.startsWith('https://')
+      ) {
+        throw new AppError(404, 'SHORT_URL_NOT_FOUND', 'Short URL tidak valid.');
+      }
+
       return target.originalUrl;
     },
   };

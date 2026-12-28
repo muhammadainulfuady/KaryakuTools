@@ -1,0 +1,383 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KaryakuTools Backend API",
+    "version": "1.0.0",
+    "description": "Open-source, zero-login, privacy-first utility API untuk Short URL dan Media Downloader (TikTok, YouTube, CapCut). 5 tool lokal lainnya (Remove BG, Video to MP3, Image Upscaler, QR Code, Password Generator) berjalan 100% di sisi browser tanpa endpoint backend."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    { "name": "System", "description": "Endpoint kesehatan sistem & engine" },
+    { "name": "Short URL", "description": "Pemendek tautan dengan custom alias tanpa login" },
+    { "name": "Downloader", "description": "Inspeksi & streaming unduhan TikTok, YouTube, dan CapCut" }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Health check server, MongoDB, yt-dlp, dan ffmpeg",
+        "responses": {
+          "200": {
+            "description": "Service healthy",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          },
+          "503": {
+            "description": "Database disconnected",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/short-urls": {
+      "post": {
+        "tags": ["Short URL"],
+        "summary": "Buat Short URL baru (custom alias atau kode acak 7 karakter CSPRNG)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateShortUrlRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Short URL berhasil dibuat",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateShortUrlResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "409": { "$ref": "#/components/responses/ErrorResponse" },
+          "413": { "$ref": "#/components/responses/ErrorResponse" },
+          "422": { "$ref": "#/components/responses/ErrorResponse" },
+          "429": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/api/v1/short-urls/check/{code}": {
+      "get": {
+        "tags": ["Short URL"],
+        "summary": "Cek ketersediaan custom alias (case-insensitive)",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status ketersediaan alias",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CheckAliasResponse" }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/{code}": {
+      "get": {
+        "tags": ["Short URL"],
+        "summary": "Redirect publik Short URL menggunakan HTTP 302 Found (zero-tracking)",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect ke originalUrl dengan Cache-Control: no-store dan Referrer-Policy: no-referrer",
+            "headers": {
+              "Location": { "schema": { "type": "string", "format": "uri" } }
+            }
+          },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/r/{code}": {
+      "get": {
+        "tags": ["Short URL"],
+        "summary": "Alias redirect publik Short URL menggunakan HTTP 302 Found",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect ke originalUrl",
+            "headers": {
+              "Location": { "schema": { "type": "string", "format": "uri" } }
+            }
+          },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/api/v1/downloader/inspect": {
+      "post": {
+        "tags": ["Downloader"],
+        "summary": "Inspeksi URL TikTok/YouTube/CapCut dan terbitkan daftar format + ephemeral HMAC token (10 menit)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DownloaderInspectRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Metadata media & daftar format berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DownloaderInspectResponse" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/ErrorResponse" },
+          "413": { "$ref": "#/components/responses/ErrorResponse" },
+          "422": { "$ref": "#/components/responses/ErrorResponse" },
+          "429": { "$ref": "#/components/responses/ErrorResponse" },
+          "502": { "$ref": "#/components/responses/ErrorResponse" },
+          "503": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/api/v1/downloader/download": {
+      "get": {
+        "tags": ["Downloader"],
+        "summary": "Stream-through unduhan media menggunakan ephemeral downloadToken dari /inspect",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "description": "HMAC-SHA256 ephemeral token (berlaku 10 menit)",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary media stream (MP4 atau MP3)",
+            "headers": {
+              "Content-Disposition": { "schema": { "type": "string" } },
+              "X-Content-Type-Options": { "schema": { "type": "string", "example": "nosniff" } },
+              "Cache-Control": { "schema": { "type": "string", "example": "no-store" } }
+            },
+            "content": {
+              "video/mp4": { "schema": { "type": "string", "format": "binary" } },
+              "audio/mpeg": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "429": { "$ref": "#/components/responses/ErrorResponse" },
+          "502": { "$ref": "#/components/responses/ErrorResponse" },
+          "503": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "ErrorResponse": {
+        "description": "Amplop error JSON standar",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorEnvelope" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ErrorEnvelope": {
+        "type": "object",
+        "required": ["code", "status", "errorCode", "message", "details"],
+        "properties": {
+          "code": { "type": "integer", "example": 422 },
+          "status": { "type": "string", "enum": ["error"] },
+          "errorCode": { "type": "string", "example": "INVALID_URL" },
+          "message": { "type": "string" },
+          "details": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": { "type": "string" },
+                "reason": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "status": { "type": "string", "enum": ["success"] },
+          "message": { "type": "string" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "service": { "type": "string", "example": "karyakutools-api" },
+              "uptimeSeconds": { "type": "integer" },
+              "database": { "type": "string", "enum": ["connected", "disconnected", "not_configured"] },
+              "engines": {
+                "type": "object",
+                "properties": {
+                  "ytDlp": {
+                    "type": "object",
+                    "properties": {
+                      "available": { "type": "boolean" },
+                      "version": { "type": ["string", "null"] }
+                    }
+                  },
+                  "ffmpeg": {
+                    "type": "object",
+                    "properties": {
+                      "available": { "type": "boolean" },
+                      "version": { "type": ["string", "null"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateShortUrlRequest": {
+        "type": "object",
+        "required": ["originalUrl"],
+        "properties": {
+          "originalUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "example": "https://hono.dev/docs"
+          },
+          "customAlias": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-zA-Z0-9_-]{3,64}$",
+            "example": "soal_praktikum"
+          }
+        }
+      },
+      "CreateShortUrlResponse": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 201 },
+          "status": { "type": "string", "enum": ["success"] },
+          "message": { "type": "string" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "normalizedCode": { "type": "string" },
+              "shortUrl": { "type": "string", "format": "uri" },
+              "originalUrl": { "type": "string", "format": "uri" },
+              "isCustomAlias": { "type": "boolean" },
+              "createdAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        }
+      },
+      "CheckAliasResponse": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "status": { "type": "string", "enum": ["success"] },
+          "message": { "type": "string" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "normalizedCode": { "type": "string" },
+              "available": { "type": "boolean" },
+              "reason": {
+                "type": ["string", "null"],
+                "enum": ["ALREADY_TAKEN", "RESERVED_ALIAS", "INVALID_FORMAT", null]
+              }
+            }
+          }
+        }
+      },
+      "DownloaderInspectRequest": {
+        "type": "object",
+        "required": ["platform", "url"],
+        "properties": {
+          "platform": { "type": "string", "enum": ["tiktok", "youtube", "capcut"] },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          }
+        }
+      },
+      "DownloaderInspectResponse": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "status": { "type": "string", "enum": ["success"] },
+          "message": { "type": "string" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "platform": { "type": "string", "enum": ["tiktok", "youtube", "capcut"] },
+              "title": { "type": "string" },
+              "author": { "type": ["string", "null"] },
+              "durationSeconds": { "type": ["number", "null"] },
+              "thumbnailUrl": { "type": ["string", "null"] },
+              "formats": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "label": { "type": "string" },
+                    "qualityBadge": { "type": "string", "enum": ["4K", "HD", "SD", "AUDIO"] },
+                    "type": { "type": "string", "enum": ["video", "audio"] },
+                    "ext": { "type": "string", "enum": ["mp4", "mp3"] },
+                    "hasWatermark": { "type": "boolean" },
+                    "resolution": { "type": ["string", "null"] },
+                    "filesizeApproxBytes": { "type": ["integer", "null"] },
+                    "downloadToken": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

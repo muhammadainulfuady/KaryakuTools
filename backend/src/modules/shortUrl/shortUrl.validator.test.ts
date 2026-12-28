@@ -63,6 +63,27 @@ describe('shortUrl.validator', () => {
       const tooLong = `https://example.com/${'a'.repeat(2040)}`;
       expect(() => validateOriginalUrl(tooLong, blockedHosts)).toThrow(AppError);
     });
+
+    it('prevents IPv6 false-positives on public domains and blocks trailing-dot/mapped-IPv6/credential bypasses', () => {
+      // Domain publik yang berawalan fc/fd/fea/feb tidak boleh terkena false-positive blokir IPv6
+      expect(
+        validateOriginalUrl('https://fcm.googleapis.com/fcm/send', blockedHosts),
+      ).toBe('https://fcm.googleapis.com/fcm/send');
+      expect(
+        validateOriginalUrl('https://featured.org/article', blockedHosts),
+      ).toBe('https://featured.org/article');
+
+      // Bypass trailing dot, IPv4-mapped IPv6 private/CGNAT, dan URL kredensial phishing wajib ditolak
+      for (const bypassUrl of [
+        'http://localhost./secret',
+        'https://krt.id./loop',
+        'http://[::ffff:172.16.0.1]/internal',
+        'http://[::ffff:100.64.0.1]/cgnat',
+        'https://google.com@evil.com/phish',
+      ]) {
+        expect(() => validateOriginalUrl(bypassUrl, blockedHosts)).toThrow(AppError);
+      }
+    });
   });
 
   describe('validateAliasFormat', () => {

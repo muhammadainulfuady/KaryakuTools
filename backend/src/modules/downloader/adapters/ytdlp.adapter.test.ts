@@ -1,0 +1,129 @@
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+import type { ChildProcess, spawn } from 'node:child_process';
+import { describe, expect, it, vi } from 'vitest';
+import { createTempSweeper } from './tempSweeper.js';
+import { createYtDlpAdapter } from './ytdlp.adapter.js';
+
+function createFakeChildProcess(): ChildProcess & {
+  stdout: PassThrough;
+  stderr: PassThrough;
+} {
+  const emitter = new EventEmitter() as ChildProcess & {
+    stdout: PassThrough;
+    stderr: PassThrough;
+  };
+  emitter.stdout = new PassThrough();
+  emitter.stderr = new PassThrough();
+  (emitter as { killed: boolean }).killed = false;
+  emitter.kill = vi.fn(() => {
+    (emitter as { killed: boolean }).killed = true;
+    return true;
+  }) as unknown as ChildProcess['kill'];
+  return emitter;
+}
+
+describe('ytdlp.adapter', () => {
+  it('memanggil spawn dengan shell:false dan pemisah -- sebelum URL', async () => {
+    const fakeChild = createFakeChildProcess();
+    const spawnSpy = vi.fn(() => {
+      queueMicrotask(() => {
+        fakeChild.stdout.end(
+          JSON.stringify({
+            title: 'Demo Video',
+            uploader: 'Tester',
+            duration: 42,
+            thumbnail: 'https://i.ytimg.com/vi/abc/hqdefault.jpg',
+            is_live: false,
+            formats: [
+              {
+                format_id: '18',
+                ext: 'mp4',
+                vcodec: 'avc1',
+                acodec: 'mp4a',
+                height: 360,
+                width: 640,
+                filesize: 123456,
+              },
+            ],
+          }),
+        );
+        fakeChild.emit('close', 0);
+      });
+      return fakeChild;
+    });
+
+    const adapter = createYtDlpAdapter({
+      ytDlpBin: 'yt-dlp',
+      ffmpegBin: 'ffmpeg',
+      tempSweeper: createTempSweeper(),
+      spawnFn: spawnSpy as unknown as typeof spawn,
+    });
+
+    const meta = await adapter.inspect('youtube', 'https://youtu.be/dQw4w9WgXcQ');
+
+    expect(meta.title).toBe('Demo Video');
+    expect(meta.formats).toHaveLength(1);
+    expect(spawnSpy).toHaveBeenCalledTimes(1);
+
+    const [bin, args, opts] = spawnSpy.mock.calls[0] as unknown as [
+      string,
+      string[],
+      { shell: boolean },
+    ];
+    expect(bin).toBe('yt-dlp');
+    expect(opts.shell).toBe(false);
+    expect(args.slice(-2)).toEqual(['--', 'https://youtu.be/dQw4w9WgXcQ']);
+  });
+
+  it('mengembalikan 503 DOWNLOADER_ENGINE_UNAVAILABLE saat binary yt-dlp tidak ditemukan (ENOENT)', async () => {
+    const fakeChild = createFakeChildProcess();
+    const spawnSpy = vi.fn(() => {
+      queueMicrotask(() => {
+        const err = new Error('spawn yt-dlp ENOENT') as NodeJS.ErrnoException;
+        err.code = 'ENOENT';
+        fakeChild.emit('error', err);
+      });
+      return fakeChild;
+    });
+
+    const adapter = createYtDlpAdapter({
+      ytDlpBin: 'yt-dlp-missing',
+      ffmpegBin: 'ffmpeg',
+      tempSweeper: createTempSweeper(),
+      spawnFn: spawnSpy as unknown as typeof spawn,
+    });
+
+    await expect(
+      adapter.inspect('youtube', 'https://youtu.be/dQw4w9WgXcQ'),
+    ).rejects.toMatchObject({
+      statusCode: 503,
+      errorCode: 'DOWNLOADER_ENGINE_UNAVAILABLE',
+    });
+  });
+
+  it('memetakan stderr private video ke 404 MEDIA_NOT_FOUND', async () => {
+    const fakeChild = createFakeChildProcess();
+    const spawnSpy = vi.fn(() => {
+      queueMicrotask(() => {
+        fakeChild.stderr.end('ERROR: Private video. Sign in if you have been granted access');
+        fakeChild.emit('close', 1);
+      });
+      return fakeChild;
+    });
+
+    const adapter = createYtDlpAdapter({
+      ytDlpBin: 'yt-dlp',
+      ffmpegBin: 'ffmpeg',
+      tempSweeper: createTempSweeper(),
+      spawnFn: spawnSpy as unknown as typeof spawn,
+    });
+
+    await expect(
+      adapter.inspect('youtube', 'https://youtu.be/private123'),
+    ).rejects.toMatchObject({
+      statusCode: 404,
+      errorCode: 'MEDIA_NOT_FOUND',
+    });
+  });
+});
