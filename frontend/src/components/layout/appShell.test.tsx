@@ -3,15 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../../App';
-import { ThemeProvider } from '../../context/ThemeContext';
 
 function renderApp(initialPath = '/') {
   return render(
-    <ThemeProvider>
-      <MemoryRouter initialEntries={[initialPath]}>
-        <AppRoutes />
-      </MemoryRouter>
-    </ThemeProvider>,
+    <MemoryRouter initialEntries={[initialPath]}>
+      <AppRoutes />
+    </MemoryRouter>,
   );
 }
 
@@ -90,15 +87,8 @@ describe('Landing Page TopNavbar, Rute Alat Langsung, About, dan Design System',
     expect(screen.getByRole('heading', { level: 1, name: 'Card' })).toBeInTheDocument();
   });
 
-  it('toggle tema mengubah data-theme antara light dan dark', async () => {
-    const user = userEvent.setup();
-    document.documentElement.setAttribute('data-theme', 'light');
+  it('fokus pada mode terang tanpa tombol ganti tema gelap', () => {
     renderApp('/');
-
-    await user.click(screen.getByRole('button', { name: 'Ganti ke mode gelap' }));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-
-    await user.click(screen.getByRole('button', { name: 'Ganti ke mode terang' }));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(screen.queryByRole('button', { name: /mode gelap/i })).not.toBeInTheDocument();
   });
 });

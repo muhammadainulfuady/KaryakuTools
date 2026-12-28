@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { PrivacyBadge, ThemeToggle } from '../components/layout';
+import { PrivacyBadge } from '../components/layout';
 import {
   Alert,
   Badge,
@@ -1107,8 +1107,6 @@ export function ComponentShowcasePage() {
                 className="kt-field min-h-11 w-full py-2 pr-3 pl-9 text-[0.875rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
               />
             </div>
-
-            <ThemeToggle />
           </div>
         </div>
       </header>

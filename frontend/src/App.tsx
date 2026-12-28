@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout';
 import { Skeleton } from './components/ui';
-import { ThemeProvider } from './context/ThemeContext';
 import { TOOLS_CATALOG } from './data/toolsCatalog';
 import { AboutPage } from './pages/AboutPage';
 import { CategoryToolsPage } from './pages/CategoryToolsPage';
@@ -113,11 +112,9 @@ export function AppRoutes() {
 
 export function App() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
-    </ThemeProvider>
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }
 

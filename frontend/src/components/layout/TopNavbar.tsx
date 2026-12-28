@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../../utils/cn';
-import { ThemeToggle } from './ThemeToggle';
 
 interface NavLinkItem {
   to: string;
@@ -121,10 +120,8 @@ export function TopNavbar() {
             })}
           </nav>
 
-          {/* Right actions */}
-          <div className="flex items-center gap-2 shrink-0">
-            <ThemeToggle />
-
+          {/* Mobile menu button */}
+          <div className="flex items-center md:hidden shrink-0">
             <button
               ref={menuButtonRef}
               type="button"
@@ -132,7 +129,7 @@ export function TopNavbar() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-sheet"
               aria-label="Buka menu navigasi"
-              className="kt-btn kt-btn-outline md:hidden inline-flex items-center gap-1.5 min-h-11 px-3 text-[0.875rem] font-bold"
+              className="kt-btn kt-btn-outline inline-flex items-center gap-1.5 min-h-11 px-3 text-[0.875rem] font-bold"
             >
               <i className="bx bx-menu text-[1.25rem]" aria-hidden="true" />
               <span>Menu</span>

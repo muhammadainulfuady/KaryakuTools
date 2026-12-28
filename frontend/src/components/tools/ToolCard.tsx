@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import type { ToolCatalogItem } from '../../data/toolsCatalog';
-import { useTheme } from '../../hooks/useTheme';
 import { PrivacyBadge } from '../layout/PrivacyBadge';
 import { InfoTooltip, ToolBrandIcon } from '../ui';
 
@@ -12,15 +11,10 @@ export interface ToolCardProps {
  * Kartu alat dengan warna identitas unik & ikon aplikasi asli (YouTube, TikTok, CapCut, dst.).
  */
 export function ToolCard({ tool }: ToolCardProps) {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-
-  const cardBg = isDark ? tool.theme.cardDarkBg : tool.theme.cardLightBg;
-
   return (
     <article
       style={{
-        backgroundColor: cardBg,
+        backgroundColor: tool.theme.cardBg,
       }}
       className="kt-card kt-card-interactive p-5 sm:p-6 flex flex-col justify-between gap-5"
     >

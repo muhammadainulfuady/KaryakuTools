@@ -2,12 +2,10 @@ export type ToolPrivacyMode = 'browser' | 'server' | 'public';
 export type ToolCategory = 'downloader' | 'converter';
 
 export interface ToolThemeColors {
-  /** Warna latar belakang kotak ikon (kontras >= 4.5:1 dengan ikon putih) */
+  /** Warna latar belakang kotak ikon */
   iconBg: string;
-  /** Warna latar kartu tipis di mode terang */
-  cardLightBg: string;
-  /** Warna latar kartu di mode gelap */
-  cardDarkBg: string;
+  /** Warna latar kartu tipis khas masing-masing alat */
+  cardBg: string;
   /** Warna tombol utama per alat (terverifikasi >= 4.5:1 dengan teks putih) */
   buttonBg: string;
   buttonHoverBg: string;
@@ -50,8 +48,7 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     targetPhase: 'F06',
     theme: {
       iconBg: '#FFFFFF',
-      cardLightBg: '#FFF1F2',
-      cardDarkBg: '#2D1518',
+      cardBg: '#FFF1F2',
       buttonBg: '#DC2626',
       buttonHoverBg: '#B91C1C',
     },
@@ -76,8 +73,7 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     targetPhase: 'F06',
     theme: {
       iconBg: '#111827',
-      cardLightBg: '#F1F5F9',
-      cardDarkBg: '#1B2230',
+      cardBg: '#F1F5F9',
       buttonBg: '#111827',
       buttonHoverBg: '#1F2937',
     },
@@ -102,8 +98,7 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     targetPhase: 'F06',
     theme: {
       iconBg: '#18181B',
-      cardLightBg: '#F4F4F5',
-      cardDarkBg: '#202026',
+      cardBg: '#F4F4F5',
       buttonBg: '#27272A',
       buttonHoverBg: '#3F3F46',
     },
@@ -128,8 +123,7 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     targetPhase: 'F04',
     theme: {
       iconBg: '#2563EB',
-      cardLightBg: '#EFF6FF',
-      cardDarkBg: '#162440',
+      cardBg: '#EFF6FF',
       buttonBg: '#2563EB',
       buttonHoverBg: '#1D4ED8',
     },
@@ -154,8 +148,7 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     targetPhase: 'F08',
     theme: {
       iconBg: '#0F766E',
-      cardLightBg: '#F0FDFA',
-      cardDarkBg: '#112B2B',
+      cardBg: '#F0FDFA',
       buttonBg: '#0F766E',
       buttonHoverBg: '#115E59',
     },
@@ -180,8 +173,7 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     targetPhase: 'F07',
     theme: {
       iconBg: '#C2410C',
-      cardLightBg: '#FFF7ED',
-      cardDarkBg: '#2E1E14',
+      cardBg: '#FFF7ED',
       buttonBg: '#C2410C',
       buttonHoverBg: '#9A3412',
     },
@@ -206,8 +198,7 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     targetPhase: 'F09',
     theme: {
       iconBg: '#6D28D9',
-      cardLightBg: '#F5F3FF',
-      cardDarkBg: '#22183B',
+      cardBg: '#F5F3FF',
       buttonBg: '#6D28D9',
       buttonHoverBg: '#5B21B6',
     },
@@ -232,8 +223,7 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     targetPhase: 'F05',
     theme: {
       iconBg: '#15803D',
-      cardLightBg: '#F0FDF4',
-      cardDarkBg: '#122B1E',
+      cardBg: '#F0FDF4',
       buttonBg: '#15803D',
       buttonHoverBg: '#166534',
     },
@@ -258,8 +248,7 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     targetPhase: 'F05',
     theme: {
       iconBg: '#BE185D',
-      cardLightBg: '#FDF2F8',
-      cardDarkBg: '#301524',
+      cardBg: '#FDF2F8',
       buttonBg: '#BE185D',
       buttonHoverBg: '#9D174D',
     },
