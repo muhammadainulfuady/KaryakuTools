@@ -61,7 +61,7 @@ export function AboutPage() {
         </p>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
           <a
-            href="https://github.com/muhammadainulfuady/KaryakuTools"
+            href="https://github.com/muhammadainulfuady"
             target="_blank"
             rel="noreferrer"
             className="no-underline w-full sm:w-auto"

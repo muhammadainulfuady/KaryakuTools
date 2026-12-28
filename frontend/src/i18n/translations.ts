@@ -171,14 +171,14 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       principle2Lead: 'Privacy by design:',
       principle2Text:
         'your photos, local videos, QR text, and passwords never leave your device.',
-      principle3Lead: 'Open source:',
+      principle3Lead: 'Open for everyone:',
       principle3Text:
-        'the source code is publicly available so anyone can inspect how everything works.',
+        'anyone, anywhere can freely use all 9 tools to help with study, work, and everyday digital needs.',
       creatorTitle: 'About the Creator',
       creatorBeforeName: 'KaryakuTools is built by',
       creatorAfterName:
-        'as an open-source web utility project to help students, creators, and everyday users finish digital tasks faster and more safely.',
-      githubButton: 'View GitHub Repository',
+        'as a free public web utility to help students, creators, and everyday users finish digital tasks faster and more safely.',
+      githubButton: 'Creator on GitHub',
       privacyButton: 'Read Privacy Policy',
     },
     privacy: {
@@ -203,15 +203,15 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
     },
     footer: {
       tagline:
-        'Free, open-source daily web utilities built for speed and privacy. No sign-up, no tracking.',
+        'Fast, privacy-first daily web utilities built free for everyone. No sign-up, no tracking.',
       downloaderHeading: 'Downloader',
       mediaHeading: 'Media & Photo',
       utilitiesHeading: 'Utilities',
       infoHeading: 'Project',
       allTools: 'All 9 Tools',
-      github: 'GitHub Repository',
+      github: 'Creator GitHub',
       copyright: '© 2026 KaryakuTools by Muhammad Ainul Fuady.',
-      openSourceNote: 'Open Source · Free Forever · No Login',
+      openSourceNote: 'Free Forever · Open for Everyone · No Login',
     },
   },
   id: {
@@ -285,14 +285,14 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       principle2Lead: 'Privasi sejak awal:',
       principle2Text:
         'foto, video lokal, teks QR, dan kata sandi tidak pernah dikirim keluar dari perangkat Anda.',
-      principle3Lead: 'Terbuka untuk umum:',
+      principle3Lead: 'Terbuka untuk semua orang:',
       principle3Text:
-        'kode sumber KaryakuTools terbuka sehingga siapa pun bisa memeriksa cara kerjanya.',
+        'siapa pun di mana saja dapat memakai seluruh alat ini secara bebas untuk membantu belajar, pekerjaan, maupun kebutuhan harian.',
       creatorTitle: 'Tentang Pembuat',
       creatorBeforeName: 'KaryakuTools dikembangkan oleh',
       creatorAfterName:
-        'sebagai proyek utilitas web open-source untuk membantu pelajar, kreator, dan pengguna sehari-hari menyelesaikan tugas digital dengan lebih cepat dan aman.',
-      githubButton: 'Lihat Repositori GitHub',
+        'sebagai layanan utilitas web gratis untuk membantu pelajar, kreator, dan pengguna sehari-hari menyelesaikan tugas digital dengan lebih cepat dan aman.',
+      githubButton: 'Profil GitHub Pembuat',
       privacyButton: 'Baca Kebijakan Privasi',
     },
     privacy: {
@@ -317,15 +317,15 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
     },
     footer: {
       tagline:
-        'Kumpulan alat web harian gratis dan open-source yang cepat serta ramah privasi. Tanpa login, tanpa pelacakan.',
+        'Kumpulan alat web harian gratis yang cepat dan ramah privasi untuk membantu aktivitas digital siapa saja. Tanpa login, tanpa pelacakan.',
       downloaderHeading: 'Downloader',
       mediaHeading: 'Media & Foto',
       utilitiesHeading: 'Utilitas',
       infoHeading: 'Informasi',
       allTools: 'Semua 9 Alat',
-      github: 'Repositori GitHub',
+      github: 'GitHub Pembuat',
       copyright: '© 2026 KaryakuTools oleh Muhammad Ainul Fuady.',
-      openSourceNote: 'Open Source · Gratis Selamanya · Tanpa Login',
+      openSourceNote: 'Gratis Selamanya · Terbuka untuk Semua · Tanpa Login',
     },
   },
 };

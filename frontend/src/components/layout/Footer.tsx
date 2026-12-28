@@ -40,7 +40,7 @@ export function Footer() {
 
             <div className="shrink-0 w-full sm:w-auto lg:pt-1">
               <a
-                href="https://github.com/muhammadainulfuady/KaryakuTools"
+                href="https://github.com/muhammadainulfuady"
                 target="_blank"
                 rel="noreferrer"
                 className="kt-btn kt-btn-outline inline-flex items-center justify-center gap-2 min-h-10 px-3.5 w-full sm:w-auto text-[0.8125rem] font-bold text-[var(--text-primary)] no-underline"
