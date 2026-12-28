@@ -10,52 +10,57 @@ export function AboutPage() {
     document.title = t.about.docTitle;
   }, [t.about.docTitle]);
 
+  const principles = [
+    { lead: t.about.principle1Lead, text: t.about.principle1Text },
+    { lead: t.about.principle2Lead, text: t.about.principle2Text },
+    { lead: t.about.principle3Lead, text: t.about.principle3Text },
+  ];
+
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <header className="space-y-2">
+    <div className="space-y-6">
+      <header className="space-y-1.5 max-w-2xl">
         <h1>{t.about.heading}</h1>
         <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0">
           {t.about.subtitle}
         </p>
       </header>
 
-      <Card variant="sky" className="space-y-2.5">
-        <h2 className="m-0">{t.about.problemTitle}</h2>
-        <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 leading-relaxed">
-          {t.about.problemP1}
-        </p>
-        <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 leading-relaxed">
-          {t.about.problemP2}
-        </p>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+        <Card variant="sky" padding="md" className="space-y-3">
+          <h2 className="m-0">{t.about.problemTitle}</h2>
+          <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 leading-relaxed">
+            {t.about.problemP1}
+          </p>
+          <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 leading-relaxed">
+            {t.about.problemP2}
+          </p>
+        </Card>
 
-      <Card variant="mint" className="space-y-2.5">
-        <h2 className="m-0">{t.about.principlesTitle}</h2>
-        <ul className="space-y-2 pl-5 m-0 text-[0.9375rem] text-[var(--text-secondary)]">
-          <li>
-            <strong className="text-[var(--text-primary)]">
-              {t.about.principle1Lead}
-            </strong>{' '}
-            {t.about.principle1Text}
-          </li>
-          <li>
-            <strong className="text-[var(--text-primary)]">
-              {t.about.principle2Lead}
-            </strong>{' '}
-            {t.about.principle2Text}
-          </li>
-          <li>
-            <strong className="text-[var(--text-primary)]">
-              {t.about.principle3Lead}
-            </strong>{' '}
-            {t.about.principle3Text}
-          </li>
-        </ul>
-      </Card>
+        <Card variant="mint" padding="md" className="space-y-3">
+          <h2 className="m-0">{t.about.principlesTitle}</h2>
+          <ul className="list-none p-0 m-0 space-y-3">
+            {principles.map((item) => (
+              <li
+                key={item.lead}
+                className="flex items-start gap-2.5 text-[0.9375rem] text-[var(--text-secondary)] leading-relaxed"
+              >
+                <i
+                  className="bx bx-check-circle text-[1.15rem] text-[#15803d] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span>
+                  <strong className="text-[var(--text-primary)]">{item.lead}</strong>{' '}
+                  {item.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
 
-      <Card variant="butter" className="space-y-3.5">
+      <Card variant="butter" padding="md" className="space-y-3.5">
         <h2 className="m-0">{t.about.creatorTitle}</h2>
-        <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 leading-relaxed">
+        <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 leading-relaxed max-w-3xl">
           {t.about.creatorBeforeName}{' '}
           <strong className="text-[var(--text-primary)]">Muhammad Ainul Fuady</strong>{' '}
           {t.about.creatorAfterName}

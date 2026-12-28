@@ -67,9 +67,9 @@ export function ToolPlaceholderPage({ tool }: ToolPlaceholderPageProps) {
         }
       />
 
-      <Card variant="ceramic" className="space-y-3">
+      <Card variant="ceramic" padding="md" className="space-y-3">
         <h2 className="m-0">{t.toolPage.howToUseHeading(shortName)}</h2>
-        <ol className="space-y-2 pl-5 m-0 text-[0.9375rem] text-[var(--text-secondary)]">
+        <ol className="list-decimal space-y-2 pl-5 m-0 text-[0.9375rem] text-[var(--text-secondary)]">
           {steps.map((step) => (
             <li key={step}>{step}</li>
           ))}

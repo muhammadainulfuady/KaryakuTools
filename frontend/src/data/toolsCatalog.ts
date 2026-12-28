@@ -159,7 +159,7 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     group: 'server',
     targetPhase: 'F06',
     theme: {
-      iconBg: '#18181B',
+      iconBg: '#FFFFFF',
       cardBg: '#F4F4F5',
       buttonBg: '#27272A',
       buttonHoverBg: '#3F3F46',
