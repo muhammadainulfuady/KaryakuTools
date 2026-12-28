@@ -6,12 +6,12 @@ Setiap fase wajib diselesaikan berurutan, lulus seluruh gerbang verifikasi (`npm
 
 ## Phase B01 — Monorepo & Backend Bootstrap (Hono + TypeScript)
 
-- [ ] Inisialisasi struktur `backend/` (`package.json`, `tsconfig.json`, `tsconfig.build.json`, `vitest.config.ts`, `.env.example`, `.gitignore`).
-- [ ] Pasang dependensi inti (`hono`, `@hono/node-server`, `zod`, `dotenv`) dan dev dependencies (`typescript`, `tsx`, `vitest`, `@types/node`).
-- [ ] Implementasi `src/config/env.ts` dengan validasi schema Zod (termasuk panjang minimal `DOWNLOAD_TOKEN_SECRET` di produksi).
-- [ ] Implementasi `src/errors/appError.ts`, helper response amplop JSON standar, dan `src/middlewares/errorHandler.ts`.
-- [ ] Implementasi `src/app.ts`, `src/index.ts`, `src/modules/health/health.service.ts`, `src/modules/health/health.route.ts` (`GET /api/v1/health`) serta unit test `env.test.ts` & `app.test.ts`.
-- [ ] Verifikasi lokal: `npm run typecheck`, `npm test`, `npm run build`, dan uji live `GET /api/v1/health`.
+- [x] Inisialisasi struktur `backend/` (`package.json`, `tsconfig.json`, `tsconfig.build.json`, `vitest.config.ts`, `.env.example`, `.gitignore`).
+- [x] Pasang dependensi inti (`hono`, `@hono/node-server`, `zod`, `dotenv`) dan dev dependencies (`typescript`, `tsx`, `vitest`, `@types/node`).
+- [x] Implementasi `src/config/env.ts` dengan validasi schema Zod (termasuk panjang minimal `DOWNLOAD_TOKEN_SECRET` di produksi).
+- [x] Implementasi `src/errors/appError.ts`, helper response amplop JSON standar, dan `src/middlewares/errorHandler.ts`.
+- [x] Implementasi `src/app.ts`, `src/index.ts`, `src/modules/health/health.service.ts`, `src/modules/health/health.route.ts` (`GET /api/v1/health`) serta unit test `env.test.ts` & `app.test.ts`.
+- [x] Verifikasi lokal: `npm run typecheck`, `npm test`, `npm run build`, dan uji live `GET /api/v1/health`.
 
 ### Panduan Manual Step-by-Step Phase B01 (Dari Folder Kosong)
 
@@ -143,28 +143,131 @@ Tekan `Ctrl+C` di Terminal 1 untuk memastikan _graceful shutdown_ berjalan bersi
 
 ## Phase B02 — MongoDB + Mongoose Setup & Repository Layer
 
-- [ ] Buat `docker-compose.yml` di root untuk menjalankan MongoDB lokal secara instan (+ panduan konfigurasi MongoDB Atlas Free Tier di `.env.example`).
-- [ ] Pasang `mongoose` dan buat `src/config/database.ts` (koneksi dengan retry/timeout aman, `autoIndex: false` di produksi, health ping, graceful disconnect).
-- [ ] Implementasi model `src/modules/shortUrl/shortUrl.model.ts` sesuai `DATA_MODEL.md` (koleksi `short_urls`, unique index `normalizedCode`, partial TTL index `expiresAt`).
-- [ ] Implementasi `src/scripts/syncIndexes.ts` (`npm run db:sync-indexes`) untuk sinkronisasi index deterministik.
-- [ ] Implementasi `src/modules/shortUrl/shortUrl.repository.ts` dengan interface `IShortUrlRepository` agar mudah di-mock saat unit test.
-- [ ] Verifikasi: koneksi berhasil ke MongoDB (lokal/Atlas), `npm run db:sync-indexes` sukses, `npm run typecheck` & `npm run build` lulus.
+- [x] Setup database **MongoDB Atlas (Free Tier M0 — 512 MB)** di region Singapore (`ap-southeast-1`) dan simpan `MONGODB_URI` ke `backend/.env` *(opsional: tambah `docker-compose.yml` bagi kontributor open-source yang ingin MongoDB lokal)*.
+- [x] Pasang paket `mongoose` di `backend/` dan tambahkan script `db:sync-indexes` di `backend/package.json`.
+- [x] Implementasi `src/config/database.ts` (koneksi Mongoose dengan timeout aman, `autoIndex: false` di produksi, health status untuk `/api/v1/health`, dan graceful disconnect).
+- [x] Implementasi model `src/modules/shortUrl/shortUrl.model.ts` sesuai `DATA_MODEL.md` (koleksi `short_urls`, unique index `normalizedCode`, partial TTL index `expiresAt`).
+- [x] Implementasi `src/scripts/syncIndexes.ts` (`npm run db:sync-indexes`) untuk sinkronisasi index deterministik.
+- [x] Implementasi `src/modules/shortUrl/shortUrl.repository.ts` dengan interface `IShortUrlRepository` agar mudah di-mock saat unit test.
+- [x] Verifikasi: `npm run db:sync-indexes` sukses ke MongoDB Atlas, `GET /api/v1/health` menampilkan `"database": "connected"`, `npm run typecheck`, `npm test`, dan `npm run build` lulus.
+
+### Panduan Manual Step-by-Step Phase B02 (Setup MongoDB Atlas & Mongoose)
+
+#### Langkah 1 — Buat Cluster Gratis di MongoDB Atlas (UI Terbaru 2026, Tanpa Kartu Kredit)
+1. *(Opsional)* Di halaman **Project Settings** (ikon gerigi di samping *Project Overview*), Anda bisa klik ikon pensil pada kartu **Project Name** untuk mengubah `Project 0` menjadi **`KaryakuTools`** agar rapi.
+2. Pada sidebar kiri di bawah grup **DATABASE**, klik **`Clusters`**.
+3. Klik tombol **`+ Create`** (atau **`Build a Cluster`**):
+   - Pilih tier **`Free`** (**M0** — 512 MB gratis selamanya).
+   - **Name**: `karyakutools` (atau biarkan `Cluster0`).
+   - **Provider**: pilih **`AWS`** (atau Google Cloud).
+   - **Region**: pilih **`Singapore (ap-southeast-1)`** agar paling dekat & cepat dari Indonesia.
+   - Klik **`Create Deployment`**.
+4. **Buat Database User & Izinkan IP** (jika muncul popup *Connect to Cluster*, ikuti langsung; atau lewat sidebar kiri):
+   - Scroll sidebar kiri ke bawah ke grup **SECURITY** → klik **`Database & Network Access`**.
+   - **Tab Database Users**:
+     - Klik **`+ Add New Database User`**.
+     - Authentication Method: **`Password`**.
+     - Isi username (mis. `karyaku_app`), lalu klik **`Autogenerate Secure Password`** *(salin & simpan password-nya!)*.
+     - Role: **`Read and write to any database`** (`readWriteAnyDatabase`).
+     - Klik **`Add User`**.
+   - **Tab IP Access List**:
+     - Klik **`+ Add IP Address`**.
+     - Klik **`Add Current IP Address`** *(atau untuk development di Wi-Fi/hotspot yang IP-nya sering berganti, klik **`Allow Access from Anywhere`** / `0.0.0.0/0`)* → klik **`Confirm`**.
+5. **Ambil Connection String (`MONGODB_URI`)**:
+   - Kembali ke sidebar kiri **DATABASE → `Clusters`**.
+   - Tunggu hingga status cluster aktif (1–3 menit), lalu klik tombol **`Connect`** pada cluster Anda.
+   - Pilih **`Drivers`** → pastikan Driver **`Node.js`**.
+   - Salin connection string yang muncul, formatnya seperti ini:
+     ```text
+     mongodb+srv://karyaku_app:<db_password>@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+     ```
+   - **Edit 2 bagian penting** sebelum dimasukkan ke `backend/.env`:
+     1. Ganti `<db_password>` dengan password user database Anda *(hapus tanda `<` dan `>`!)*.
+     2. Sisipkan nama database **`karyakutools`** tepat setelah `.mongodb.net/` dan sebelum `?`, sehingga menjadi:
+        ```text
+        mongodb+srv://karyaku_app:PASSWORD_ANDA@cluster0.xxxxx.mongodb.net/karyakutools?retryWrites=true&w=majority&appName=Cluster0
+        ```
+        *(Jika password mengandung karakter khusus seperti `@` atau `#`, encode dulu: `@` → `%40`, `#` → `%23`.)*
+
+#### Langkah 2 — Masukkan `MONGODB_URI` ke `backend/.env`
+Buka file lokal `D:\PROJECT\KaryakuTools\backend\.env` (yang **tidak** di-commit ke Git), lalu ganti baris `MONGODB_URI=...` dengan connection string Atlas Anda di atas.
+
+#### Langkah 3 — Install Paket `mongoose` & Buat Folder Modul `shortUrl`
+Jalankan di PowerShell:
+```powershell
+cd D:\PROJECT\KaryakuTools\backend
+
+# Pasang Mongoose (ODM resmi populer untuk MongoDB di Node.js/TypeScript)
+npm install mongoose
+
+# Buat folder modul shortUrl dan scripts
+mkdir src\modules\shortUrl, src\scripts
+```
+*(Catatan: Mongoose sudah membawa definisi TypeScript bawaan sejak v6+, jadi tidak perlu install `@types/mongoose` terpisah!)*
+
+#### Langkah 4 — Tambah Script `db:sync-indexes` di `backend/package.json`
+Tambahkan 1 baris di bagian `"scripts"` pada `backend/package.json`:
+```json
+"db:sync-indexes": "tsx src/scripts/syncIndexes.ts"
+```
+
+#### Langkah 5 — Tulis Kode Phase B02 Secara Berurutan
+1. `src/config/database.ts` — koneksi & status MongoDB.
+2. `src/modules/shortUrl/shortUrl.model.ts` — skema Mongoose koleksi `short_urls` + unique index `normalizedCode` + partial TTL index `expiresAt`.
+3. `src/scripts/syncIndexes.ts` — skrip sinkronisasi index MongoDB.
+4. `src/modules/shortUrl/shortUrl.repository.ts` — interface `IShortUrlRepository` & implementasi Mongoose.
+5. Hubungkan `connectDatabase()` + `getDatabaseStatus()` di `src/index.ts`.
+
+#### Langkah 6 — Verifikasi Phase B02
+```powershell
+npm run db:sync-indexes
+npm run typecheck
+npm test
+npm run build
+```
+Lalu jalankan `npm run dev` dan cek `Invoke-RestMethod http://localhost:3000/api/v1/health | ConvertTo-Json -Depth 5` — pastikan `"database"` sekarang berubah dari `"not_configured"` menjadi **`"connected"`**! Anda juga bisa cek di dashboard MongoDB Atlas → sidebar kiri **DATABASE → `Data Explorer`** → database `karyakutools` → koleksi `short_urls` → tab **Indexes** untuk melihat `uniq_normalized_code` sudah terbentuk.
 
 ## Phase B03 — Modul Short URL (Service, Security Guards, Routes & Tests)
 
-- [ ] Implementasi `src/modules/shortUrl/shortUrl.validator.ts`:
+- [x] Implementasi `src/modules/shortUrl/shortUrl.validator.ts`:
   - Validasi URL ketat (`http://`/`https://` saja, tolak `javascript:`/`data:`/`file:`, tolak IP private/loopback, tolak self-host loop).
   - Validasi custom alias (`3–64` char `[a-zA-Z0-9_-]`) dan daftar lengkap `RESERVED_SLUGS`.
-- [ ] Implementasi `src/modules/shortUrl/shortUrl.service.ts`:
-  - Auto-generate 7 karakter CSPRNG (`a-z0-9`) via `crypto.randomBytes` + retry hingga 5x saat duplicate key (`11000`).
+- [x] Implementasi `src/modules/shortUrl/shortUrl.service.ts`:
+  - Auto-generate 7 karakter CSPRNG (`a-z0-9`) via `node:crypto` (`randomBytes` + rejection sampling) + retry hingga 5x saat duplicate key (`11000`).
   - Penanganan custom alias immutable (`409 ALIAS_ALREADY_TAKEN` pada error `11000`).
   - Lookup redirect pure read-only (cek `isActive` & `expiresAt`).
-- [ ] Implementasi `src/modules/shortUrl/shortUrl.handler.ts` dan daftarkan routes:
+- [x] Implementasi `src/modules/shortUrl/shortUrl.handler.ts` dan daftarkan routes di `src/app.ts`:
   - `POST /api/v1/short-urls`
   - `GET /api/v1/short-urls/check/:code`
   - `GET /:code` dan `GET /r/:code` (`302 Found`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`).
-- [ ] Tulis unit test menyeluruh di `shortUrl.service.test.ts` & `shortUrl.validator.test.ts` (semua Domain Invariants: case-insensitive collision, reserved slugs, anti-XSS URL, anti-loop, CSPRNG retry, 302 redirect & expired link).
-- [ ] Verifikasi: `npm run typecheck`, `npm test`, `npm run build`, uji end-to-end buat custom alias & redirect `302`.
+- [x] Tulis unit test menyeluruh di `shortUrl.validator.test.ts` & `shortUrl.service.test.ts` (semua Domain Invariants: case-insensitive collision, reserved slugs, anti-XSS URL, anti-SSRF/loop, CSPRNG retry, 302 redirect & expired link).
+- [ ] Verifikasi: `npm run typecheck`, `npm test`, `npm run build`, uji live buat custom alias, random code, dan redirect `302`.
+
+### Panduan Manual Step-by-Step Phase B03 (Short URL Engine)
+
+1. **Tidak perlu install paket baru!** Semua alat yang dibutuhkan sudah ada (`node:crypto` bawaan Node.js, `zod`, `hono`, dan `mongoose`).
+2. **Urutan membangun lapisan Short URL (`Validator → Service → Handler → App`)**:
+   - `shortUrl.validator.ts`: garda depan keamanan (URL allow-protocol, blokir IP privat/localhost, anti-loop domain sendiri, format alias, reserved slugs).
+   - `shortUrl.service.ts`: logika bisnis murni (CSPRNG Base36 7 karakter, retry collision `11000`, cek ketersediaan alias, lookup redirect read-only).
+   - `shortUrl.handler.ts`: menerjemahkan HTTP Hono ke service (`201 Created`, `200 OK`, `302 Found`).
+   - `app.ts` & `index.ts`: menghubungkan `MongoShortUrlRepository` ke `createApp()`.
+3. **Uji Live di PowerShell setelah server jalan (`npm run dev`)**:
+   ```powershell
+   # 1. Cek ketersediaan custom alias
+   Invoke-RestMethod http://localhost:3000/api/v1/short-urls/check/soal_praktikum | ConvertTo-Json -Depth 5
+
+   # 2. Buat Short URL dengan custom alias
+   $body = @{ originalUrl = "https://hono.dev"; customAlias = "soal_praktikum" } | ConvertTo-Json
+   Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/v1/short-urls -ContentType "application/json" -Body $body | ConvertTo-Json -Depth 5
+
+   # 3. Buat Short URL acak (tanpa customAlias)
+   $bodyRand = @{ originalUrl = "https://mongodb.com" } | ConvertTo-Json
+   Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/v1/short-urls -ContentType "application/json" -Body $bodyRand | ConvertTo-Json -Depth 5
+
+   # 4. Uji HTTP 302 Redirect (tanpa auto-follow agar kelihatan status 302 & header Location!)
+   Invoke-WebRequest -Uri http://localhost:3000/soal_praktikum -MaximumRedirection 0 -ErrorAction SilentlyContinue
+   ```
+   *(Atau langsung buka `http://localhost:3000/soal_praktikum` di browser — Anda akan langsung dialihkan ke `https://hono.dev`!)*
 
 ## Phase B04 — Downloader Core Security, HMAC Token & Temp Sweeper
 

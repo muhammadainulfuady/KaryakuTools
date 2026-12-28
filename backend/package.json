@@ -3,17 +3,25 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js"
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:sync-indexes": "tsx src/scripts/syncIndexes.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.4",
-    "hono": "^5.0.0"
+    "dotenv": "^18.0.10",
+    "hono": "^5.0.0",
+    "mongoose": "^9.13.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@hono/cli": "^1.0.0",
     "@types/node": "^26.1.1",
     "tsx": "^4.23.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }
