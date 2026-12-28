@@ -5,6 +5,7 @@ import {
   Alert,
   Badge,
   BeforeAfterSlider,
+  BrandLogo,
   Button,
   Card,
   CopyButton,
@@ -1078,13 +1079,7 @@ export function ComponentShowcasePage() {
                 to="/"
                 className="inline-flex items-center gap-2 text-[1rem] sm:text-[1.125rem] font-extrabold tracking-tight text-[var(--text-primary)] no-underline"
               >
-                <span
-                  aria-hidden="true"
-                  style={{ boxShadow: 'var(--shadow-control-sm)' }}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-[9px] border-2 border-[var(--ink-border)] bg-[#2563eb] text-[#ffffff] text-[0.9rem]"
-                >
-                  K
-                </span>
+                <BrandLogo size={34} className="shrink-0" />
                 <span>KaryakuTools</span>
               </Link>
               <Badge variant="browser">SOFT TACTILE UI</Badge>

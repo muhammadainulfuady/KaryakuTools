@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../i18n';
 import { cn } from '../../utils/cn';
+import { BrandLogo } from '../ui';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface NavLinkItem {
@@ -85,15 +86,9 @@ export function TopNavbar() {
           {/* Brand */}
           <Link
             to="/"
-            className="inline-flex items-center gap-2.5 min-h-11 px-1 text-[1.1rem] font-extrabold tracking-[-0.02em] text-[var(--text-primary)] no-underline rounded-[var(--radius-sm)] shrink-0"
+            className="inline-flex items-center gap-2 min-h-11 px-1 text-[1.1rem] font-extrabold tracking-[-0.02em] text-[var(--text-primary)] no-underline rounded-[var(--radius-sm)] shrink-0"
           >
-            <span
-              aria-hidden="true"
-              style={{ boxShadow: 'var(--shadow-control-sm)' }}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-[9px] border-2 border-[var(--ink-border)] bg-[#2563eb] text-[#ffffff] text-[0.9rem] font-extrabold"
-            >
-              K
-            </span>
+            <BrandLogo size={36} className="shrink-0" />
             <span>KaryakuTools</span>
           </Link>
 

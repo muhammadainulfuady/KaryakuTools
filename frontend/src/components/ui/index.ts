@@ -1,5 +1,6 @@
 export { Alert, type AlertProps, type AlertVariant } from './Alert';
 export { Badge, type BadgeProps, type BadgeVariant } from './Badge';
+export { BrandLogo, type BrandLogoProps } from './BrandLogo';
 export {
   BeforeAfterSlider,
   type BeforeAfterSliderProps,

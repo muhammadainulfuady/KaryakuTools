@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { DOWNLOADER_TOOLS, TOOLS_CATALOG } from '../../data/toolsCatalog';
 import { useLanguage } from '../../i18n';
+import { BrandLogo } from '../ui';
 
 const MEDIA_TOOL_IDS = new Set(['remove-bg', 'video-to-mp3', 'upscale']);
 const UTILITY_TOOL_IDS = new Set(['short-url', 'qr-code', 'password']);
@@ -21,15 +22,9 @@ export function Footer() {
             <div className="space-y-2.5 sm:max-w-md lg:max-w-xs">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2.5 h-8 text-[1.0625rem] font-extrabold tracking-[-0.02em] text-[var(--text-primary)] no-underline"
+                className="inline-flex items-center gap-2 h-8 text-[1.0625rem] font-extrabold tracking-[-0.02em] text-[var(--text-primary)] no-underline"
               >
-                <span
-                  aria-hidden="true"
-                  style={{ boxShadow: 'var(--shadow-control-sm)' }}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-[9px] border-2 border-[var(--ink-border)] bg-[#2563eb] text-[#ffffff] text-[0.9rem] font-extrabold"
-                >
-                  K
-                </span>
+                <BrandLogo size={32} className="shrink-0" />
                 <span>KaryakuTools</span>
               </Link>
 
