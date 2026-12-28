@@ -576,7 +576,19 @@ export function createYtDlpAdapter(
         });
       });
 
-      const fileInfo = await stat(tempFilePath);
+      let fileInfo;
+      try {
+        fileInfo = await stat(tempFilePath);
+      } catch (statErr) {
+        if ((statErr as NodeJS.ErrnoException).code === 'ENOENT') {
+          throw new AppError(
+            503,
+            'DOWNLOADER_ENGINE_UNAVAILABLE',
+            'Penggabungan video membutuhkan ffmpeg yang aktif di server.',
+          );
+        }
+        throw statErr;
+      }
       const nodeStream = createReadStream(tempFilePath);
 
       let cleaned = false;
