@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card } from '../components/ui';
+import { BrandLogo, Button, Card } from '../components/ui';
 import { useLanguage } from '../i18n';
 
 export function AboutPage() {
@@ -18,8 +18,11 @@ export function AboutPage() {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-1.5 max-w-2xl">
-        <h1>{t.about.heading}</h1>
+      <header className="space-y-2.5 max-w-2xl">
+        <div className="flex items-center gap-3.5">
+          <BrandLogo size={52} className="shrink-0" />
+          <h1 className="m-0">{t.about.heading}</h1>
+        </div>
         <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0">
           {t.about.subtitle}
         </p>
