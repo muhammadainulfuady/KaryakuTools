@@ -88,7 +88,13 @@ export interface AppTranslations {
   };
   footer: {
     tagline: string;
-    designSystem: string;
+    downloaderHeading: string;
+    converterHeading: string;
+    infoHeading: string;
+    allTools: string;
+    github: string;
+    copyright: string;
+    openSourceNote: string;
   };
 }
 
@@ -195,8 +201,15 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       backHome: 'Back to Home',
     },
     footer: {
-      tagline: 'KaryakuTools by Muhammad Ainul Fuady. Free, open-source, and zero sign-up.',
-      designSystem: 'Design System',
+      tagline:
+        'Free, open-source daily web utilities built for speed and privacy. No sign-up, no tracking.',
+      downloaderHeading: 'Downloader',
+      converterHeading: 'Converters & Tools',
+      infoHeading: 'Project',
+      allTools: 'All 9 Tools',
+      github: 'GitHub Repository',
+      copyright: '© 2026 KaryakuTools by Muhammad Ainul Fuady.',
+      openSourceNote: 'Open Source · Free Forever · No Login',
     },
   },
   id: {
@@ -301,8 +314,15 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       backHome: 'Kembali ke Beranda',
     },
     footer: {
-      tagline: 'KaryakuTools oleh Muhammad Ainul Fuady. Gratis, open-source, dan tanpa daftar akun.',
-      designSystem: 'Design System',
+      tagline:
+        'Kumpulan alat web harian gratis dan open-source yang cepat serta ramah privasi. Tanpa login, tanpa pelacakan.',
+      downloaderHeading: 'Downloader',
+      converterHeading: 'Converter & Alat',
+      infoHeading: 'Informasi',
+      allTools: 'Semua 9 Alat',
+      github: 'Repositori GitHub',
+      copyright: '© 2026 KaryakuTools oleh Muhammad Ainul Fuady.',
+      openSourceNote: 'Open Source · Gratis Selamanya · Tanpa Login',
     },
   },
 };
