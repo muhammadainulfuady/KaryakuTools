@@ -59,7 +59,7 @@
   }
 
   :focus-visible {
-    outline: 2.5px solid var(--accent-primary);
+    outline: 2px solid var(--ink-border);
     outline-offset: 2px;
   }
 
@@ -215,8 +215,8 @@
 }
 
 .kt-field:focus-within {
-  border-color: var(--accent-primary);
-  box-shadow: 3px 3px 0px var(--accent-primary);
+  border-color: var(--ink-border);
+  box-shadow: var(--shadow-control);
 }
 
 .kt-field-error-box {

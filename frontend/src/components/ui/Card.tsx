@@ -26,7 +26,7 @@ const PADDING_CLASSES: Record<CardPadding, string> = {
 
 export function Card({
   variant = 'ceramic',
-  padding = 'md',
+  padding = 'sm',
   interactive = false,
   className,
   children,

@@ -31,14 +31,14 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-11 px-4 text-[0.875rem] gap-1.5',
-  md: 'min-h-11 px-5 text-[0.9375rem] gap-2',
-  lg: 'min-h-12 px-6 text-[1rem] gap-2',
+  sm: 'min-h-11 px-3.5 text-[0.875rem] gap-1.5',
+  md: 'min-h-11 px-4 text-[0.875rem] gap-1.5',
+  lg: 'min-h-12 px-5 text-[0.9375rem] gap-2',
 };
 
 export function Button({
   variant = 'primary',
-  size = 'md',
+  size = 'sm',
   loading = false,
   loadingText,
   leftIcon,

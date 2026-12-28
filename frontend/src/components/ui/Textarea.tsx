@@ -18,6 +18,7 @@ export function Textarea({
   value,
   defaultValue,
   disabled,
+  autoComplete = 'off',
   rows = 4,
   className,
   ...rest
@@ -56,6 +57,7 @@ export function Textarea({
 
       <textarea
         id={textareaId}
+        autoComplete={autoComplete}
         rows={rows}
         maxLength={maxLength}
         value={value}
@@ -65,7 +67,7 @@ export function Textarea({
         aria-describedby={describedBy}
         className={cn(
           error ? 'kt-field-error-box' : 'kt-field',
-          'w-full min-w-0 px-3.5 py-2.5 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] resize-y focus:outline-none',
+          'w-full min-w-0 px-3 py-2 text-[0.875rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] resize-y focus:outline-none',
           disabled && 'opacity-55',
           className,
         )}

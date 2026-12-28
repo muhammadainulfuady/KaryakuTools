@@ -18,6 +18,7 @@ export function Input({
   prefix,
   suffix,
   mono = false,
+  autoComplete = 'off',
   disabled,
   className,
   ...rest
@@ -40,23 +41,24 @@ export function Input({
       <div
         className={cn(
           error ? 'kt-field-error-box' : 'kt-field',
-          'flex items-stretch min-h-12 overflow-hidden',
+          'flex items-stretch min-h-11 overflow-hidden',
           disabled && 'opacity-55',
         )}
       >
         {prefix && (
-          <span className="inline-flex items-center px-3.5 text-[0.875rem] font-bold text-[var(--text-secondary)] bg-[var(--bg-subtle)] border-r-2 border-[var(--ink-border)] select-none shrink-0 font-mono-data">
+          <span className="inline-flex items-center px-3 text-[0.875rem] font-bold text-[var(--text-secondary)] bg-[var(--bg-subtle)] border-r-2 border-[var(--ink-border)] select-none shrink-0 font-mono-data">
             {prefix}
           </span>
         )}
 
         <input
           id={inputId}
+          autoComplete={autoComplete}
           disabled={disabled}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
           className={cn(
-            'w-full min-w-0 bg-transparent px-3.5 py-2.5 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none',
+            'w-full min-w-0 bg-transparent px-3 py-2 text-[0.875rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none',
             mono && 'font-mono-data',
             className,
           )}

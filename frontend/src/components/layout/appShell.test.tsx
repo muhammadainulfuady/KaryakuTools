@@ -13,7 +13,7 @@ function renderApp(initialPath = '/') {
 }
 
 describe('Landing Page TopNavbar, Rute Alat Langsung, About, dan Design System', () => {
-  it('merender Landing Page tanpa sidebar kiri dengan pencarian nyata dan link ke /youtube', async () => {
+  it('merender Landing Page langsung menampilkan semua 9 alat tanpa pencarian/tab filter dan link ke /youtube', async () => {
     const user = userEvent.setup();
     renderApp('/');
 
@@ -21,11 +21,11 @@ describe('Landing Page TopNavbar, Rute Alat Langsung, About, dan Design System',
       screen.getByRole('heading', { level: 1, name: '9 Alat Harian Gratis, Langsung Pakai' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Lipat sidebar' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Cari alat')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist', { name: 'Filter kategori alat' })).not.toBeInTheDocument();
 
-    const searchInput = screen.getByLabelText('Cari alat');
-    await user.type(searchInput, 'YouTube');
     expect(screen.getByRole('heading', { level: 2, name: 'YouTube' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2, name: 'QR Code' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'QR Code' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: /Buka YouTube/i }));
     expect(

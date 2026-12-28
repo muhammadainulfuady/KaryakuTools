@@ -39,15 +39,15 @@ export function CategoryToolsPage({ category }: CategoryToolsPageProps) {
   }, [meta.pageTitle]);
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2.5">
+    <div className="space-y-6">
+      <header className="space-y-1.5">
         <h1>{meta.title}</h1>
         <p className="text-[0.9375rem] text-[var(--text-secondary)] max-w-2xl m-0">
           {meta.description}
         </p>
       </header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {tools.map((tool) => (
           <ToolCard key={tool.id} tool={tool} />
         ))}

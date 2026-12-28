@@ -1100,6 +1100,7 @@ export function ComponentShowcasePage() {
               <input
                 ref={searchRef}
                 type="search"
+                autoComplete="off"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari komponen... (Ctrl+K)"

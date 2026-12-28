@@ -48,13 +48,13 @@
   --status-info: #1d4ed8;
   --status-info-bg: #ebf4ff;
 
-  /* Tactile 2D Offset Shadows (Solid Matte — Bukan Blur Glossy) */
-  --shadow-card: 4px 4px 0px #1e293b;
-  --shadow-card-hover: 6px 6px 0px #1e293b;
-  --shadow-control: 3px 3px 0px #1e293b;
-  --shadow-control-hover: 4px 4px 0px #1e293b;
+  /* Tactile 2D Offset Shadows (Solid Matte — Ringkas & Tegas) */
+  --shadow-card: 3px 3px 0px #1e293b;
+  --shadow-card-hover: 5px 5px 0px #1e293b;
+  --shadow-control: 2px 2px 0px #1e293b;
+  --shadow-control-hover: 3px 3px 0px #1e293b;
   --shadow-control-sm: 2px 2px 0px #1e293b;
-  --shadow-popover: 5px 5px 0px #1e293b;
+  --shadow-popover: 4px 4px 0px #1e293b;
 
   /* Code Block Surface */
   --code-bg: #0f172a;

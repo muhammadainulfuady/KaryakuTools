@@ -22,7 +22,7 @@ export function AppShell({ children }: AppShellProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex-1 w-full max-w-[1160px] mx-auto px-4 sm:px-6 py-8 sm:py-10 focus:outline-none"
+        className="flex-1 w-full max-w-[1160px] mx-auto px-4 sm:px-6 py-6 sm:py-8 focus:outline-none"
       >
         {children}
       </main>
