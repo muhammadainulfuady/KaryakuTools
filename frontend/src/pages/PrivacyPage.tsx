@@ -17,7 +17,7 @@ export function PrivacyPage() {
         privacyMode="browser"
       />
 
-      <Card variant="sage" className="space-y-4">
+      <Card variant="mint" className="space-y-4">
         <h2 className="m-0">5 Alat yang Diproses Langsung di Perangkat Anda</h2>
         <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0">
           Foto, video, teks QR, dan kata sandi Anda diproses langsung di perangkat Anda sendiri. File pribadi tidak pernah dikirim atau disimpan di mana pun:
@@ -45,7 +45,7 @@ export function PrivacyPage() {
         </ul>
       </Card>
 
-      <Card variant="apricot" className="space-y-4">
+      <Card variant="sky" className="space-y-4">
         <h2 className="m-0">4 Alat Utilitas Tautan & Video</h2>
         <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0">
           Saat mengunduh video, file diteruskan langsung ke perangkat Anda tanpa disimpan sebagai arsip. Untuk tautan pendek, kami hanya menyimpan alamat tujuan dan nama pendeknya tanpa mencatat identitas atau jumlah klik pengunjung.

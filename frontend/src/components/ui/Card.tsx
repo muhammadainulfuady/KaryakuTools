@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../../utils/cn';
 
-export type CardVariant = 'ceramic' | 'apricot' | 'sage';
+export type CardVariant = 'ceramic' | 'sky' | 'mint';
 export type CardPadding = 'sm' | 'md' | 'lg';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
@@ -13,8 +13,8 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const VARIANT_CLASSES: Record<CardVariant, string> = {
   ceramic: 'clay-card',
-  apricot: 'clay-card clay-card-apricot',
-  sage: 'clay-card clay-card-sage',
+  sky: 'clay-card clay-card-sky',
+  mint: 'clay-card clay-card-mint',
 };
 
 const PADDING_CLASSES: Record<CardPadding, string> = {

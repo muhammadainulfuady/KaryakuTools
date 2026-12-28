@@ -24,7 +24,7 @@ export function ProgressBar({
   return (
     <div
       className={cn(
-        'clay-card clay-card-apricot flex flex-col gap-3.5 p-5',
+        'clay-card clay-card-sky flex flex-col gap-3.5 p-5',
         className,
       )}
     >

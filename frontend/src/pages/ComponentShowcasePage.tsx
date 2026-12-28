@@ -40,11 +40,11 @@ const SAMPLE_BEFORE_SVG =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">' +
-      '<rect width="800" height="500" fill="#f3e5d8"/>' +
-      '<rect x="90" y="70" width="620" height="360" rx="22" fill="#bfa693" opacity="0.45"/>' +
-      '<circle cx="290" cy="250" r="105" fill="#7c6352" opacity="0.55"/>' +
-      '<rect x="430" y="165" width="210" height="170" rx="16" fill="#9a7e6b" opacity="0.6"/>' +
-      '<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#564337">Sampel Awal (Sebelum)</text>' +
+      '<rect width="800" height="500" fill="#e2eeff"/>' +
+      '<rect x="90" y="70" width="620" height="360" rx="22" fill="#94b0d8" opacity="0.45"/>' +
+      '<circle cx="290" cy="250" r="105" fill="#64748b" opacity="0.55"/>' +
+      '<rect x="430" y="165" width="210" height="170" rx="16" fill="#7c93b5" opacity="0.6"/>' +
+      '<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#334155">Sampel Awal (Sebelum)</text>' +
       '</svg>',
   );
 
@@ -52,11 +52,11 @@ const SAMPLE_AFTER_SVG =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">' +
-      '<circle cx="290" cy="250" r="105" fill="#c2410c"/>' +
-      '<rect x="430" y="165" width="210" height="170" rx="16" fill="#1f6b3b"/>' +
+      '<circle cx="290" cy="250" r="105" fill="#2563eb"/>' +
+      '<rect x="430" y="165" width="210" height="170" rx="16" fill="#15803d"/>' +
       '<circle cx="290" cy="250" r="46" fill="#ffffff"/>' +
       '<rect x="475" y="210" width="120" height="80" rx="10" fill="#ffffff"/>' +
-      '<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#1f6b3b">Sampel Bersih (Sesudah)</text>' +
+      '<text x="400" y="468" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#15803d">Sampel Bersih (Sesudah)</text>' +
       '</svg>',
   );
 
@@ -154,7 +154,7 @@ export function ComponentShowcasePage() {
           <div className="space-y-1.5">
             <h1>KaryakuTools UI Kit</h1>
             <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 max-w-xl">
-              Pratinjau komponen dasar (Card, Button, Form, Badge, Tooltip, Progress, Unggah File, dan Perbandingan Gambar) dengan palet hangat khas KaryakuTools.
+              Pratinjau komponen dasar (Card, Button, Form, Badge, Tooltip, Progress, Unggah File, dan Perbandingan Gambar) dengan palet cerah dan halus khas KaryakuTools.
             </p>
           </div>
           <div className="shrink-0">
@@ -177,8 +177,8 @@ export function ComponentShowcasePage() {
             <h2 id="sec-cards">1. Card & Info Tooltip</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {/* Apricot Card */}
-              <Card variant="apricot" interactive className="flex flex-col justify-between gap-5">
+              {/* Sky Card */}
+              <Card variant="sky" interactive className="flex flex-col justify-between gap-5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <span
@@ -208,8 +208,8 @@ export function ComponentShowcasePage() {
                 </Button>
               </Card>
 
-              {/* Sage Card */}
-              <Card variant="sage" interactive className="flex flex-col justify-between gap-5">
+              {/* Mint Card */}
+              <Card variant="mint" interactive className="flex flex-col justify-between gap-5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <span

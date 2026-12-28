@@ -101,13 +101,13 @@
     box-shadow 160ms ease;
 }
 
-.clay-card-apricot {
-  background: var(--clay-card-apricot);
+.clay-card-sky {
+  background: var(--clay-card-sky);
 }
 
-.clay-card-sage {
-  background: var(--clay-card-sage);
-  box-shadow: var(--shadow-clay-card-sage);
+.clay-card-mint {
+  background: var(--clay-card-mint);
+  box-shadow: var(--shadow-clay-card-mint);
 }
 
 .clay-card-interactive:hover {
@@ -124,14 +124,14 @@
   background: var(--status-error-bg);
   border: 1.5px solid var(--status-error);
   box-shadow:
-    inset 2px 3px 6px rgba(185, 28, 28, 0.12),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+    inset 2px 3px 6px rgba(225, 29, 72, 0.11),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.9);
 }
 
 [data-theme='dark'] .clay-recessed-error {
   box-shadow:
-    inset 2px 3px 7px rgba(127, 29, 29, 0.45),
-    inset -1.5px -1.5px 4px rgba(252, 165, 165, 0.12);
+    inset 2px 3px 7px rgba(136, 19, 55, 0.45),
+    inset -1.5px -1.5px 4px rgba(253, 164, 175, 0.14);
 }
 
 /* Tactile Claymorphism field error banner (menggantikan teks merah polos) */
@@ -140,17 +140,17 @@
   border: 1.5px solid var(--clay-border-light);
   background: linear-gradient(145deg, #ffffff 0%, #fff1f2 55%, #ffe4e6 100%);
   box-shadow:
-    inset 1.5px 2px 4px rgba(255, 255, 255, 0.94),
-    inset -2px -3px 6px rgba(185, 28, 28, 0.12),
-    0 8px 18px -8px rgba(185, 28, 28, 0.22);
+    inset 1.5px 2px 4px rgba(255, 255, 255, 0.96),
+    inset -2px -3px 6px rgba(225, 29, 72, 0.12),
+    0 8px 18px -8px rgba(225, 29, 72, 0.22);
 }
 
 [data-theme='dark'] .clay-field-error {
-  background: linear-gradient(145deg, #3b191c 0%, #2d1316 100%);
+  background: linear-gradient(145deg, #3c1725 0%, #2d111c 100%);
   box-shadow:
-    inset 1.5px 2px 4px rgba(252, 165, 165, 0.14),
-    inset -2px -3px 6px rgba(20, 4, 6, 0.55),
-    0 10px 20px -8px rgba(15, 3, 5, 0.65);
+    inset 1.5px 2px 4px rgba(253, 164, 175, 0.14),
+    inset -2px -3px 6px rgba(20, 4, 10, 0.55),
+    0 10px 20px -8px rgba(15, 3, 8, 0.65);
 }
 
 /* Rich 3D Claymorphism Alert surfaces */
@@ -160,54 +160,54 @@
 }
 
 .clay-alert-info {
-  background: linear-gradient(145deg, #ffffff 0%, #fff6ed 52%, #ffead6 100%);
+  background: linear-gradient(145deg, #ffffff 0%, #eff6ff 52%, #dbeafe 100%);
   box-shadow:
-    inset 2px 3px 6px rgba(255, 255, 255, 0.96),
-    inset -3px -4px 8px rgba(194, 65, 12, 0.11),
-    0 12px 24px -10px rgba(194, 65, 12, 0.18);
+    inset 2px 3px 6px rgba(255, 255, 255, 0.98),
+    inset -3px -4px 8px rgba(37, 99, 235, 0.1),
+    0 12px 24px -10px rgba(37, 99, 235, 0.16);
 }
 
 .clay-alert-success {
-  background: linear-gradient(145deg, #ffffff 0%, #effaf2 52%, #daf2e2 100%);
+  background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 52%, #dcfce7 100%);
   box-shadow:
-    inset 2px 3px 6px rgba(255, 255, 255, 0.96),
-    inset -3px -4px 8px rgba(31, 107, 59, 0.12),
-    0 12px 24px -10px rgba(31, 107, 59, 0.18);
+    inset 2px 3px 6px rgba(255, 255, 255, 0.98),
+    inset -3px -4px 8px rgba(21, 128, 61, 0.11),
+    0 12px 24px -10px rgba(21, 128, 61, 0.16);
 }
 
 .clay-alert-warning {
-  background: linear-gradient(145deg, #ffffff 0%, #fffbeb 52%, #fef0c7 100%);
+  background: linear-gradient(145deg, #ffffff 0%, #fffbeb 52%, #fef3c7 100%);
   box-shadow:
-    inset 2px 3px 6px rgba(255, 255, 255, 0.96),
-    inset -3px -4px 8px rgba(180, 83, 9, 0.14),
-    0 12px 24px -10px rgba(180, 83, 9, 0.2);
+    inset 2px 3px 6px rgba(255, 255, 255, 0.98),
+    inset -3px -4px 8px rgba(217, 119, 6, 0.13),
+    0 12px 24px -10px rgba(217, 119, 6, 0.18);
 }
 
 .clay-alert-error {
   background: linear-gradient(145deg, #ffffff 0%, #fff1f2 52%, #ffe4e6 100%);
   box-shadow:
-    inset 2px 3px 6px rgba(255, 255, 255, 0.96),
-    inset -3px -4px 8px rgba(185, 28, 28, 0.13),
-    0 12px 24px -10px rgba(185, 28, 28, 0.2);
+    inset 2px 3px 6px rgba(255, 255, 255, 0.98),
+    inset -3px -4px 8px rgba(225, 29, 72, 0.12),
+    0 12px 24px -10px rgba(225, 29, 72, 0.18);
 }
 
 [data-theme='dark'] .clay-alert-info {
-  background: linear-gradient(145deg, #362216 0%, #281910 100%);
+  background: linear-gradient(145deg, #1b2f52 0%, #14233e 100%);
   box-shadow: var(--shadow-clay-card);
 }
 
 [data-theme='dark'] .clay-alert-success {
-  background: linear-gradient(145deg, #173021 0%, #112418 100%);
-  box-shadow: var(--shadow-clay-card-sage);
+  background: linear-gradient(145deg, #153324 0%, #0f261b 100%);
+  box-shadow: var(--shadow-clay-card-mint);
 }
 
 [data-theme='dark'] .clay-alert-warning {
-  background: linear-gradient(145deg, #362711 0%, #281d0c 100%);
+  background: linear-gradient(145deg, #352811 0%, #271d0c 100%);
   box-shadow: var(--shadow-clay-card);
 }
 
 [data-theme='dark'] .clay-alert-error {
-  background: linear-gradient(145deg, #3a181b 0%, #2a1114 100%);
+  background: linear-gradient(145deg, #3c1725 0%, #2b101b 100%);
   box-shadow: var(--shadow-clay-card);
 }
 
@@ -228,9 +228,9 @@
   background: linear-gradient(145deg, #d97706 0%, #b45309 100%);
   color: #ffffff;
   box-shadow:
-    inset 2px 2px 5px rgba(255, 255, 255, 0.42),
-    inset -2px -3px 6px rgba(120, 53, 15, 0.38),
-    0 8px 16px -6px rgba(180, 83, 9, 0.42);
+    inset 2px 2px 5px rgba(255, 255, 255, 0.44),
+    inset -2px -3px 6px rgba(120, 53, 15, 0.36),
+    0 8px 16px -6px rgba(217, 119, 6, 0.42);
 }
 
 .clay-emblem-error {
@@ -243,9 +243,9 @@
 .clay-progress-fill {
   background: var(--clay-btn-primary);
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.45),
-    inset 0 -2px 4px rgba(102, 30, 8, 0.35),
-    0 2px 8px rgba(194, 65, 12, 0.35);
+    inset 0 2px 3px rgba(255, 255, 255, 0.48),
+    inset 0 -2px 4px rgba(23, 37, 84, 0.34),
+    0 2px 8px rgba(37, 99, 235, 0.36);
 }
 
 .clay-btn {
