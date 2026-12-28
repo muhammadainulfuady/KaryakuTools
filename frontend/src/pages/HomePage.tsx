@@ -14,7 +14,7 @@ export function HomePage() {
     <div className="space-y-6">
       <section className="space-y-1.5 max-w-2xl">
         <h1>{t.home.heading}</h1>
-        <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0">
+        <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0">
           {t.home.subtitle}
         </p>
       </section>

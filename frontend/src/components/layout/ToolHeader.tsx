@@ -14,7 +14,7 @@ export function ToolHeader({ title, description, privacyMode }: ToolHeaderProps)
         <h1>{title}</h1>
         {privacyMode && <PrivacyBadge mode={privacyMode} />}
       </div>
-      <p className="text-[0.9375rem] text-[var(--text-secondary)] max-w-2xl">
+      <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify max-w-2xl m-0">
         {description}
       </p>
     </header>

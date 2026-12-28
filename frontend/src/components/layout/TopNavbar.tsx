@@ -124,9 +124,9 @@ export function TopNavbar() {
             })}
           </nav>
 
-          {/* Language Switcher + Mobile Menu */}
+          {/* Language Switcher (Desktop) + Mobile Menu */}
           <div className="flex items-center gap-2 shrink-0">
-            <LanguageSwitcher />
+            <LanguageSwitcher className="hidden md:inline-flex" />
 
             <button
               ref={menuButtonRef}
@@ -213,6 +213,13 @@ export function TopNavbar() {
                 );
               })}
             </nav>
+
+            <div className="mt-auto pt-4 border-t-2 border-[var(--border-default)] flex items-center justify-between gap-3">
+              <span className="text-[0.875rem] font-bold text-[var(--text-secondary)]">
+                {t.nav.languageGroupAria}
+              </span>
+              <LanguageSwitcher />
+            </div>
           </div>
         </div>
       )}

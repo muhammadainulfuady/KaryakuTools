@@ -42,7 +42,7 @@ export function ToolPlaceholderPage({ tool }: ToolPlaceholderPageProps) {
           </div>
           {tool.privacyMode === 'browser' && <PrivacyBadge mode="browser" />}
         </div>
-        <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0">
+        <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0">
           {description}
         </p>
       </header>

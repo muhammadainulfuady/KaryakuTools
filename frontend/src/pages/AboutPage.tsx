@@ -20,7 +20,7 @@ export function AboutPage() {
     <div className="space-y-6">
       <header className="space-y-1.5 max-w-2xl">
         <h1>{t.about.heading}</h1>
-        <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0">
+        <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0">
           {t.about.subtitle}
         </p>
       </header>
@@ -28,10 +28,10 @@ export function AboutPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
         <Card variant="sky" padding="md" className="space-y-3">
           <h2 className="m-0">{t.about.problemTitle}</h2>
-          <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 leading-relaxed">
+          <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0 leading-relaxed">
             {t.about.problemP1}
           </p>
-          <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 leading-relaxed">
+          <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0 leading-relaxed">
             {t.about.problemP2}
           </p>
         </Card>
@@ -42,16 +42,10 @@ export function AboutPage() {
             {principles.map((item) => (
               <li
                 key={item.lead}
-                className="flex items-start gap-2.5 text-[0.9375rem] text-[var(--text-secondary)] leading-relaxed"
+                className="text-[0.9375rem] text-[var(--text-secondary)] text-justify leading-relaxed"
               >
-                <i
-                  className="bx bx-check-circle text-[1.15rem] text-[#15803d] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <span>
-                  <strong className="text-[var(--text-primary)]">{item.lead}</strong>{' '}
-                  {item.text}
-                </span>
+                <strong className="text-[var(--text-primary)]">{item.lead}</strong>{' '}
+                {item.text}
               </li>
             ))}
           </ul>
@@ -60,7 +54,7 @@ export function AboutPage() {
 
       <Card variant="butter" padding="md" className="space-y-3.5">
         <h2 className="m-0">{t.about.creatorTitle}</h2>
-        <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 leading-relaxed max-w-3xl">
+        <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0 leading-relaxed max-w-3xl">
           {t.about.creatorBeforeName}{' '}
           <strong className="text-[var(--text-primary)]">Muhammad Ainul Fuady</strong>{' '}
           {t.about.creatorAfterName}

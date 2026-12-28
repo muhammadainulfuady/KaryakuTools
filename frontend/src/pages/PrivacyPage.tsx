@@ -24,7 +24,7 @@ export function PrivacyPage() {
       <Card variant="mint" padding="md" className="space-y-4">
         <div className="space-y-1.5">
           <h2 className="m-0">{t.privacy.browserSectionTitle}</h2>
-          <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 max-w-3xl">
+          <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0 max-w-3xl">
             {t.privacy.browserSectionDesc}
           </p>
         </div>
@@ -65,7 +65,7 @@ export function PrivacyPage() {
       <Card variant="sky" padding="md" className="space-y-4">
         <div className="space-y-1.5">
           <h2 className="m-0">{t.privacy.serverSectionTitle}</h2>
-          <p className="text-[0.9375rem] text-[var(--text-secondary)] m-0 max-w-3xl">
+          <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify m-0 max-w-3xl">
             {t.privacy.serverSectionDesc}
           </p>
         </div>

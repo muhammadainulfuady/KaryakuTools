@@ -26,7 +26,7 @@ export function CategoryToolsPage({ category }: CategoryToolsPageProps) {
     <div className="space-y-6">
       <header className="space-y-1.5">
         <h1>{meta.title}</h1>
-        <p className="text-[0.9375rem] text-[var(--text-secondary)] max-w-2xl m-0">
+        <p className="text-[0.9375rem] text-[var(--text-secondary)] text-justify max-w-2xl m-0">
           {meta.description}
         </p>
       </header>
