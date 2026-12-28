@@ -193,6 +193,10 @@ const FRIENDLY_ERROR_MESSAGES: Record<string, Record<Language, string>> = {
     id: 'Waktu tunggu habis saat memproses permintaan. Silakan coba lagi.',
     en: 'The request timed out. Please try again.',
   },
+  SERVER_ERROR: {
+    id: 'Server sedang tidak dapat dijangkau atau mengalami gangguan sementara. Pastikan server aktif lalu coba lagi.',
+    en: 'The server is temporarily unreachable. Please make sure the server is running and try again.',
+  },
 };
 
 const DEFAULT_NETWORK_ERROR: Record<Language, string> = {
