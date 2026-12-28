@@ -129,7 +129,7 @@ export async function runImageUpscale(params: {
       }
       const img = await loadImage(currentSrc);
       currentSrc = await upscaler.upscale(img, {
-        patchSize: 64,
+        patchSize: 128,
         padding: 4,
         signal,
         progress: (amount) => {

@@ -85,6 +85,7 @@ export async function runRemoveBackground(params: {
   }
 
   const transparentBlob = await removeBackground(safeInput.blob, {
+    model: 'isnet_quint8',
     progress: (key, current, total) => {
       if (signal?.aborted) return;
       const ratio = total > 0 ? Math.min(1, current / total) : 0;

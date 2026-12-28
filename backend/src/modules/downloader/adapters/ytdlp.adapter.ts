@@ -151,10 +151,14 @@ export function createYtDlpAdapter(
       '--dump-single-json',
       '--no-playlist',
       '--no-warnings',
+      '--ignore-config',
       '--skip-download',
       '--no-call-home',
       '--socket-timeout',
-      '15',
+      '10',
+      ...(platform === 'youtube'
+        ? ['--extractor-args', 'youtube:skip=hls,translated_subs']
+        : []),
       '--',
       safeUrl,
     ];

@@ -46,6 +46,8 @@ export interface DownloaderService {
 }
 
 const YOUTUBE_STANDARD_HEIGHTS = [2160, 1440, 1080, 720, 480, 360, 240, 144];
+const INSPECT_CACHE_TTL_MS = 3 * 60 * 1000; // 3 menit cache metadata in-memory
+const INSPECT_CACHE_MAX_ENTRIES = 150;
 
 function estimateFilesize(
   fmt: RawMediaFormat,
@@ -167,6 +169,10 @@ export function createDownloaderService(
   options: DownloaderServiceOptions,
 ): DownloaderService {
   const { primaryAdapter, capCutFallbackAdapter, tokenService, semaphore } = options;
+  const inspectCache = new Map<
+    string,
+    { metadata: RawMediaMetadata; usedCapCutFallback: boolean; expiresAt: number }
+  >();
 
   function buildOption(params: {
     id: string;
@@ -413,9 +419,9 @@ export function createDownloaderService(
     }
 
     const audioPresets: Array<{ bitrate: 128 | 192 | 320; desc: string }> = [
-      { bitrate: 128, desc: 'MP3 Audio (128 kbps — Hemat)' },
-      { bitrate: 192, desc: 'MP3 Audio (192 kbps — Seimbang)' },
-      { bitrate: 320, desc: 'MP3 Audio (320 kbps — Kualitas Tertinggi)' },
+      { bitrate: 128, desc: 'MP3 Audio (128 kbps, Hemat)' },
+      { bitrate: 192, desc: 'MP3 Audio (192 kbps, Seimbang)' },
+      { bitrate: 320, desc: 'MP3 Audio (320 kbps, Kualitas Tertinggi)' },
     ];
 
     for (const preset of audioPresets) {
@@ -540,17 +546,41 @@ export function createDownloaderService(
   return {
     async inspect({ platform, url }): Promise<InspectedMediaResult> {
       const normalizedUrl = validatePlatformUrl(platform, url);
+      const cacheKey = `${platform}:${normalizedUrl}`;
+      const now = Date.now();
+      const cached = inspectCache.get(cacheKey);
 
       let metadata: RawMediaMetadata;
       let usedCapCutFallback = false;
-      try {
-        metadata = await primaryAdapter.inspect(platform, normalizedUrl);
-      } catch (err) {
-        if (platform === 'capcut' && capCutFallbackAdapter) {
-          metadata = await capCutFallbackAdapter.inspect('capcut', normalizedUrl);
-          usedCapCutFallback = true;
-        } else {
-          throw err;
+
+      if (cached && cached.expiresAt > now) {
+        metadata = cached.metadata;
+        usedCapCutFallback = cached.usedCapCutFallback;
+      } else {
+        if (cached) {
+          inspectCache.delete(cacheKey);
+        }
+        try {
+          metadata = await primaryAdapter.inspect(platform, normalizedUrl);
+        } catch (err) {
+          if (platform === 'capcut' && capCutFallbackAdapter) {
+            metadata = await capCutFallbackAdapter.inspect('capcut', normalizedUrl);
+            usedCapCutFallback = true;
+          } else {
+            throw err;
+          }
+        }
+
+        if (!metadata.isLive) {
+          if (inspectCache.size >= INSPECT_CACHE_MAX_ENTRIES) {
+            const oldestKey = inspectCache.keys().next().value;
+            if (oldestKey) inspectCache.delete(oldestKey);
+          }
+          inspectCache.set(cacheKey, {
+            metadata,
+            usedCapCutFallback,
+            expiresAt: now + INSPECT_CACHE_TTL_MS,
+          });
         }
       }
 
