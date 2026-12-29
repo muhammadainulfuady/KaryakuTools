@@ -19,8 +19,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     ffmpeg \
     python3 \
-  && curl -fsSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp \
-  && chmod 755 /usr/local/bin/yt-dlp \
+    python3-pip \
+  && pip3 install --no-cache-dir --break-system-packages "yt-dlp[default,curl-cffi]" \
+  && apt-get purge -y --auto-remove python3-pip \
   && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --system --gid 1001 karyaku \
