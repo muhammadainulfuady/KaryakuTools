@@ -20,15 +20,21 @@ import type {
 import type { TempSweeper } from './tempSweeper.js';
 
 const DEFAULT_INSPECT_TIMEOUT_MS = 30_000;
+const DEFAULT_STREAM_START_TIMEOUT_MS = 30_000;
 const DEFAULT_MERGE_TIMEOUT_MS = 5 * 60 * 1000;
 const MAX_INSPECT_STDOUT_BYTES = 8 * 1024 * 1024; // 8 MB batas aman JSON metadata
 const MAX_STDERR_BYTES = 32 * 1024;
+const YOUTUBE_EXTRACTOR_ARGS = [
+  '--extractor-args',
+  'youtube:player_client=default,android;skip=hls,translated_subs',
+] as const;
 
 export interface YtDlpAdapterOptions {
   ytDlpBin: string;
   ffmpegBin: string;
   tempSweeper: TempSweeper;
   inspectTimeoutMs?: number;
+  streamStartTimeoutMs?: number;
   mergeTimeoutMs?: number;
   spawnFn?: typeof spawn;
 }
@@ -81,6 +87,17 @@ function isWatermarkNote(note: string | null, formatId: string): boolean {
 function mapYtDlpError(stderr: string, fallbackCode: 'UPSTREAM_EXTRACTION_FAILED' | 'UPSTREAM_STREAM_FAILED'): AppError {
   const lower = stderr.toLowerCase();
   if (
+    lower.includes('ffmpeg is not installed') ||
+    lower.includes('ffmpeg not found') ||
+    lower.includes('ffprobe and ffmpeg not found')
+  ) {
+    return new AppError(
+      503,
+      'DOWNLOADER_ENGINE_UNAVAILABLE',
+      'Penggabungan video/audio membutuhkan ffmpeg yang aktif di server.',
+    );
+  }
+  if (
     lower.includes('private video') ||
     lower.includes('video unavailable') ||
     lower.includes('not available') ||
@@ -129,8 +146,304 @@ export function createYtDlpAdapter(
 ): IMediaExtractorAdapter {
   const spawnProcess = options.spawnFn ?? spawn;
   const inspectTimeoutMs = options.inspectTimeoutMs ?? DEFAULT_INSPECT_TIMEOUT_MS;
+  const streamStartTimeoutMs =
+    options.streamStartTimeoutMs ?? DEFAULT_STREAM_START_TIMEOUT_MS;
   const mergeTimeoutMs = options.mergeTimeoutMs ?? DEFAULT_MERGE_TIMEOUT_MS;
   const activeProcesses = new Set<ChildProcess>();
+  let ffmpegVerified = false;
+
+  async function assertFfmpegAvailable(): Promise<void> {
+    if (ffmpegVerified) return;
+
+    await new Promise<void>((resolve, reject) => {
+      const child = spawnProcess(options.ffmpegBin, ['-version'], {
+        shell: false,
+        stdio: 'ignore',
+      });
+      trackProcess(child);
+
+      let settled = false;
+      const finish = (err?: Error) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        if (err) {
+          safeKill(child);
+          reject(err);
+        } else {
+          ffmpegVerified = true;
+          resolve();
+        }
+      };
+
+      const timeout = setTimeout(() => {
+        finish(
+          new AppError(
+            503,
+            'DOWNLOADER_ENGINE_UNAVAILABLE',
+            'Penggabungan video/audio membutuhkan ffmpeg yang aktif di server.',
+          ),
+        );
+      }, 3000);
+
+      child.on('error', () => {
+        finish(
+          new AppError(
+            503,
+            'DOWNLOADER_ENGINE_UNAVAILABLE',
+            'Penggabungan video/audio membutuhkan ffmpeg yang aktif di server.',
+          ),
+        );
+      });
+
+      child.on('close', (code) => {
+        if (code === 0) {
+          finish();
+        } else {
+          finish(
+            new AppError(
+              503,
+              'DOWNLOADER_ENGINE_UNAVAILABLE',
+              'Penggabungan video/audio membutuhkan ffmpeg yang aktif di server.',
+            ),
+          );
+        }
+      });
+    });
+  }
+
+  /**
+   * Menunggu byte pertama dari stdout sebelum HTTP 200 dikirim agar kegagalan awal
+   * (mis. ENOENT yt-dlp/ffmpeg, video privat, atau stream kosong 0 byte)
+   * dikembalikan sebagai JSON error 4xx/5xx yang bersih, bukan file 0 byte atau hang.
+   */
+  async function primeNodeReadableToWebStream(params: {
+    stdout: NodeJS.ReadableStream;
+    watchedProcesses: Array<{ proc: ChildProcess; label: 'yt-dlp' | 'ffmpeg' }>;
+    getStderr: () => string;
+    cleanup: () => Promise<void>;
+    signal?: AbortSignal;
+  }): Promise<ReadableStream<Uint8Array>> {
+    const { stdout, watchedProcesses, getStderr, cleanup, signal } = params;
+
+    let endedBeforeHandOff = false;
+    let errorBeforeHandOff: unknown = null;
+    const bufferedChunks: Buffer[] = [];
+    let onHandOffData: ((buf: Buffer) => void) | null = null;
+    let onHandOffEnd: (() => void) | null = null;
+    let onHandOffError: ((err: unknown) => void) | null = null;
+
+    await new Promise<void>((resolve, reject) => {
+      if (signal?.aborted) {
+        reject(new AppError(502, 'UPSTREAM_STREAM_FAILED', 'Unduhan dibatalkan klien.'));
+        return;
+      }
+
+      let settled = false;
+      const cleanups: Array<() => void> = [];
+
+      const detachAll = () => {
+        clearTimeout(timeout);
+        for (const fn of cleanups) fn();
+      };
+
+      const fail = (err: Error) => {
+        if (settled) return;
+        settled = true;
+        detachAll();
+        void cleanup().finally(() => reject(err));
+      };
+
+      const succeed = (chunk: Buffer) => {
+        if (settled) return;
+        settled = true;
+        detachAll();
+        bufferedChunks.push(chunk);
+
+        // Pasang listener handoff secara sinkron agar chunk/end yang muncul
+        // di tick yang sama tidak pernah hilang sebelum ReadableStream.start() jalan.
+        stdout.on('data', (next: Buffer | Uint8Array | string) => {
+          const nextBuf = Buffer.isBuffer(next)
+            ? next
+            : typeof next === 'string'
+              ? Buffer.from(next)
+              : Buffer.from(next);
+          if (nextBuf.length === 0) return;
+          if (onHandOffData) {
+            onHandOffData(nextBuf);
+          } else {
+            bufferedChunks.push(nextBuf);
+          }
+        });
+        stdout.once('end', () => {
+          if (onHandOffEnd) {
+            onHandOffEnd();
+          } else {
+            endedBeforeHandOff = true;
+          }
+        });
+        stdout.once('error', (err) => {
+          if (onHandOffError) {
+            onHandOffError(err);
+          } else {
+            errorBeforeHandOff = err;
+          }
+        });
+
+        stdout.pause();
+        resolve();
+      };
+
+      const timeout = setTimeout(() => {
+        fail(
+          new AppError(
+            502,
+            'UPSTREAM_STREAM_FAILED',
+            'Waktu tunggu awal stream media habis. Silakan coba lagi.',
+          ),
+        );
+      }, streamStartTimeoutMs);
+
+      const onAbort = () => {
+        fail(new AppError(502, 'UPSTREAM_STREAM_FAILED', 'Unduhan dibatalkan klien.'));
+      };
+      if (signal) {
+        signal.addEventListener('abort', onAbort, { once: true });
+        cleanups.push(() => signal.removeEventListener('abort', onAbort));
+      }
+
+      const onData = (chunk: Buffer | Uint8Array | string) => {
+        const buf = Buffer.isBuffer(chunk)
+          ? chunk
+          : typeof chunk === 'string'
+            ? Buffer.from(chunk)
+            : Buffer.from(chunk);
+        if (buf.length > 0) {
+          succeed(buf);
+        }
+      };
+
+      const onEnd = () => {
+        fail(mapYtDlpError(getStderr(), 'UPSTREAM_STREAM_FAILED'));
+      };
+
+      const onStreamError = (err: NodeJS.ErrnoException) => {
+        if (err.code === 'ENOENT') {
+          fail(
+            new AppError(
+              503,
+              'DOWNLOADER_ENGINE_UNAVAILABLE',
+              'Engine pengunduh media belum tersedia di server.',
+            ),
+          );
+          return;
+        }
+        fail(mapYtDlpError(getStderr(), 'UPSTREAM_STREAM_FAILED'));
+      };
+
+      stdout.on('data', onData);
+      stdout.once('end', onEnd);
+      stdout.once('error', onStreamError);
+      cleanups.push(() => {
+        stdout.off('data', onData);
+        stdout.off('end', onEnd);
+        stdout.off('error', onStreamError);
+      });
+
+      for (const { proc, label } of watchedProcesses) {
+        const onProcError = (err: NodeJS.ErrnoException) => {
+          if (err.code === 'ENOENT') {
+            fail(
+              new AppError(
+                503,
+                'DOWNLOADER_ENGINE_UNAVAILABLE',
+                label === 'ffmpeg'
+                  ? 'Konversi audio MP3 membutuhkan ffmpeg yang aktif di server.'
+                  : 'Engine ekstraksi media (yt-dlp) belum tersedia di server.',
+              ),
+            );
+            return;
+          }
+          fail(mapYtDlpError(getStderr(), 'UPSTREAM_STREAM_FAILED'));
+        };
+
+        const onProcClose = (code: number | null) => {
+          if (code !== 0) {
+            fail(mapYtDlpError(getStderr(), 'UPSTREAM_STREAM_FAILED'));
+          }
+        };
+
+        proc.once('error', onProcError);
+        proc.once('close', onProcClose);
+        cleanups.push(() => {
+          proc.off('error', onProcError);
+          proc.off('close', onProcClose);
+        });
+      }
+    });
+
+    let activeController: ReadableStreamDefaultController<Uint8Array> | null = null;
+    let streamClosed = false;
+
+    const safeClose = () => {
+      if (streamClosed) return;
+      streamClosed = true;
+      try {
+        activeController?.close();
+      } catch {
+        // Controller mungkin sudah ditutup/dibatalkan
+      }
+    };
+
+    const safeError = (err: unknown) => {
+      if (streamClosed) return;
+      streamClosed = true;
+      try {
+        activeController?.error(err);
+      } catch {
+        // Abaikan jika sudah tertutup
+      }
+    };
+
+    return new ReadableStream<Uint8Array>({
+      start(controller) {
+        activeController = controller;
+
+        for (const buffered of bufferedChunks) {
+          controller.enqueue(new Uint8Array(buffered));
+        }
+        bufferedChunks.length = 0;
+
+        if (errorBeforeHandOff) {
+          safeError(errorBeforeHandOff);
+          return;
+        }
+        if (endedBeforeHandOff) {
+          safeClose();
+          return;
+        }
+
+        onHandOffData = (nextBuf: Buffer) => {
+          if (streamClosed) return;
+          controller.enqueue(new Uint8Array(nextBuf));
+          if (controller.desiredSize !== null && controller.desiredSize <= 0) {
+            stdout.pause();
+          }
+        };
+        onHandOffEnd = safeClose;
+        onHandOffError = safeError;
+      },
+      pull() {
+        if (!streamClosed) {
+          stdout.resume();
+        }
+      },
+      async cancel() {
+        streamClosed = true;
+        await cleanup();
+      },
+    });
+  }
 
   function trackProcess(proc: ChildProcess): void {
     activeProcesses.add(proc);
@@ -153,12 +466,9 @@ export function createYtDlpAdapter(
       '--no-warnings',
       '--ignore-config',
       '--skip-download',
-      '--no-call-home',
       '--socket-timeout',
       '10',
-      ...(platform === 'youtube'
-        ? ['--extractor-args', 'youtube:skip=hls,translated_subs']
-        : []),
+      ...(platform === 'youtube' ? YOUTUBE_EXTRACTOR_ARGS : []),
       '--',
       safeUrl,
     ];
@@ -329,8 +639,15 @@ export function createYtDlpAdapter(
       '-',
       '--no-playlist',
       '--no-part',
+      '--no-mtime',
+      '--concurrent-fragments',
+      '4',
+      '--buffer-size',
+      '16K',
       '--no-warnings',
+      '--ignore-config',
       '--quiet',
+      ...(payload.platform === 'youtube' ? YOUTUBE_EXTRACTOR_ARGS : []),
       '--',
       safeUrl,
     ];
@@ -350,10 +667,11 @@ export function createYtDlpAdapter(
       );
     }
 
-    // Drain stderr agar pipe OS tidak penuh (anti-deadlock) dan tangkap spawn error agar tidak crash server
-    child.stderr?.resume();
-    child.on('error', (err) => {
-      child.stdout?.destroy(err);
+    let stderrText = '';
+    child.stderr?.on('data', (chunk: Buffer) => {
+      if (stderrText.length < MAX_STDERR_BYTES) {
+        stderrText += chunk.toString('utf8');
+      }
     });
 
     const onAbort = () => safeKill(child);
@@ -367,9 +685,21 @@ export function createYtDlpAdapter(
       safeKill(child);
     };
 
-    const webStream = Readable.toWeb(child.stdout) as ReadableStream<Uint8Array>;
     child.once('close', () => {
       signal?.removeEventListener('abort', onAbort);
+    });
+
+    const webStream = await primeNodeReadableToWebStream({
+      stdout: child.stdout,
+      watchedProcesses: [{ proc: child, label: 'yt-dlp' }],
+      getStderr: () => stderrText,
+      cleanup,
+      signal,
+    });
+
+    // Pasang error listener pasca-prime agar error runtime tak memicu uncaughtException
+    child.on('error', (err) => {
+      child.stdout?.destroy(err);
     });
 
     return {
@@ -393,8 +723,15 @@ export function createYtDlpAdapter(
       '-',
       '--no-playlist',
       '--no-part',
+      '--no-mtime',
+      '--concurrent-fragments',
+      '4',
+      '--buffer-size',
+      '16K',
       '--no-warnings',
+      '--ignore-config',
       '--quiet',
+      ...(payload.platform === 'youtube' ? YOUTUBE_EXTRACTOR_ARGS : []),
       '--',
       safeUrl,
     ];
@@ -437,17 +774,16 @@ export function createYtDlpAdapter(
     }
 
     ytProc.stdout.pipe(ffProc.stdin);
-    // Drain stderr & tangkap error kedua child process agar tidak pernah memicu uncaught error / deadlock pipe
-    ytProc.stderr?.resume();
-    ffProc.stderr?.resume();
-    ytProc.on('error', (err) => {
-      safeKill(ffProc);
-      ffProc.stdout?.destroy(err);
-    });
-    ffProc.on('error', (err) => {
-      safeKill(ytProc);
-      ffProc.stdout?.destroy(err);
-    });
+
+    let stderrText = '';
+    const collectStderr = (chunk: Buffer) => {
+      if (stderrText.length < MAX_STDERR_BYTES) {
+        stderrText += chunk.toString('utf8');
+      }
+    };
+    ytProc.stderr?.on('data', collectStderr);
+    ffProc.stderr?.on('data', collectStderr);
+
     // Hindari EPIPE uncaught jika ffmpeg selesai lebih dulu
     ffProc.stdin.on('error', () => {
       safeKill(ytProc);
@@ -473,7 +809,26 @@ export function createYtDlpAdapter(
       safeKill(ytProc);
     });
 
-    const webStream = Readable.toWeb(ffProc.stdout) as ReadableStream<Uint8Array>;
+    const webStream = await primeNodeReadableToWebStream({
+      stdout: ffProc.stdout,
+      watchedProcesses: [
+        { proc: ytProc, label: 'yt-dlp' },
+        { proc: ffProc, label: 'ffmpeg' },
+      ],
+      getStderr: () => stderrText,
+      cleanup,
+      signal,
+    });
+
+    // Pasang error listener pasca-prime agar error lanjutan tak memicu uncaughtException
+    ytProc.on('error', (err) => {
+      safeKill(ffProc);
+      ffProc.stdout?.destroy(err);
+    });
+    ffProc.on('error', (err) => {
+      safeKill(ytProc);
+      ffProc.stdout?.destroy(err);
+    });
 
     return {
       stream: webStream,
@@ -488,6 +843,10 @@ export function createYtDlpAdapter(
   ): Promise<DownloadStreamHandle> {
     const safeUrl = validatePlatformUrl(payload.platform, payload.url);
     const safeSelector = validateFormatSelector(payload.formatSelector);
+
+    // Fail-fast sebelum mengunduh stream terpisah jika ffmpeg tidak aktif di server
+    await assertFfmpegAvailable();
+
     const tempFilePath = await options.tempSweeper.createTempFilePath('mp4');
 
     const args = [
@@ -497,10 +856,17 @@ export function createYtDlpAdapter(
       'mp4',
       '--ffmpeg-location',
       options.ffmpegBin,
+      '--postprocessor-args',
+      'ffmpeg:-movflags +faststart',
       '--no-playlist',
       '--no-part',
+      '--no-mtime',
+      '--concurrent-fragments',
+      '4',
       '--no-warnings',
+      '--ignore-config',
       '--quiet',
+      ...(payload.platform === 'youtube' ? YOUTUBE_EXTRACTOR_ARGS : []),
       '-o',
       tempFilePath,
       '--',
@@ -621,8 +987,12 @@ export function createYtDlpAdapter(
         cleanup,
       };
     } catch (err) {
-      // Zero-Disk-Retention: pastikan file temp langsung terhapus bila merge gagal
-      await options.tempSweeper.safeUnlink(tempFilePath);
+      // Zero-Disk-Retention: pastikan file temp & fragmen parsial (.f*.mp4/.m4a) langsung terhapus bila merge gagal
+      if (options.tempSweeper.safeUnlinkStem) {
+        await options.tempSweeper.safeUnlinkStem(tempFilePath);
+      } else {
+        await options.tempSweeper.safeUnlink(tempFilePath);
+      }
       throw err;
     }
   }

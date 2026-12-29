@@ -108,8 +108,14 @@ export function buildApiUrl(path: string): string {
   return `${base}${normalizedPath}`;
 }
 
-export function buildDownloadStreamUrl(downloadToken: string): string {
-  return buildApiUrl(`/api/v1/downloader/download?token=${encodeURIComponent(downloadToken)}`);
+export function buildDownloadStreamUrl(
+  downloadToken: string,
+  options?: { inline?: boolean },
+): string {
+  const inlineSuffix = options?.inline ? '&inline=1' : '';
+  return buildApiUrl(
+    `/api/v1/downloader/download?token=${encodeURIComponent(downloadToken)}${inlineSuffix}`,
+  );
 }
 
 const FRIENDLY_ERROR_MESSAGES: Record<string, Record<Language, string>> = {

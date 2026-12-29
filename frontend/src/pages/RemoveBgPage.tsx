@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ToolPageShell } from '../components/tools/ToolPageShell';
 import {
   Alert,
-  BeforeAfterSlider,
+  Badge,
   Button,
   Card,
   FileDropzone,
@@ -16,6 +16,7 @@ import {
   type RemoveBgProgress,
 } from '../engines/removeBg';
 import { useLanguage } from '../i18n';
+import { triggerBlobDownload } from '../utils/triggerDownload';
 
 const REMOVE_BG_TOOL = TOOLS_CATALOG.find((item) => item.id === 'remove-bg')!;
 
@@ -32,6 +33,13 @@ const BG_PRESETS: readonly BgPreset[] = [
   { id: 'red', labelId: 'Merah Pas Foto', labelEn: 'ID Red', color: '#dc2626' },
   { id: 'blue', labelId: 'Biru Pas Foto', labelEn: 'ID Blue', color: '#2563eb' },
 ];
+
+function formatFileSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
 
 export function RemoveBgPage() {
   const { language } = useLanguage();
@@ -73,11 +81,11 @@ export function RemoveBgPage() {
     if (sourceUrl) URL.revokeObjectURL(sourceUrl);
     setSourceFile(file);
     setSourceUrl(URL.createObjectURL(file));
+    void processFile(file);
   }
 
-  async function handleProcess() {
-    if (!sourceFile) return;
-
+  async function processFile(file: File) {
+    abortRef.current?.abort();
     setError(undefined);
     resetResult();
     const controller = new AbortController();
@@ -87,7 +95,7 @@ export function RemoveBgPage() {
 
     try {
       const output = await runRemoveBackground({
-        file: sourceFile,
+        file,
         signal: controller.signal,
         onProgress: (next) => setProgress(next),
       });
@@ -112,7 +120,9 @@ export function RemoveBgPage() {
       }
     } finally {
       setProcessing(false);
-      abortRef.current = null;
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
     }
   }
 
@@ -139,12 +149,7 @@ export function RemoveBgPage() {
         ext = 'jpg';
       }
 
-      const href = URL.createObjectURL(downloadBlob);
-      const link = document.createElement('a');
-      link.href = href;
-      link.download = `${baseName}-nobg.${ext}`;
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(href), 1500);
+      triggerBlobDownload(downloadBlob, `${baseName}-nobg.${ext}`);
     } finally {
       setExporting(false);
     }
@@ -166,53 +171,89 @@ export function RemoveBgPage() {
         style={{ backgroundColor: REMOVE_BG_TOOL.theme.cardBg }}
         className="space-y-4"
       >
-        <FileDropzone
-          title={isId ? 'Pilih foto dari perangkat Anda' : 'Choose a photo from your device'}
-          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-          maxSizeBytes={MAX_REMOVE_BG_BYTES}
-          subtitle={
-            isId
-              ? 'Mendukung JPG, PNG, atau WebP hingga 15 MB. Foto diproses langsung di perangkat Anda.'
-              : 'Supports JPG, PNG, or WebP up to 15 MB. Processed directly on your device.'
-          }
-          buttonLabel={isId ? 'Pilih Foto' : 'Choose Photo'}
-          disabled={processing}
-          onFileSelect={handleSelectFile}
-        />
+        {!sourceFile ? (
+          <FileDropzone
+            title={isId ? 'Pilih foto dari perangkat Anda' : 'Choose a photo from your device'}
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            maxSizeBytes={MAX_REMOVE_BG_BYTES}
+            subtitle={
+              isId
+                ? 'Mendukung JPG, PNG, atau WebP hingga 15 MB. Foto diproses langsung di perangkat Anda.'
+                : 'Supports JPG, PNG, or WebP up to 15 MB. Processed directly on your device.'
+            }
+            buttonLabel={isId ? 'Pilih Foto' : 'Choose Photo'}
+            disabled={processing}
+            onFileSelect={handleSelectFile}
+          />
+        ) : (
+          sourceUrl && (
+            resultUrl ? (
+              <div className="p-3 rounded-[12px] border-2 border-[var(--ink-border)] bg-[var(--bg-surface)] flex items-center gap-3">
+                <img
+                  src={sourceUrl}
+                  alt={sourceFile.name}
+                  className="w-14 h-14 rounded-[8px] border border-[var(--ink-border)] object-cover shrink-0 bg-[var(--bg-subtle)]"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[0.875rem] font-bold text-[var(--text-primary)] m-0 truncate">
+                    {sourceFile.name}
+                  </p>
+                  <p className="font-mono-data text-[0.8125rem] text-[var(--text-muted)] m-0">
+                    {formatFileSize(sourceFile.size)}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <figure className="m-0 w-fit max-w-full mx-auto rounded-[14px] border-2 border-[var(--ink-border)] bg-[var(--bg-surface)] overflow-hidden">
+                <figcaption className="px-3.5 py-2 border-b-2 border-[var(--ink-border)] bg-[var(--bg-surface)] flex items-center justify-between gap-3">
+                  <span className="text-[0.875rem] font-bold text-[var(--text-primary)] truncate max-w-[240px]">
+                    {sourceFile.name}
+                  </span>
+                  <span className="font-mono-data text-[0.8125rem] text-[var(--text-muted)] shrink-0">
+                    {formatFileSize(sourceFile.size)}
+                  </span>
+                </figcaption>
+                <img
+                  src={sourceUrl}
+                  alt={isId ? 'Pratinjau foto yang dipilih' : 'Selected photo preview'}
+                  className="block max-w-full max-h-[340px] w-auto h-auto mx-auto"
+                />
+              </figure>
+            )
+          )
+        )}
 
-        {sourceFile && (
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-            <Button
-              variant="primary"
-              size="sm"
-              leftIcon="bx-cut"
-              disabled={processing}
-              loading={processing}
-              loadingText={isId ? 'Memproses...' : 'Processing...'}
-              style={{ backgroundColor: REMOVE_BG_TOOL.theme.buttonBg }}
-              onClick={() => void handleProcess()}
-              className="w-full sm:w-auto"
-            >
-              {isId ? 'Hapus Background Sekarang' : 'Remove Background Now'}
-            </Button>
-
-            {!processing && (
+        {sourceFile && !processing && (
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-center gap-2.5">
+            {!resultUrl && (
               <Button
-                variant="outline"
+                variant="primary"
                 size="sm"
                 leftIcon="bx-refresh"
-                onClick={() => {
-                  if (sourceUrl) URL.revokeObjectURL(sourceUrl);
-                  setSourceFile(null);
-                  setSourceUrl(null);
-                  resetResult();
-                  setError(undefined);
-                }}
+                style={{ backgroundColor: REMOVE_BG_TOOL.theme.buttonBg }}
+                onClick={() => void processFile(sourceFile)}
                 className="w-full sm:w-auto"
               >
-                {isId ? 'Ganti Foto' : 'Change Photo'}
+                {isId ? 'Coba Lagi' : 'Try Again'}
               </Button>
             )}
+
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon="bx-refresh"
+              onClick={() => {
+                abortRef.current?.abort();
+                if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+                setSourceFile(null);
+                setSourceUrl(null);
+                resetResult();
+                setError(undefined);
+              }}
+              className="w-full sm:w-auto"
+            >
+              {isId ? 'Ganti Foto' : 'Change Photo'}
+            </Button>
           </div>
         )}
       </Card>
@@ -238,20 +279,58 @@ export function RemoveBgPage() {
             {isId ? 'Hasil Hapus Background' : 'Background Removed Result'}
           </h2>
 
-          <div
-            className="rounded-[14px] overflow-hidden"
-            style={selectedBg ? { backgroundColor: selectedBg } : undefined}
-          >
-            <BeforeAfterSlider
-              beforeSrc={sourceUrl}
-              afterSrc={resultUrl}
-              beforeLabel={isId ? 'Foto Asli' : 'Original'}
-              afterLabel={isId ? 'Hasil' : 'Result'}
-              checkerboard={!selectedBg}
-            />
+          {/* Dua foto berdampingan pas ukuran gambar (tanpa jarak kosong berlebih di sisi/bawah) */}
+          <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+            <figure className="m-0 rounded-[14px] border-2 border-[var(--ink-border)] bg-[var(--bg-subtle)] overflow-hidden flex flex-col">
+              <figcaption className="px-3.5 py-2 border-b-2 border-[var(--ink-border)] bg-[var(--bg-surface)] flex items-center justify-between gap-2">
+                <span className="text-[0.875rem] font-bold text-[var(--text-primary)]">
+                  {isId ? 'Foto Asli' : 'Original Photo'}
+                </span>
+                <Badge variant="neutral">{isId ? 'Sebelum' : 'Before'}</Badge>
+              </figcaption>
+              <div className="flex items-center justify-center bg-[var(--bg-subtle)]">
+                <img
+                  src={sourceUrl}
+                  alt={isId ? 'Foto asli sebelum dihapus latarnya' : 'Original photo before background removal'}
+                  className="block max-w-full max-h-[440px] w-auto h-auto"
+                />
+              </div>
+            </figure>
+
+            <figure className="m-0 rounded-[14px] border-2 border-[var(--ink-border)] bg-[var(--bg-subtle)] overflow-hidden flex flex-col">
+              <figcaption className="px-3.5 py-2 border-b-2 border-[var(--ink-border)] bg-[var(--bg-surface)] flex items-center justify-between gap-2">
+                <span className="text-[0.875rem] font-bold text-[var(--text-primary)]">
+                  {isId ? 'Hasil' : 'Result'}
+                </span>
+                <Badge variant="success">
+                  {selectedBg
+                    ? selectedBg.toUpperCase()
+                    : isId
+                      ? 'Transparan'
+                      : 'Transparent'}
+                </Badge>
+              </figcaption>
+              <div className="flex items-center justify-center bg-[var(--bg-subtle)]">
+                <div
+                  data-testid="remove-bg-result-preview"
+                  className={
+                    selectedBg
+                      ? 'inline-flex items-center justify-center overflow-hidden transition-colors duration-150'
+                      : 'inline-flex items-center justify-center overflow-hidden bg-checkerboard'
+                  }
+                  style={selectedBg ? { backgroundColor: selectedBg } : undefined}
+                >
+                  <img
+                    src={resultUrl}
+                    alt={isId ? 'Foto hasil hapus background' : 'Photo after background removal'}
+                    className="block max-w-full max-h-[440px] w-auto h-auto"
+                  />
+                </div>
+              </div>
+            </figure>
           </div>
 
-          {/* Background color picker */}
+          {/* Background color picker (realtime ke panel Hasil) */}
           <div className="space-y-2.5">
             <span className="text-[0.875rem] font-bold text-[var(--text-primary)] block">
               {isId ? 'Pilih warna latar hasil:' : 'Choose result background:'}
@@ -267,8 +346,8 @@ export function RemoveBgPage() {
                     onClick={() => setSelectedBg(preset.color)}
                     className={
                       active
-                        ? 'kt-btn kt-btn-primary inline-flex items-center gap-2 min-h-10 px-3 text-[0.8125rem] font-bold'
-                        : 'kt-btn kt-btn-outline inline-flex items-center gap-2 min-h-10 px-3 text-[0.8125rem] font-bold'
+                        ? 'kt-btn kt-btn-primary inline-flex items-center gap-2 min-h-11 px-3.5 text-[0.8125rem] font-bold'
+                        : 'kt-btn kt-btn-outline inline-flex items-center gap-2 min-h-11 px-3.5 text-[0.8125rem] font-bold'
                     }
                   >
                     <span
@@ -285,11 +364,22 @@ export function RemoveBgPage() {
                 );
               })}
 
-              <label className="kt-btn kt-btn-outline inline-flex items-center gap-2 min-h-10 px-3 text-[0.8125rem] font-bold cursor-pointer">
+              <label
+                className={
+                  selectedBg !== null && !BG_PRESETS.some((p) => p.color === selectedBg)
+                    ? 'kt-btn kt-btn-primary inline-flex items-center gap-2 min-h-11 px-3.5 text-[0.8125rem] font-bold cursor-pointer'
+                    : 'kt-btn kt-btn-outline inline-flex items-center gap-2 min-h-11 px-3.5 text-[0.8125rem] font-bold cursor-pointer'
+                }
+              >
                 <span>{isId ? 'Warna Lain' : 'Custom'}</span>
                 <input
                   type="color"
                   value={customBg}
+                  onInput={(e) => {
+                    const nextColor = (e.target as HTMLInputElement).value;
+                    setCustomBg(nextColor);
+                    setSelectedBg(nextColor);
+                  }}
                   onChange={(e) => {
                     setCustomBg(e.target.value);
                     setSelectedBg(e.target.value);

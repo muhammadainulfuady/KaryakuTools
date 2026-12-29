@@ -38,7 +38,14 @@ export async function convertVideoFileToMp3(params: {
     throw new DOMException('Aborted', 'AbortError');
   }
 
-  onProgress?.({ stage: 'loading-engine', percent: 5 });
+  let maxPercent = 5;
+  const emitProgress = (stage: VideoToMp3Progress['stage'], rawPercent: number) => {
+    const clamped = Math.max(5, Math.min(100, Math.round(rawPercent)));
+    maxPercent = Math.max(maxPercent, clamped);
+    onProgress?.({ stage, percent: maxPercent });
+  };
+
+  emitProgress('loading-engine', 5);
 
   const [{ FFmpeg }, { fetchFile, toBlobURL }] = await Promise.all([
     import('@ffmpeg/ffmpeg'),
@@ -49,6 +56,7 @@ export async function convertVideoFileToMp3(params: {
     throw new DOMException('Aborted', 'AbortError');
   }
 
+  emitProgress('loading-engine', 12);
   const ffmpeg = new FFmpeg();
   const handleAbort = () => {
     try {
@@ -60,8 +68,8 @@ export async function convertVideoFileToMp3(params: {
   signal?.addEventListener('abort', handleAbort, { once: true });
 
   ffmpeg.on('progress', ({ progress }) => {
-    const pct = Math.max(0, Math.min(99, Math.round(progress * 100)));
-    onProgress?.({ stage: 'converting', percent: pct });
+    const safeProgress = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
+    emitProgress('converting', 25 + safeProgress * 74);
   });
 
   try {
@@ -74,8 +82,9 @@ export async function convertVideoFileToMp3(params: {
       throw new DOMException('Aborted', 'AbortError');
     }
 
+    emitProgress('loading-engine', 20);
     await ffmpeg.load({ coreURL, wasmURL });
-    onProgress?.({ stage: 'converting', percent: 0 });
+    emitProgress('converting', 25);
 
     const extMatch = file.name.match(/\.([a-zA-Z0-9]{1,6})$/);
     const inputExt = extMatch ? extMatch[1]!.toLowerCase() : 'mp4';
@@ -109,7 +118,7 @@ export async function convertVideoFileToMp3(params: {
       // Abaikan jika sudah bersih
     }
 
-    onProgress?.({ stage: 'converting', percent: 100 });
+    emitProgress('converting', 100);
     return {
       blob,
       filename: buildSafeOutputName(file.name),

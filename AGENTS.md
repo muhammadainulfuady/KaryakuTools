@@ -6,16 +6,15 @@ Dokumen ini adalah **Single Source of Truth** tingkat tertinggi yang wajib dibac
 
 ## 1. Visi Produk
 
-**KaryakuTools** adalah platform utilitas web **open-source, 100% gratis, tanpa login/registrasi, dan privacy-first** yang menyatukan 9 alat harian penting dalam satu antarmuka cepat:
+**KaryakuTools** adalah platform utilitas web **open-source, 100% gratis, tanpa login/registrasi, dan privacy-first** yang menyatukan 8 alat harian penting dalam satu antarmuka cepat:
 1. **Short URL** (custom alias tanpa batas & tanpa akun)
 2. **TikTok Video Downloader** (HD/SD tanpa watermark, dengan watermark, MP3)
 3. **YouTube Video Downloader** (MP4 multi-resolusi 144p hingga tertinggi & MP3)
-4. **CapCut Video Downloader** (HD/SD tanpa watermark & MP3)
-5. **AI Remove Background** (100% client-side di browser)
+4. **CapCut Video Downloader** (HD/SD & MP3)
+5. **AI Remove Background** (auto-proses, pratinjau 2 foto berdampingan + warna latar realtime & edge defringing, 100% client-side di browser)
 6. **Video to MP3 Converter** (100% client-side di browser)
-7. **AI Image Upscaler HD/4K** (100% client-side di browser)
-8. **Realtime Text to QR Code** (kustomisasi warna, 100% client-side)
-9. **Secure Password Generator** (CSPRNG kriptografis, 100% client-side)
+7. **Realtime Text to QR Code** (kustomisasi warna + emblem KaryakuTools, 100% client-side)
+8. **Secure Password Generator** (CSPRNG kriptografis, 100% client-side)
 
 Masalah utama yang diselesaikan adalah tingginya biaya/batasan kuota layanan pihak ketiga (seperti batas custom alias short URL), risiko privasi saat mengunggah foto/video pribadi ke server asing, serta pengalaman iklan/login yang mengganggu pada situs utilitas gratis.
 
@@ -25,8 +24,8 @@ Masalah utama yang diselesaikan adalah tingginya biaya/batasan kuota layanan pih
 
 Aturan berikut bersifat **mutlak (non-negotiable)** dan tidak boleh dilanggar dalam kondisi apa pun:
 
-1. **Zero-Login & Gratis Selamanya**: Seluruh 9 tools wajib dapat diakses langsung tanpa autentikasi, registrasi, paywall, atau pembatasan kuota pembuatan per akun.
-2. **Zero-Upload Privacy untuk Media & Data Lokal**: Tools **#5 (Remove Background)**, **#6 (Video to MP3)**, **#7 (Image Upscaler)**, **#8 (QR Code)**, dan **#9 (Password Generator)** wajib dijalankan **100% di sisi browser pengguna (Client-Side WASM/WebGPU/Web Crypto)**. Dilarang membuat endpoint backend yang menerima, menyimpan, atau mencatat file foto, video, teks QR, maupun password dari 5 tools tersebut.
+1. **Zero-Login & Gratis Selamanya**: Seluruh 8 tools wajib dapat diakses langsung tanpa autentikasi, registrasi, paywall, atau pembatasan kuota pembuatan per akun.
+2. **Zero-Upload Privacy untuk Media & Data Lokal**: Tools **#5 (Remove Background)**, **#6 (Video to MP3)**, **#7 (QR Code)**, dan **#8 (Password Generator)** wajib dijalankan **100% di sisi browser pengguna (Client-Side WASM/WebGPU/Web Crypto)**. Dilarang membuat endpoint backend yang menerima, menyimpan, atau mencatat file foto, video, teks QR, maupun password dari 4 tools tersebut.
 3. **Zero-Disk-Retention untuk Video Downloader**: Backend downloader (**#2 TikTok**, **#3 YouTube**, **#4 CapCut**) wajib mengalirkan file secara *stream-through* ke HTTP response. Jika proses merge `ffmpeg` (misal YouTube 1080p/4K) membutuhkan file temporer, file tersebut wajib dibuat dengan nama acak `crypto.randomBytes`, langsung dihapus di blok `finally` begitu stream selesai/terputus, dan dilindungi sweeper otomatis (maksimal umur file temporer 5 menit).
 4. **Short URL Immutability & Case-Insensitive Uniqueness**:
    - Custom alias tidak dibatasi jumlahnya per pengguna, tetapi bersifat **first-come, first-served** dan **immutable** setelah tersimpan (tidak ada endpoint overwrite/delete publik tanpa kepemilikan akun, mencegah pembajakan link orang lain).
@@ -45,7 +44,6 @@ Aturan berikut bersifat **mutlak (non-negotiable)** dan tidak boleh dilanggar da
 10. **Client-Side Memory & Stability Guard**: Tools WASM/AI wajib menegakkan batas aman agar browser tidak crash (OOM):
     - Remove Background: maks ukuran file **15 MB**, auto-downscale internal jika dimensi melebihi **4096 px** sisi terpanjang.
     - Video to MP3: maks ukuran file **200 MB** di browser.
-    - Image Upscaler: menggunakan *tiled processing* dengan batas dimensi output maksimal **4096 × 4096 px (4K)** dan dimensi input maksimal **2048 × 2048 px**.
 
 ---
 

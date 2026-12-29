@@ -16,12 +16,12 @@ function renderApp(initialPath = '/', initialLanguage: Language = 'id') {
 }
 
 describe('Landing Page Bilingual (EN/ID), TopNavbar, Rute Alat, dan Design System', () => {
-  it('menampilkan semua 9 alat dengan penjelasan singkat tanpa tag Tanpa Simpan File', async () => {
+  it('menampilkan semua 8 alat dengan penjelasan singkat tanpa tag Tanpa Simpan File', async () => {
     const user = userEvent.setup();
     renderApp('/', 'id');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: '9 Alat Harian Gratis, Langsung Pakai' }),
+      screen.getByRole('heading', { level: 1, name: '8 Alat Harian Gratis, Langsung Pakai' }),
     ).toBeInTheDocument();
     expect(screen.queryByLabelText('Cari alat')).not.toBeInTheDocument();
     expect(screen.queryByText('Tanpa Simpan File')).not.toBeInTheDocument();
@@ -41,12 +41,12 @@ describe('Landing Page Bilingual (EN/ID), TopNavbar, Rute Alat, dan Design Syste
     renderApp('/', 'id');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: '9 Alat Harian Gratis, Langsung Pakai' }),
+      screen.getByRole('heading', { level: 1, name: '8 Alat Harian Gratis, Langsung Pakai' }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Switch to English' }));
     expect(
-      screen.getByRole('heading', { level: 1, name: '9 Free Daily Tools, Ready to Use' }),
+      screen.getByRole('heading', { level: 1, name: '8 Free Daily Tools, Ready to Use' }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Download YouTube videos in HD\/4K MP4 or high-quality MP3 audio/i),
@@ -55,7 +55,7 @@ describe('Landing Page Bilingual (EN/ID), TopNavbar, Rute Alat, dan Design Syste
 
     await user.click(screen.getByRole('button', { name: 'Ganti ke Bahasa Indonesia' }));
     expect(
-      screen.getByRole('heading', { level: 1, name: '9 Alat Harian Gratis, Langsung Pakai' }),
+      screen.getByRole('heading', { level: 1, name: '8 Alat Harian Gratis, Langsung Pakai' }),
     ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('id');
   });

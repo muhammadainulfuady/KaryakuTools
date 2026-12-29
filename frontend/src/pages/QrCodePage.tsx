@@ -8,6 +8,7 @@ import {
   Disclosure,
   Select,
   Slider,
+  Switch,
   Textarea,
 } from '../components/ui';
 import { TOOLS_CATALOG } from '../data/toolsCatalog';
@@ -50,6 +51,7 @@ export function QrCodePage() {
   const [dotStyle, setDotStyle] = useState<QrDotStyle>('rounded');
   const [margin, setMargin] = useState(12);
   const [errorCorrection, setErrorCorrection] = useState<QrErrorCorrection>('M');
+  const [includeBrandLogo, setIncludeBrandLogo] = useState(true);
   const [exporting, setExporting] = useState<'png' | 'svg' | null>(null);
 
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
@@ -77,6 +79,7 @@ export function QrCodePage() {
         dotStyle,
         margin,
         errorCorrectionLevel: errorCorrection,
+        includeBrandLogo,
       });
 
       if (cancelled) return;
@@ -90,7 +93,7 @@ export function QrCodePage() {
     return () => {
       cancelled = true;
     };
-  }, [effectiveData, fgColor, bgColor, dotStyle, margin, errorCorrection]);
+  }, [effectiveData, fgColor, bgColor, dotStyle, margin, errorCorrection, includeBrandLogo]);
 
   async function handleDownload(extension: 'png' | 'svg') {
     setExporting(extension);
@@ -103,6 +106,7 @@ export function QrCodePage() {
         dotStyle,
         margin: margin * 2,
         errorCorrectionLevel: errorCorrection,
+        includeBrandLogo,
       });
       await hiRes.download({
         name: 'karyakutools-qr',
@@ -202,6 +206,17 @@ export function QrCodePage() {
                 : 'The dot and background colors are too similar for phone cameras to scan reliably. Pick a darker dot color and a lighter background.'}
             </Alert>
           )}
+
+          <Switch
+            label={isId ? 'Logo KaryakuTools di tengah QR' : 'KaryakuTools logo in QR center'}
+            description={
+              isId
+                ? 'Menampilkan emblem KaryakuTools di tengah QR dengan ketahanan pindai tinggi.'
+                : 'Places the KaryakuTools emblem in the center with automatic high scan resilience.'
+            }
+            checked={includeBrandLogo}
+            onChange={setIncludeBrandLogo}
+          />
 
           <Disclosure title={isId ? 'Opsi Lanjutan' : 'Advanced Options'}>
             <div className="space-y-4">

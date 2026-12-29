@@ -73,27 +73,56 @@ export interface HealthServiceOptions {
   getDatabaseStatus: () => DatabaseHealthState;
   probe?: BinaryProbeFn;
   getUptimeSeconds?: () => number;
+  probeCacheTtlMs?: number;
 }
+
+const DEFAULT_PROBE_CACHE_TTL_MS = 60_000;
 
 export function createHealthService(options: HealthServiceOptions) {
   const probe = options.probe ?? probeBinary;
   const getUptimeSeconds = options.getUptimeSeconds ?? (() => Math.floor(process.uptime()));
+  const probeCacheTtlMs = options.probeCacheTtlMs ?? DEFAULT_PROBE_CACHE_TTL_MS;
+
+  let cachedEngines: { ytDlp: BinaryStatus; ffmpeg: BinaryStatus; expiresAt: number } | null =
+    null;
+  let inFlightProbe: Promise<{ ytDlp: BinaryStatus; ffmpeg: BinaryStatus }> | null = null;
+
+  async function resolveEngines(): Promise<{ ytDlp: BinaryStatus; ffmpeg: BinaryStatus }> {
+    const now = Date.now();
+    if (cachedEngines && cachedEngines.expiresAt > now) {
+      return { ytDlp: cachedEngines.ytDlp, ffmpeg: cachedEngines.ffmpeg };
+    }
+
+    if (!inFlightProbe) {
+      inFlightProbe = Promise.all([
+        probe(options.ytDlpBin, '--version'),
+        probe(options.ffmpegBin, '-version'),
+      ])
+        .then(([ytDlp, ffmpeg]) => {
+          cachedEngines = {
+            ytDlp,
+            ffmpeg,
+            expiresAt: Date.now() + probeCacheTtlMs,
+          };
+          return { ytDlp, ffmpeg };
+        })
+        .finally(() => {
+          inFlightProbe = null;
+        });
+    }
+
+    return inFlightProbe;
+  }
 
   return {
     async check(): Promise<HealthData> {
-      const [ytDlp, ffmpeg] = await Promise.all([
-        probe(options.ytDlpBin, '--version'),
-        probe(options.ffmpegBin, '-version'),
-      ]);
+      const engines = await resolveEngines();
 
       return {
         service: 'karyakutools-api',
         uptimeSeconds: getUptimeSeconds(),
         database: options.getDatabaseStatus(),
-        engines: {
-          ytDlp,
-          ffmpeg,
-        },
+        engines,
       };
     },
   };

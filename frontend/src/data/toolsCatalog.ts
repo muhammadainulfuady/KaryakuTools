@@ -233,13 +233,13 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
     detailSteps: {
       en: [
         'Pick a JPG, PNG, or WebP photo directly from your device.',
-        'Wait for local processing to finish and compare Before/After.',
-        'Download as transparent PNG or pick red, blue, or white background.',
+        'Wait for local processing to finish and compare Original and Result side by side.',
+        'Download as transparent PNG or pick red, blue, white, or any custom background color.',
       ],
       id: [
         'Pilih foto JPG, PNG, atau WebP langsung dari perangkat Anda.',
-        'Tunggu pemrosesan lokal selesai lalu cek hasil dengan geser Sebelum/Sesudah.',
-        'Unduh transparan (PNG) atau pilih warna latar merah, biru, maupun putih.',
+        'Tunggu pemrosesan lokal selesai lalu bandingkan Foto Asli dan Hasil secara berdampingan.',
+        'Unduh transparan (PNG) atau pilih warna latar merah, biru, putih, maupun warna lain secara realtime.',
       ],
     },
     privacyMode: 'browser',
@@ -295,50 +295,6 @@ export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
       cardBg: '#FFF7ED',
       buttonBg: '#C2410C',
       buttonHoverBg: '#9A3412',
-    },
-  },
-  {
-    id: 'upscale',
-    name: {
-      en: 'AI Image Upscaler HD/4K',
-      id: 'Perbesar Gambar HD/4K',
-    },
-    shortName: {
-      en: 'Image Upscaler',
-      id: 'Perbesar Gambar',
-    },
-    path: '/upscale',
-    legacyPath: '/tools/upscale',
-    icon: 'bx-expand-alt',
-    cardDescription: {
-      en: 'Sharpen and enlarge blurry photos up to 2x or 4x right in your browser.',
-      id: 'Pertajam dan perbesar foto buram hingga 2x atau 4x langsung di browser.',
-    },
-    description: {
-      en: 'Enhance sharpness and upscale blurry images up to 2x or 4x locally on your device.',
-      id: 'Tingkatkan ketajaman dan ukuran foto buram hingga 2x atau 4x langsung di perangkat Anda.',
-    },
-    detailSteps: {
-      en: [
-        'Select the photo you want to enlarge and sharpen.',
-        'Choose 2x (HD) or 4x (Ultra HD) scaling and start processing.',
-        'Compare Before & After clarity, then save as PNG or JPG.',
-      ],
-      id: [
-        'Pilih gambar yang ingin diperbesar dan dipertajam.',
-        'Pilih pembesaran 2x (HD) atau 4x (Ultra HD) lalu mulai proses.',
-        'Bandingkan ketajaman Sebelum & Sesudah lalu unduh dalam format PNG atau JPG.',
-      ],
-    },
-    privacyMode: 'browser',
-    category: 'converter',
-    group: 'browser',
-    targetPhase: 'F09',
-    theme: {
-      iconBg: '#6D28D9',
-      cardBg: '#F5F3FF',
-      buttonBg: '#6D28D9',
-      buttonHoverBg: '#5B21B6',
     },
   },
   {

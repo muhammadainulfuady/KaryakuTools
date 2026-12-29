@@ -3,7 +3,7 @@ import { DOWNLOADER_TOOLS, TOOLS_CATALOG } from '../../data/toolsCatalog';
 import { useLanguage } from '../../i18n';
 import { BrandLogo } from '../ui';
 
-const MEDIA_TOOL_IDS = new Set(['remove-bg', 'video-to-mp3', 'upscale']);
+const MEDIA_TOOL_IDS = new Set(['remove-bg', 'video-to-mp3']);
 const UTILITY_TOOL_IDS = new Set(['short-url', 'qr-code', 'password']);
 
 const MEDIA_TOOLS = TOOLS_CATALOG.filter((tool) => MEDIA_TOOL_IDS.has(tool.id));

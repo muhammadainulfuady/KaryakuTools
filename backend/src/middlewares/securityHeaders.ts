@@ -24,6 +24,8 @@ export function createSecurityHeadersMiddleware(
       'camera=(), microphone=(), geolocation=(), payment=()',
     );
     c.header('X-DNS-Prefetch-Control', 'off');
+    c.header('Cross-Origin-Opener-Policy', 'same-origin');
+    c.header('X-Permitted-Cross-Domain-Policies', 'none');
 
     if (options.isProduction) {
       c.header(

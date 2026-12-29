@@ -4,7 +4,10 @@ import type {
   RawMediaFormat,
   RawMediaMetadata,
 } from './adapters/extractor.types.js';
-import type { ConcurrencySemaphore } from './downloader.semaphore.js';
+import {
+  createConcurrencySemaphore,
+  type ConcurrencySemaphore,
+} from './downloader.semaphore.js';
 import type { DownloadTokenService } from './downloader.token.js';
 import type {
   DownloaderPlatform,
@@ -169,9 +172,16 @@ export function createDownloaderService(
   options: DownloaderServiceOptions,
 ): DownloaderService {
   const { primaryAdapter, capCutFallbackAdapter, tokenService, semaphore } = options;
+  const inspectSemaphore = createConcurrencySemaphore(
+    Math.max(2, semaphore.maxConcurrent),
+  );
   const inspectCache = new Map<
     string,
     { metadata: RawMediaMetadata; usedCapCutFallback: boolean; expiresAt: number }
+  >();
+  const inFlightInspects = new Map<
+    string,
+    Promise<{ metadata: RawMediaMetadata; usedCapCutFallback: boolean }>
   >();
 
   function buildOption(params: {
@@ -454,23 +464,27 @@ export function createDownloaderService(
     metadata: RawMediaMetadata,
     useFallbackMp3Selector = false,
   ): MediaFormatOption[] {
-    const videoFormats = metadata.formats
-      .filter((f) => f.vcodec !== null && !f.hasWatermarkHint)
+    const allVideoFormats = metadata.formats
+      .filter((f) => f.vcodec !== null)
       .sort((a, b) => (b.height ?? 0) - (a.height ?? 0));
+    const cleanVideos = allVideoFormats.filter((f) => !f.hasWatermarkHint);
+    const chosenPool = cleanVideos.length > 0 ? cleanVideos : allVideoFormats;
 
     const results: MediaFormatOption[] = [];
-    const hd = videoFormats[0];
-    const sd = videoFormats[1];
+    const hd = chosenPool[0];
+    const sd = chosenPool[1];
 
     if (hd) {
       results.push(
         buildOption({
           id: 'cc_mp4_hd',
-          label: 'HD Tanpa Watermark (MP4)',
+          label: hd.hasWatermarkHint
+            ? 'HD (MP4)'
+            : 'HD Tanpa Watermark (MP4)',
           qualityBadge: qualityBadgeForHeight(hd.height ?? 1080),
           type: 'video',
           ext: 'mp4',
-          hasWatermark: false,
+          hasWatermark: hd.hasWatermarkHint,
           resolution: formatResolution(hd),
           filesizeApproxBytes: estimateFilesize(hd, metadata.durationSeconds),
           platform: 'capcut',
@@ -486,11 +500,13 @@ export function createDownloaderService(
       results.push(
         buildOption({
           id: 'cc_mp4_sd',
-          label: 'SD Tanpa Watermark (MP4)',
+          label: sd.hasWatermarkHint
+            ? 'SD (MP4)'
+            : 'SD Tanpa Watermark (MP4)',
           qualityBadge: 'SD',
           type: 'video',
           ext: 'mp4',
-          hasWatermark: false,
+          hasWatermark: sd.hasWatermarkHint,
           resolution: formatResolution(sd),
           filesizeApproxBytes: estimateFilesize(sd, metadata.durationSeconds),
           platform: 'capcut',
@@ -560,16 +576,35 @@ export function createDownloaderService(
         if (cached) {
           inspectCache.delete(cacheKey);
         }
-        try {
-          metadata = await primaryAdapter.inspect(platform, normalizedUrl);
-        } catch (err) {
-          if (platform === 'capcut' && capCutFallbackAdapter) {
-            metadata = await capCutFallbackAdapter.inspect('capcut', normalizedUrl);
-            usedCapCutFallback = true;
-          } else {
-            throw err;
-          }
+
+        // Coalesce permintaan inspect paralel untuk URL identik + batasi concurrency anti-DoS
+        let pending = inFlightInspects.get(cacheKey);
+        if (!pending) {
+          pending = inspectSemaphore
+            .run(async () => {
+              // Untuk CapCut, utamakan extractor khusus CapCut (lebih cepat & prioritaskan stream non-watermark)
+              if (platform === 'capcut' && capCutFallbackAdapter) {
+                try {
+                  const capCutMeta = await capCutFallbackAdapter.inspect('capcut', normalizedUrl);
+                  return { metadata: capCutMeta, usedCapCutFallback: true };
+                } catch {
+                  const primaryMeta = await primaryAdapter.inspect(platform, normalizedUrl);
+                  return { metadata: primaryMeta, usedCapCutFallback: false };
+                }
+              }
+
+              const primaryMeta = await primaryAdapter.inspect(platform, normalizedUrl);
+              return { metadata: primaryMeta, usedCapCutFallback: false };
+            })
+            .finally(() => {
+              inFlightInspects.delete(cacheKey);
+            });
+          inFlightInspects.set(cacheKey, pending);
         }
+
+        const resolved = await pending;
+        metadata = resolved.metadata;
+        usedCapCutFallback = resolved.usedCapCutFallback;
 
         if (!metadata.isLive) {
           if (inspectCache.size >= INSPECT_CACHE_MAX_ENTRIES) {
@@ -579,7 +614,7 @@ export function createDownloaderService(
           inspectCache.set(cacheKey, {
             metadata,
             usedCapCutFallback,
-            expiresAt: now + INSPECT_CACHE_TTL_MS,
+            expiresAt: Date.now() + INSPECT_CACHE_TTL_MS,
           });
         }
       }

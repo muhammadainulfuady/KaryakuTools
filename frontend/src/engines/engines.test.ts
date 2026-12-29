@@ -7,7 +7,7 @@ import {
   type PasswordOptions,
 } from './passwordGen';
 import { calculateContrastRatio } from './qrCode';
-import { computeTargetDimensions, isFactorAllowedForInput } from './upscaler';
+import { defringeRgbaBuffer } from './removeBg';
 
 describe('Password Generator Engine (CSPRNG)', () => {
   const baseOptions: PasswordOptions = {
@@ -75,18 +75,50 @@ describe('QR Code Contrast Guard Engine', () => {
   });
 });
 
-describe('Upscaler Dimension Guard Engine', () => {
-  it('menolak input > 2048px dan menolak 4x bila hasil melebihi 4096px', () => {
-    expect(isFactorAllowedForInput({ width: 2049, height: 1000 }, 2)).toBe(false);
-    expect(isFactorAllowedForInput({ width: 1200, height: 800 }, 4)).toBe(false);
-    expect(isFactorAllowedForInput({ width: 1200, height: 800 }, 2)).toBe(true);
-    expect(isFactorAllowedForInput({ width: 1024, height: 1024 }, 4)).toBe(true);
-  });
+describe('Remove Background Edge Defringing Engine', () => {
+  it('menghilangkan garis merah tipis (color fringe) pada tepi objek putih sambil menjaga bagian dalam tetap utuh', () => {
+    // Buat kanvas 9x9: baris 0-1 transparan, baris 2 tepi merah-muda (fringe), baris 3-8 foreground putih murni
+    const w = 9;
+    const h = 9;
+    const buf = new Uint8ClampedArray(w * h * 4);
 
-  it('membatasi dimensi target maksimal 4096px', () => {
-    expect(computeTargetDimensions({ width: 1500, height: 1000 }, 4)).toEqual({
-      width: 4096,
-      height: 2731,
-    });
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        const p = (y * w + x) * 4;
+        if (y <= 1) {
+          buf[p] = 255;
+          buf[p + 1] = 0;
+          buf[p + 2] = 0;
+          buf[p + 3] = 5; // sisa alpha tipis -> harus menjadi 0
+        } else if (y === 2) {
+          // Tepi semi-transparan terkena bias merah dari latar lama
+          buf[p] = 250;
+          buf[p + 1] = 80;
+          buf[p + 2] = 80;
+          buf[p + 3] = 180;
+        } else {
+          // Foreground putih bersih
+          buf[p] = 248;
+          buf[p + 1] = 248;
+          buf[p + 2] = 248;
+          buf[p + 3] = 255;
+        }
+      }
+    }
+
+    defringeRgbaBuffer(buf, w, h);
+
+    // Piksel baris 0-1 harus bersih transparan (alpha = 0)
+    expect(buf[(1 * w + 4) * 4 + 3]).toBe(0);
+
+    // Piksel tepi (baris 2, kolom 4) harus terbebas dari warna merah (G & B naik mendekati putih ~248)
+    const edgeIdx = (2 * w + 4) * 4;
+    expect(buf[edgeIdx + 1]).toBeGreaterThan(220);
+    expect(buf[edgeIdx + 2]).toBeGreaterThan(220);
+
+    // Piksel dalam (baris 6, kolom 4) tetap putih utuh & opaque
+    const innerIdx = (6 * w + 4) * 4;
+    expect(buf[innerIdx]).toBe(248);
+    expect(buf[innerIdx + 3]).toBe(255);
   });
 });

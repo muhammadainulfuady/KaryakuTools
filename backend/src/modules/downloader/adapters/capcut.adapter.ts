@@ -22,10 +22,15 @@ const SAFE_CAPCUT_REDIRECT_SUFFIXES = [
   'capcut.com',
   'capcut.net',
   'capcutstatic.com',
+  'capcutvod.com',
+  'capcutcdn.com',
   'byteoversea.com',
   'ibytedtos.com',
+  'ibyteimg.com',
   'tiktokcdn.com',
   'tiktokcdn-us.com',
+  'tiktokcdn-eu.com',
+  'tiktokv.com',
 ];
 
 export interface CapCutFallbackOptions {
@@ -93,44 +98,164 @@ function extractMetaTag(html: string, propertyName: string): string | null {
   return matched ? decodeHtmlEntities(matched.trim()) : null;
 }
 
+function hasWatermarkUrlHint(rawUrl: string): boolean {
+  const lower = rawUrl.toLowerCase();
+  if (lower.includes('no_watermark') || lower.includes('nowatermark') || lower.includes('nowm')) {
+    return false;
+  }
+  return (
+    lower.includes('watermark=1') ||
+    lower.includes('water_mark=1') ||
+    lower.includes('is_watermark=1') ||
+    lower.includes('_wm.') ||
+    lower.includes('/wm/') ||
+    lower.includes('download_addr')
+  );
+}
+
+function unescapeJsonText(raw: string): string {
+  try {
+    return JSON.parse(`"${raw.replace(/"/g, '\\"')}"`) as string;
+  } catch {
+    return raw;
+  }
+}
+
 export function extractCapCutMediaFromHtml(
   html: string,
   sourceUrl: string,
+  resolvedUrl?: string,
 ): RawMediaMetadata {
+  const ogTitle = extractMetaTag(html, 'og:title');
   const title =
-    extractMetaTag(html, 'og:title') ??
+    (ogTitle ? ogTitle.replace(/^CapCut template:\s*/i, '').trim() : null) ??
     /<title>([^<]+)<\/title>/i.exec(html)?.[1]?.trim() ??
     'CapCut Template Video';
 
   const thumbnailUrl = extractMetaTag(html, 'og:image');
+  const ogUrl = extractMetaTag(html, 'og:url');
   const ogVideo = extractMetaTag(html, 'og:video') ?? extractMetaTag(html, 'og:video:url');
 
-  const candidateUrls = new Set<string>();
-  if (ogVideo) {
-    candidateUrls.add(ogVideo);
-  }
+  // Identifikasi templateId asli dari URL hasil redirect / og:url (bukan sembarang ID di recommendList)
+  const templateIdMatch =
+    /template[-_]?(?:detail\/(?:[^/"?]+\/)?|id["']?\s*[:=]\s*["']?)(\d{10,24})/i.exec(
+      resolvedUrl ?? '',
+    ) ??
+    /template[-_]?(?:detail\/(?:[^/"?]+\/)?|id["']?\s*[:=]\s*["']?)(\d{10,24})/i.exec(
+      ogUrl ?? '',
+    ) ??
+    /template[-_]?(?:detail\/(?:[^/"?]+\/)?|id["']?\s*[:=]\s*["']?)(\d{10,24})/i.exec(
+      sourceUrl,
+    );
 
-  // Ekstraksi fallback dari payload JSON inline pada halaman template CapCut
-  const jsonVideoRegex = /"(?:video_url|play_url|videoUrl|playUrl|video_play_url)"\s*:\s*"(https?:[^"\\]*(?:\\.[^"\\]*)*)"/gi;
-  let match: RegExpExecArray | null;
-  while ((match = jsonVideoRegex.exec(html)) !== null) {
-    const raw = match[1];
-    if (raw) {
-      candidateUrls.add(unescapeJsonUrl(raw));
+  // Cari blok objek detail milik templateId asli yang langsung memiliki videoUrl/coverUrl
+  // dan HENTIKAN slice sebelum "recommendList" agar tidak pernah bocor ke template rekomendasi lain!
+  let mainTemplateSlice: string | null = null;
+  if (templateIdMatch?.[1]) {
+    const idNeedle = `"templateId":"${templateIdMatch[1]}"`;
+    let searchFrom = 0;
+    while (true) {
+      const idPos = html.indexOf(idNeedle, searchFrom);
+      if (idPos === -1) break;
+      searchFrom = idPos + idNeedle.length;
+
+      let candidate = html.slice(idPos, Math.min(html.length, idPos + 3500));
+      const recIdx = candidate.indexOf('"recommendList"');
+      if (recIdx !== -1) {
+        candidate = candidate.slice(0, recIdx);
+      }
+      // Hentikan juga bila bertemu templateId berbeda berikutnya
+      const nextTidMatch = /"templateId"\s*:\s*"(\d{10,24})"/.exec(
+        candidate.slice(idNeedle.length),
+      );
+      if (nextTidMatch && nextTidMatch[1] !== templateIdMatch[1]) {
+        candidate = candidate.slice(0, idNeedle.length + nextTidMatch.index);
+      }
+
+      if (/"(?:no_watermark|noWatermark|play_url|playUrl|videoUrl|video_url|contentUrl)"/i.test(candidate)) {
+        mainTemplateSlice = candidate;
+        break;
+      }
     }
   }
 
-  const validVideoUrls: string[] = [];
-  for (const candidate of candidateUrls) {
+  const authorMatch = mainTemplateSlice
+    ? /"author"\s*:\s*\{[^}]{0,300}"name"\s*:\s*"([^"]+)"/i.exec(mainTemplateSlice)
+    : null;
+  const author = authorMatch?.[1] ? unescapeJsonText(authorMatch[1]).trim() : null;
+
+  const widthMatch = mainTemplateSlice
+    ? /"videoWidth"\s*:\s*(\d+)/i.exec(mainTemplateSlice)
+    : null;
+  const heightMatch = mainTemplateSlice
+    ? /"videoHeight"\s*:\s*(\d+)/i.exec(mainTemplateSlice)
+    : null;
+  const durationMsMatch = mainTemplateSlice
+    ? /"templateDuration"\s*:\s*(\d+)/i.exec(mainTemplateSlice)
+    : null;
+
+  const detectedWidth = widthMatch?.[1] ? Number.parseInt(widthMatch[1], 10) : null;
+  const detectedHeight = heightMatch?.[1] ? Number.parseInt(heightMatch[1], 10) : null;
+  const durationSeconds = durationMsMatch?.[1]
+    ? Math.max(1, Math.round(Number.parseInt(durationMsMatch[1], 10) / 1000))
+    : null;
+
+  // Prioritaskan URL tanpa watermark dari blok template utama sebelum og:video (JANGAN scan recommendList)
+  const prioritizedCandidates: Array<{ url: string; priority: number; watermarkHint: boolean }> = [];
+  const seenUrls = new Set<string>();
+
+  const pushCandidate = (rawUrl: string, basePriority: number) => {
     try {
-      const safe = assertSafeRedirectUrl(candidate);
-      validVideoUrls.push(safe);
+      const safe = assertSafeRedirectUrl(rawUrl);
+      if (seenUrls.has(safe)) return;
+      seenUrls.add(safe);
+      const wm = hasWatermarkUrlHint(safe);
+      prioritizedCandidates.push({
+        url: safe,
+        priority: wm ? basePriority + 10 : basePriority,
+        watermarkHint: wm,
+      });
     } catch {
       // Abaikan URL yang bukan dari CDN resmi CapCut/ByteDance
     }
+  };
+
+  const jsonScope =
+    mainTemplateSlice ?? (html.includes('"recommendList"') ? null : html);
+
+  if (jsonScope) {
+    const cleanFieldRegex =
+      /"(?:no_watermark|noWatermark|video_no_watermark|without_watermark|play_url|playUrl|video_play_url)"\s*:\s*"(https?:[^"\\]*(?:\\.[^"\\]*)*)"/gi;
+    let match: RegExpExecArray | null;
+    while ((match = cleanFieldRegex.exec(jsonScope)) !== null) {
+      if (match[1]) pushCandidate(unescapeJsonUrl(match[1]), 1);
+    }
+
+    const primaryVideoRegex =
+      /"(?:video_url|videoUrl|contentUrl)"\s*:\s*"(https?:[^"\\]*(?:\\.[^"\\]*)*)"/gi;
+    while ((match = primaryVideoRegex.exec(jsonScope)) !== null) {
+      if (match[1]) pushCandidate(unescapeJsonUrl(match[1]), 2);
+    }
   }
 
-  if (validVideoUrls.length === 0) {
+  if (ogVideo) {
+    pushCandidate(ogVideo, 3);
+  }
+
+  // Fallback ke bagian HTML sebelum recommendList hanya jika belum ada kandidat sama sekali
+  if (prioritizedCandidates.length === 0 && html.includes('"recommendList"')) {
+    const safeHtml = html.slice(0, html.indexOf('"recommendList"'));
+    const fallbackRegex =
+      /"(?:no_watermark|play_url|video_url|videoUrl|playUrl|video_play_url)"\s*:\s*"(https?:[^"\\]*(?:\\.[^"\\]*)*)"/gi;
+    let match: RegExpExecArray | null;
+    while ((match = fallbackRegex.exec(safeHtml)) !== null) {
+      if (match[1]) pushCandidate(unescapeJsonUrl(match[1]), 4);
+    }
+  }
+
+  prioritizedCandidates.sort((a, b) => a.priority - b.priority);
+
+  if (prioritizedCandidates.length === 0) {
     throw new AppError(
       404,
       'MEDIA_NOT_FOUND',
@@ -138,28 +263,32 @@ export function extractCapCutMediaFromHtml(
     );
   }
 
-  const formats: RawMediaFormat[] = validVideoUrls.slice(0, 2).map((videoUrl, index) => ({
+  const formats: RawMediaFormat[] = prioritizedCandidates.slice(0, 2).map((item, index) => ({
     formatId: index === 0 ? 'capcut_hd' : 'capcut_sd',
     ext: 'mp4',
     vcodec: 'h264',
     acodec: 'aac',
-    height: index === 0 ? 1080 : 720,
-    width: index === 0 ? 1920 : 1280,
+    height: detectedHeight ?? (index === 0 ? 1080 : 720),
+    width: detectedWidth ?? (index === 0 ? 1920 : 1280),
     filesize: null,
     filesizeApprox: null,
-    formatNote: index === 0 ? 'HD No Watermark' : 'SD No Watermark',
+    formatNote: item.watermarkHint
+      ? 'Watermark'
+      : index === 0
+        ? 'HD No Watermark'
+        : 'SD No Watermark',
     abr: null,
     tbr: null,
-    url: videoUrl,
-    hasWatermarkHint: false,
+    url: item.url,
+    hasWatermarkHint: item.watermarkHint,
   }));
 
   return {
     platform: 'capcut',
     sourceUrl,
     title,
-    author: null,
-    durationSeconds: null,
+    author,
+    durationSeconds,
     thumbnailUrl,
     isLive: false,
     formats,
@@ -177,10 +306,10 @@ export function createCapCutFallbackAdapter(
   const spawnProcess = options.spawnFn ?? spawn;
   const activeProcesses = new Set<ChildProcess>();
 
-  async function safeFetchWithRedirectGuard(
+    async function safeFetchWithRedirectGuard(
     initialUrl: string,
     signal?: AbortSignal,
-  ): Promise<Response> {
+  ): Promise<{ response: Response; finalUrl: string }> {
     let currentUrl = assertSafeRedirectUrl(initialUrl);
 
     for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
@@ -238,7 +367,7 @@ export function createCapCutFallbackAdapter(
         );
       }
 
-      return res;
+      return { response: res, finalUrl: currentUrl };
     }
 
     throw new AppError(
@@ -261,7 +390,7 @@ export function createCapCutFallbackAdapter(
     }
 
     const safeUrl = validatePlatformUrl('capcut', url);
-    const res = await safeFetchWithRedirectGuard(safeUrl);
+    const { response: res, finalUrl } = await safeFetchWithRedirectGuard(safeUrl);
     const html = await res.text();
 
     if (Buffer.byteLength(html, 'utf8') > MAX_HTML_BYTES) {
@@ -272,7 +401,7 @@ export function createCapCutFallbackAdapter(
       );
     }
 
-    return extractCapCutMediaFromHtml(html, safeUrl);
+    return extractCapCutMediaFromHtml(html, safeUrl, finalUrl);
   }
 
   async function openDownloadStream(
@@ -288,7 +417,7 @@ export function createCapCutFallbackAdapter(
       throw new AppError(404, 'MEDIA_NOT_FOUND', 'Stream video CapCut tidak tersedia.');
     }
 
-    const mediaRes = await safeFetchWithRedirectGuard(chosenFormat.url, signal);
+    const { response: mediaRes } = await safeFetchWithRedirectGuard(chosenFormat.url, signal);
     if (!mediaRes.body) {
       throw new AppError(502, 'UPSTREAM_STREAM_FAILED', 'Stream media CapCut kosong.');
     }

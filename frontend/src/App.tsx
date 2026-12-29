@@ -33,10 +33,6 @@ const RemoveBgPage = lazy(() =>
   import('./pages/RemoveBgPage').then((mod) => ({ default: mod.RemoveBgPage })),
 );
 
-const UpscalerPage = lazy(() =>
-  import('./pages/UpscalerPage').then((mod) => ({ default: mod.UpscalerPage })),
-);
-
 function RouteLoadingFallback() {
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-4">
@@ -96,7 +92,7 @@ export function AppRoutes() {
           }
         />
 
-        {/* 9 Rute Alat Interaktif Langsung */}
+        {/* 8 Rute Alat Interaktif Langsung */}
         <Route
           path="/short-url"
           element={
@@ -158,14 +154,6 @@ export function AppRoutes() {
           element={
             <AppShell>
               <RemoveBgPage />
-            </AppShell>
-          }
-        />
-        <Route
-          path="/upscale"
-          element={
-            <AppShell>
-              <UpscalerPage />
             </AppShell>
           }
         />

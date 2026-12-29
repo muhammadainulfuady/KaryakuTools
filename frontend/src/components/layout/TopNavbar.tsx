@@ -28,7 +28,6 @@ const MAIN_NAV_LINKS: readonly NavLinkItem[] = [
       '/short-url',
       '/remove-bg',
       '/video-to-mp3',
-      '/upscale',
       '/qr-code',
       '/password',
     ],

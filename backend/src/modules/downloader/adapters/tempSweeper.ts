@@ -27,6 +27,7 @@ export interface TempSweeper {
   ensureDir(): Promise<void>;
   createTempFilePath(ext: string): Promise<string>;
   safeUnlink(filePath: string): Promise<boolean>;
+  safeUnlinkStem?(filePath: string): Promise<number>;
   sweepOnce(nowMs?: number): Promise<TempSweepResult>;
   start(): void;
   stop(): void;
@@ -122,6 +123,36 @@ export function createTempSweeper(options: TempSweeperOptions = {}): TempSweeper
     }
   }
 
+  async function safeUnlinkStem(filePath: string): Promise<number> {
+    if (!isPathInsideDir(baseDir, filePath)) {
+      throw new Error('Menolak menghapus file di luar direktori temporer terisolasi.');
+    }
+
+    const stem = path.basename(filePath, path.extname(filePath));
+    if (!stem) return 0;
+
+    let entries: string[];
+    try {
+      entries = await readdir(baseDir);
+    } catch (err) {
+      if (isNodeErrno(err, 'ENOENT')) {
+        return 0;
+      }
+      throw err;
+    }
+
+    let deleted = 0;
+    for (const entry of entries) {
+      if (entry === stem || entry.startsWith(`${stem}.`)) {
+        const candidate = path.join(baseDir, entry);
+        if (await safeUnlink(candidate)) {
+          deleted += 1;
+        }
+      }
+    }
+    return deleted;
+  }
+
   async function sweepOnce(nowMs: number = now()): Promise<TempSweepResult> {
     const result: TempSweepResult = { scanned: 0, deleted: 0, errors: 0 };
 
@@ -193,6 +224,7 @@ export function createTempSweeper(options: TempSweeperOptions = {}): TempSweeper
     ensureDir,
     createTempFilePath,
     safeUnlink,
+    safeUnlinkStem,
     sweepOnce,
     start,
     stop,

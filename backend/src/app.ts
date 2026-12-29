@@ -27,6 +27,8 @@ const MAX_JSON_BODY_BYTES = 16 * 1024; // 16 KB cukup besar untuk URL/JSON, aman
 const ONE_MINUTE_MS = 60_000;
 
 export interface RateLimitOverrides {
+  globalApi?: number;
+  health?: number;
   shortUrlCreate?: number;
   shortUrlCheck?: number;
   shortUrlRedirect?: number;
@@ -88,6 +90,17 @@ export function createApp(deps: AppDependencies) {
     return limiter.middleware;
   };
 
+  const globalApiLimiter = registerLimiter(
+    'api-global',
+    deps.rateLimits?.globalApi ?? 120,
+  );
+  const healthLimiter = registerLimiter(
+    'health',
+    deps.rateLimits?.health ?? 60,
+  );
+
+  app.use('/api/*', globalApiLimiter);
+
   const healthService = createHealthService({
     ytDlpBin: deps.env.YTDLP_BIN,
     ffmpegBin: deps.env.FFMPEG_BIN,
@@ -95,6 +108,7 @@ export function createApp(deps: AppDependencies) {
     probe: deps.probeBinary,
   });
 
+  app.use('/api/v1/health', healthLimiter);
   app.route('/api/v1/health', createHealthRouter(healthService));
 
   if (deps.downloaderService) {

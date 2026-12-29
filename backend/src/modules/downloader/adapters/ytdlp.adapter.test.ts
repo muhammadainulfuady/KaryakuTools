@@ -6,13 +6,16 @@ import { createTempSweeper } from './tempSweeper.js';
 import { createYtDlpAdapter } from './ytdlp.adapter.js';
 
 function createFakeChildProcess(): ChildProcess & {
+  stdin: PassThrough;
   stdout: PassThrough;
   stderr: PassThrough;
 } {
   const emitter = new EventEmitter() as ChildProcess & {
+    stdin: PassThrough;
     stdout: PassThrough;
     stderr: PassThrough;
   };
+  emitter.stdin = new PassThrough();
   emitter.stdout = new PassThrough();
   emitter.stderr = new PassThrough();
   (emitter as { killed: boolean }).killed = false;
@@ -125,5 +128,115 @@ describe('ytdlp.adapter', () => {
       statusCode: 404,
       errorCode: 'MEDIA_NOT_FOUND',
     });
+  });
+
+  it('openDirectStream mengalirkan chunk pertama & chunk lanjutan tanpa kehilangan byte', async () => {
+    const fakeChild = createFakeChildProcess();
+    const spawnSpy = vi.fn(() => {
+      queueMicrotask(() => {
+        fakeChild.stdout.write(Buffer.from('PART1-'));
+        fakeChild.stdout.end(Buffer.from('PART2'));
+        fakeChild.emit('close', 0);
+      });
+      return fakeChild;
+    });
+
+    const adapter = createYtDlpAdapter({
+      ytDlpBin: 'yt-dlp',
+      ffmpegBin: 'ffmpeg',
+      tempSweeper: createTempSweeper(),
+      spawnFn: spawnSpy as unknown as typeof spawn,
+    });
+
+    const handle = await adapter.openDownloadStream({
+      platform: 'youtube',
+      url: 'https://youtu.be/dQw4w9WgXcQ',
+      formatSelector: '18',
+      ext: 'mp4',
+      filename: 'demo.mp4',
+      mode: 'direct-stream',
+      exp: Math.floor(Date.now() / 1000) + 600,
+    });
+
+    const text = await new Response(handle.stream).text();
+    expect(text).toBe('PART1-PART2');
+    await handle.cleanup();
+  });
+
+  it('openExtractMp3Stream langsung menolak 503 DOWNLOADER_ENGINE_UNAVAILABLE saat ffmpeg ENOENT (tidak hang)', async () => {
+    const ytChild = createFakeChildProcess();
+    const ffChild = createFakeChildProcess();
+    const spawnSpy = vi
+      .fn()
+      .mockImplementationOnce(() => ytChild)
+      .mockImplementationOnce(() => {
+        queueMicrotask(() => {
+          const err = new Error('spawn ffmpeg ENOENT') as NodeJS.ErrnoException;
+          err.code = 'ENOENT';
+          ffChild.emit('error', err);
+        });
+        return ffChild;
+      });
+
+    const adapter = createYtDlpAdapter({
+      ytDlpBin: 'yt-dlp',
+      ffmpegBin: 'ffmpeg-missing',
+      tempSweeper: createTempSweeper(),
+      spawnFn: spawnSpy as unknown as typeof spawn,
+    });
+
+    await expect(
+      adapter.openDownloadStream({
+        platform: 'youtube',
+        url: 'https://youtu.be/dQw4w9WgXcQ',
+        formatSelector: 'mp3_192',
+        ext: 'mp3',
+        filename: 'demo.mp3',
+        mode: 'extract-mp3',
+        exp: Math.floor(Date.now() / 1000) + 600,
+      }),
+    ).rejects.toMatchObject({
+      statusCode: 503,
+      errorCode: 'DOWNLOADER_ENGINE_UNAVAILABLE',
+    });
+  });
+
+  it('openMergeMp4Stream fail-fast 503 DOWNLOADER_ENGINE_UNAVAILABLE saat ffmpeg tidak tersedia', async () => {
+    const probeChild = createFakeChildProcess();
+    const spawnSpy = vi.fn(() => {
+      queueMicrotask(() => {
+        const err = new Error('spawn ffmpeg ENOENT') as NodeJS.ErrnoException;
+        err.code = 'ENOENT';
+        probeChild.emit('error', err);
+      });
+      return probeChild;
+    });
+
+    const adapter = createYtDlpAdapter({
+      ytDlpBin: 'yt-dlp',
+      ffmpegBin: 'ffmpeg-missing',
+      tempSweeper: createTempSweeper(),
+      spawnFn: spawnSpy as unknown as typeof spawn,
+    });
+
+    await expect(
+      adapter.openDownloadStream({
+        platform: 'youtube',
+        url: 'https://youtu.be/dQw4w9WgXcQ',
+        formatSelector: 'bestvideo[height<=1080]+bestaudio/best',
+        ext: 'mp4',
+        filename: 'demo.mp4',
+        mode: 'merge-mp4',
+        exp: Math.floor(Date.now() / 1000) + 600,
+      }),
+    ).rejects.toMatchObject({
+      statusCode: 503,
+      errorCode: 'DOWNLOADER_ENGINE_UNAVAILABLE',
+    });
+
+    // Pastikan yt-dlp tidak sempat dijalankan karena probe ffmpeg sudah gagal cepat
+    expect(spawnSpy).toHaveBeenCalledTimes(1);
+    const [probedBin] = spawnSpy.mock.calls[0] as unknown as [string];
+    expect(probedBin).toBe('ffmpeg-missing');
   });
 });

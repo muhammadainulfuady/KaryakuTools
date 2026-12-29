@@ -126,11 +126,11 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       languageGroupAria: 'Choose language',
     },
     home: {
-      docTitle: 'KaryakuTools: 9 Free Daily Tools, No Login Required',
-      heading: '9 Free Daily Tools, Ready to Use',
+      docTitle: 'KaryakuTools: 8 Free Daily Tools, No Login Required',
+      heading: '8 Free Daily Tools, Ready to Use',
       subtitle:
         'Pick any tool right away with zero sign-up. Photos, local videos, QR codes, and passwords are processed directly on your device.',
-      toolsGridAria: 'List of 9 KaryakuTools utilities',
+      toolsGridAria: 'List of 8 KaryakuTools utilities',
       openToolPrefix: 'Open',
     },
     categories: {
@@ -148,7 +148,7 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
           'Edit photos, convert videos to MP3, generate QR codes, create strong passwords, and shorten custom links right from your browser.',
         backLabel: 'Back to Converter',
       },
-      viewAllTools: 'View All 9 Tools',
+      viewAllTools: 'View All 8 Tools',
     },
     toolPage: {
       comingSoonTitle: (shortName) => `${shortName} workspace is being prepared`,
@@ -166,22 +166,22 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       docTitle: 'About KaryakuTools',
       heading: 'About KaryakuTools',
       subtitle:
-        'One clean place for 9 essential daily tools with no subscriptions, no login walls, and no intrusive ads.',
+        'One clean place for 8 essential daily tools with no subscriptions, no login walls, and no intrusive ads.',
       problemTitle: 'The Problem We Solve',
       problemP1:
         'Many free utility websites limit custom short links, force account sign-ups, or hide fake download buttons inside pop-up ads. Uploading personal photos or private videos to unknown servers also creates real privacy risks.',
       problemP2:
-        'KaryakuTools fixes this: 5 media and security tools (Remove Background, Video to MP3, Image Upscaler, QR Code, and Password Generator) run directly on your own device, while link shortening and video downloading work cleanly without archiving your files.',
+        'KaryakuTools fixes this: 4 media and security tools (Remove Background, Video to MP3, QR Code, and Password Generator) run directly on your own device, while link shortening and video downloading work cleanly without archiving your files.',
       principlesTitle: 'Core Principles',
       principle1Lead: 'Free and instant:',
       principle1Text:
-        'all 9 tools are ready to use immediately with no registration or account limits.',
+        'all 8 tools are ready to use immediately with no registration or account limits.',
       principle2Lead: 'Privacy by design:',
       principle2Text:
         'your photos, local videos, QR text, and passwords never leave your device.',
       principle3Lead: 'Open for everyone:',
       principle3Text:
-        'anyone, anywhere can freely use all 9 tools to help with study, work, and everyday digital needs.',
+        'anyone, anywhere can freely use all 8 tools to help with study, work, and everyday digital needs.',
       creatorTitle: 'About the Creator',
       creatorBeforeName: 'KaryakuTools is built by',
       creatorAfterName:
@@ -206,7 +206,7 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       heading: 'Privacy & How It Works',
       subtitle:
         'A plain-language overview of how your files and links are handled on KaryakuTools.',
-      browserSectionTitle: '5 Tools Processed Directly on Your Device',
+      browserSectionTitle: '4 Tools Processed Directly on Your Device',
       browserSectionDesc:
         'Your photos, videos, QR text, and passwords are processed locally in your browser. Private files are never uploaded or stored anywhere:',
       serverSectionTitle: '4 Link & Video Utilities',
@@ -228,7 +228,7 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       mediaHeading: 'Media & Photo',
       utilitiesHeading: 'Utilities',
       infoHeading: 'Project',
-      allTools: 'All 9 Tools',
+      allTools: 'All 8 Tools',
       github: 'Creator GitHub',
       copyright: '© 2026 KaryakuTools by Muhammad Ainul Fuady.',
       openSourceNote: 'Free Forever · Open for Everyone · No Login',
@@ -252,11 +252,11 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       languageGroupAria: 'Pilih bahasa',
     },
     home: {
-      docTitle: 'KaryakuTools: 9 Alat Harian Gratis Tanpa Login',
-      heading: '9 Alat Harian Gratis, Langsung Pakai',
+      docTitle: 'KaryakuTools: 8 Alat Harian Gratis Tanpa Login',
+      heading: '8 Alat Harian Gratis, Langsung Pakai',
       subtitle:
         'Pilih langsung alat yang Anda perlukan tanpa daftar akun. Foto, video lokal, QR Code, dan kata sandi diproses langsung di perangkat Anda.',
-      toolsGridAria: 'Daftar 9 alat KaryakuTools',
+      toolsGridAria: 'Daftar 8 alat KaryakuTools',
       openToolPrefix: 'Buka',
     },
     categories: {
@@ -274,7 +274,7 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
           'Edit foto, ubah video ke MP3, buat QR Code, kata sandi kuat, dan perpendek tautan custom langsung dari browser Anda.',
         backLabel: 'Ke Converter',
       },
-      viewAllTools: 'Lihat Semua 9 Alat',
+      viewAllTools: 'Lihat Semua 8 Alat',
     },
     toolPage: {
       comingSoonTitle: (shortName) => `Area kerja ${shortName} sedang disiapkan`,
@@ -292,16 +292,16 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       docTitle: 'Tentang KaryakuTools',
       heading: 'Tentang KaryakuTools',
       subtitle:
-        'Satu tempat bersih untuk 9 alat harian penting tanpa biaya berlangganan, tanpa login, dan tanpa iklan yang mengganggu.',
+        'Satu tempat bersih untuk 8 alat harian penting tanpa biaya berlangganan, tanpa login, dan tanpa iklan yang mengganggu.',
       problemTitle: 'Masalah yang Ingin Diselesaikan',
       problemP1:
         'Banyak layanan gratis di internet membatasi jumlah tautan pendek custom, memaksa pengguna membuat akun, atau menaruh tombol unduh palsu di sela iklan. Di sisi lain, mengunggah foto KTP, pas foto, atau video pribadi ke situs asing membawa risiko kebocoran privasi.',
       problemP2:
-        'KaryakuTools dibuat untuk menjawab kebutuhan tersebut: 5 alat pengolahan media (Hapus Background, Video ke MP3, Perbesar Gambar, QR Code, dan Kata Sandi) berjalan langsung di perangkat Anda sendiri, sedangkan alat tautan pendek dan pengunduh video bekerja langsung tanpa menyimpan file pribadi Anda.',
+        'KaryakuTools dibuat untuk menjawab kebutuhan tersebut: 4 alat pengolahan media dan keamanan (Hapus Background, Video ke MP3, QR Code, dan Kata Sandi) berjalan langsung di perangkat Anda sendiri, sedangkan alat tautan pendek dan pengunduh video bekerja langsung tanpa menyimpan file pribadi Anda.',
       principlesTitle: 'Prinsip Utama',
       principle1Lead: 'Gratis dan langsung pakai:',
       principle1Text:
-        'seluruh 9 alat dapat dibuka tanpa registrasi atau batasan akun.',
+        'seluruh 8 alat dapat dibuka tanpa registrasi atau batasan akun.',
       principle2Lead: 'Privasi sejak awal:',
       principle2Text:
         'foto, video lokal, teks QR, dan kata sandi tidak pernah dikirim keluar dari perangkat Anda.',
@@ -332,7 +332,7 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       heading: 'Privasi & Cara Kerja',
       subtitle:
         'Penjelasan sederhana tentang bagaimana file dan tautan Anda dijaga saat menggunakan KaryakuTools.',
-      browserSectionTitle: '5 Alat yang Diproses Langsung di Perangkat Anda',
+      browserSectionTitle: '4 Alat yang Diproses Langsung di Perangkat Anda',
       browserSectionDesc:
         'Foto, video, teks QR, dan kata sandi Anda diproses langsung di perangkat Anda sendiri. File pribadi tidak pernah dikirim atau disimpan di mana pun:',
       serverSectionTitle: '4 Alat Utilitas Tautan & Video',
@@ -354,7 +354,7 @@ export const TRANSLATIONS: Record<Language, AppTranslations> = {
       mediaHeading: 'Media & Foto',
       utilitiesHeading: 'Utilitas',
       infoHeading: 'Informasi',
-      allTools: 'Semua 9 Alat',
+      allTools: 'Semua 8 Alat',
       github: 'GitHub Pembuat',
       copyright: '© 2026 KaryakuTools oleh Muhammad Ainul Fuady.',
       openSourceNote: 'Gratis Selamanya · Terbuka untuk Semua · Tanpa Login',

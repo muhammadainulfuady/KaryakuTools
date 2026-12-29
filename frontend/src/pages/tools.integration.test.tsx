@@ -15,7 +15,7 @@ function renderRoute(path: string) {
   );
 }
 
-describe('Integrasi 9 Alat KaryakuTools & Zero-Upload Guard', () => {
+describe('Integrasi 8 Alat KaryakuTools & Zero-Upload Guard', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -85,73 +85,178 @@ describe('Integrasi 9 Alat KaryakuTools & Zero-Upload Guard', () => {
       'href',
       '/qr-code?text=http%3A%2F%2Flocalhost%3A3000%2Fdemo_link',
     );
-  });
+  }, 15_000);
 
-  it('YouTubeDownloaderPage menolak domain salah dan menampilkan pilihan MP4 & MP3 dari API', async () => {
+  it('YouTubeDownloaderPage menolak domain salah, langsung mengunduh file saat tombol diklik, dan menampilkan error ramah jika server 503', async () => {
     const user = userEvent.setup();
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          code: 200,
-          status: 'success',
-          message: 'ok',
-          data: {
-            platform: 'youtube',
-            title: 'Tutorial React 19 Lengkap',
-            author: 'Karyaku Dev',
-            durationSeconds: 185,
-            thumbnailUrl: 'https://i.ytimg.com/vi/demo/hqdefault.jpg',
-            formats: [
-              {
-                id: 'yt_1080',
-                label: '1080p Full HD',
-                qualityBadge: 'HD',
-                type: 'video',
-                ext: 'mp4',
-                hasWatermark: false,
-                resolution: '1920x1080',
-                filesizeApproxBytes: 24_000_000,
-                downloadToken: 'tok_video_123',
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+    const origCreate = URL.createObjectURL;
+    const origRevoke = URL.revokeObjectURL;
+    const createUrlMock = vi.fn().mockReturnValue('blob:http://localhost/yt-clip');
+    URL.createObjectURL = createUrlMock;
+    URL.revokeObjectURL = vi.fn();
+
+    try {
+      const fetchMock = vi
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              code: 200,
+              status: 'success',
+              message: 'ok',
+              data: {
+                platform: 'youtube',
+                title: 'Tutorial React 19 Lengkap',
+                author: 'Karyaku Dev',
+                durationSeconds: 185,
+                thumbnailUrl: 'https://i.ytimg.com/vi/demo/hqdefault.jpg',
+                formats: [
+                  {
+                    id: 'yt_1080',
+                    label: '1080p Full HD',
+                    qualityBadge: 'HD',
+                    type: 'video',
+                    ext: 'mp4',
+                    hasWatermark: false,
+                    resolution: '1920x1080',
+                    filesizeApproxBytes: 24_000_000,
+                    downloadToken: 'tok_video_123',
+                  },
+                  {
+                    id: 'yt_mp3_192',
+                    label: 'MP3 Audio (192 kbps)',
+                    qualityBadge: 'AUDIO',
+                    type: 'audio',
+                    ext: 'mp3',
+                    hasWatermark: false,
+                    resolution: null,
+                    filesizeApproxBytes: 4_500_000,
+                    downloadToken: 'tok_audio_456',
+                  },
+                ],
               },
-              {
-                id: 'yt_mp3_192',
-                label: 'MP3 Audio (192 kbps)',
-                qualityBadge: 'AUDIO',
-                type: 'audio',
-                ext: 'mp3',
-                hasWatermark: false,
-                resolution: null,
-                filesizeApproxBytes: 4_500_000,
-                downloadToken: 'tok_audio_456',
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        )
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              code: 401,
+              status: 'error',
+              errorCode: 'INVALID_OR_EXPIRED_TOKEN',
+              message: 'Token expired',
+            }),
+            { status: 401, headers: { 'Content-Type': 'application/json' } },
+          ),
+        )
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              code: 200,
+              status: 'success',
+              message: 'ok',
+              data: {
+                platform: 'youtube',
+                title: 'Tutorial React 19 Lengkap',
+                author: 'Karyaku Dev',
+                durationSeconds: 185,
+                thumbnailUrl: 'https://i.ytimg.com/vi/demo/hqdefault.jpg',
+                formats: [
+                  {
+                    id: 'yt_1080',
+                    label: '1080p Full HD',
+                    qualityBadge: 'HD',
+                    type: 'video',
+                    ext: 'mp4',
+                    hasWatermark: false,
+                    resolution: '1920x1080',
+                    filesizeApproxBytes: 24_000_000,
+                    downloadToken: 'tok_video_fresh_789',
+                  },
+                  {
+                    id: 'yt_mp3_192',
+                    label: 'MP3 Audio (192 kbps)',
+                    qualityBadge: 'AUDIO',
+                    type: 'audio',
+                    ext: 'mp3',
+                    hasWatermark: false,
+                    resolution: null,
+                    filesizeApproxBytes: 4_500_000,
+                    downloadToken: 'tok_audio_456',
+                  },
+                ],
               },
-            ],
-          },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } },
-      ),
-    );
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        )
+        .mockResolvedValueOnce(
+          new Response(new Uint8Array([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70]), {
+            status: 200,
+            headers: {
+              'Content-Type': 'video/mp4',
+              'Content-Disposition': 'attachment; filename="Tutorial_React_19_Lengkap.mp4"',
+            },
+          }),
+        )
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              code: 503,
+              status: 'error',
+              errorCode: 'DOWNLOADER_ENGINE_UNAVAILABLE',
+              message: 'ffmpeg tidak tersedia',
+            }),
+            { status: 503, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
 
-    renderRoute('/youtube');
+      renderRoute('/youtube');
 
-    const input = screen.getByLabelText('Tautan video YouTube');
-    await user.type(input, 'https://www.tiktok.com/@user/video/123');
-    await user.click(screen.getByRole('button', { name: 'Ambil Info Video' }));
-    expect(screen.getByText(/bukan berasal dari YouTube/i)).toBeInTheDocument();
+      const input = screen.getByLabelText('Tautan video YouTube');
+      await user.type(input, 'https://www.tiktok.com/@user/video/123');
+      await user.click(screen.getByRole('button', { name: 'Ambil Info Video' }));
+      expect(screen.getByText(/bukan berasal dari YouTube/i)).toBeInTheDocument();
 
-    await user.clear(input);
-    await user.type(input, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-    await user.click(screen.getByRole('button', { name: 'Ambil Info Video' }));
+      await user.clear(input);
+      await user.type(input, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+      await user.click(screen.getByRole('button', { name: 'Ambil Info Video' }));
 
-    expect(
-      await screen.findByRole('heading', { level: 2, name: 'Tutorial React 19 Lengkap' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('1080p Full HD')).toBeInTheDocument();
-    expect(screen.getByText('MP3 Audio (192 kbps)')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Unduh MP4/i })).toHaveAttribute(
-      'href',
-      '/api/v1/downloader/download?token=tok_video_123',
-    );
-  });
+      expect(
+        await screen.findByRole('heading', { level: 2, name: 'Tutorial React 19 Lengkap' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('1080p Full HD')).toBeInTheDocument();
+      expect(screen.getByText('MP3 Audio (192 kbps)')).toBeInTheDocument();
+
+      // Klik Unduh MP4 saat token kedaluwarsa (401) harus otomatis refresh token lalu langsung mengunduh file
+      await user.click(screen.getByRole('button', { name: /Unduh MP4/i }));
+      await waitFor(() => {
+        expect(clickSpy).toHaveBeenCalledTimes(1);
+      });
+      expect(createUrlMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/downloader/download?token=tok_video_123',
+        expect.objectContaining({ method: 'GET' }),
+      );
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/downloader/download?token=tok_video_fresh_789',
+        expect.objectContaining({ method: 'GET' }),
+      );
+
+      // Klik Unduh MP3 ketika server 503 harus menampilkan Alert ramah tanpa meninggalkan halaman
+      await user.click(screen.getByRole('button', { name: /Unduh MP3/i }));
+      expect(
+        await screen.findByText(/Layanan pengunduh video belum aktif di server saat ini/i),
+      ).toBeInTheDocument();
+    } finally {
+      URL.createObjectURL = origCreate;
+      URL.revokeObjectURL = origRevoke;
+    }
+  }, 15_000);
 
   it('PasswordGenPage berjalan 100% di browser (0 fetch) dan mendukung mode batch 5 sandi', async () => {
     const user = userEvent.setup();
@@ -167,7 +272,7 @@ describe('Integrasi 9 Alat KaryakuTools & Zero-Upload Guard', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('VideoToMp3Page, RemoveBgPage, dan UpscalerPage menampilkan lencana privasi & guard batas file tanpa memanggil server', async () => {
+  it('VideoToMp3Page dan RemoveBgPage menampilkan lencana privasi & guard batas file tanpa memanggil server', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch');
 
     renderRoute('/video-to-mp3');
@@ -189,14 +294,6 @@ describe('Integrasi 9 Alat KaryakuTools & Zero-Upload Guard', () => {
     await userEvent.upload(fileInput, badFile, { applyAccept: false });
     expect(screen.getByText(/Format file tidak didukung/i)).toBeInTheDocument();
 
-    renderRoute('/upscale');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Perbesar Gambar HD/4K' }),
-    ).toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.getByText(/2048×2048 px/i)).toBeInTheDocument();
-    });
-
     expect(fetchMock).not.toHaveBeenCalled();
-  });
+  }, 15_000);
 });

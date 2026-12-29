@@ -16,11 +16,13 @@ export function createDownloaderRouter(service: DownloaderService) {
 
   router.get('/download', async (c) => {
     const token = c.req.query('token');
+    const inlinePreview = c.req.query('inline') === '1';
     const prepared = await service.openDownload(token, c.req.raw.signal);
 
+    const disposition = inlinePreview ? 'inline' : 'attachment';
     const headers = new Headers({
       'Content-Type': prepared.contentType,
-      'Content-Disposition': `attachment; filename="${prepared.filename}"`,
+      'Content-Disposition': `${disposition}; filename="${prepared.filename}"`,
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'no-store',
     });

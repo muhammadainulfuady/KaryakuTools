@@ -74,6 +74,13 @@ async function bootstrap() {
     },
   );
 
+  // Perlindungan anti-Slowloris & koneksi idle menggantung
+  if ('headersTimeout' in server) {
+    server.headersTimeout = 15_000;
+    server.keepAliveTimeout = 10_000;
+    server.requestTimeout = 5 * 60 * 1000;
+  }
+
   let isShuttingDown = false;
   const shutdown = (signal: string) => {
     if (isShuttingDown) {
