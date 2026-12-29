@@ -15,7 +15,7 @@ function renderRoute(path: string) {
   );
 }
 
-describe('Integrasi 8 Alat KaryakuTools & Zero-Upload Guard', () => {
+describe('Integrasi 7 Alat KaryakuTools & Zero-Upload Guard', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -87,14 +87,14 @@ describe('Integrasi 8 Alat KaryakuTools & Zero-Upload Guard', () => {
     );
   }, 15_000);
 
-  it('YouTubeDownloaderPage menolak domain salah, langsung mengunduh file saat tombol diklik, dan menampilkan error ramah jika server 503', async () => {
+  it('TikTokDownloaderPage menolak domain salah, langsung mengunduh file saat tombol diklik (auto-refresh 401), dan menampilkan error ramah jika server 503', async () => {
     const user = userEvent.setup();
     const clickSpy = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => {});
     const origCreate = URL.createObjectURL;
     const origRevoke = URL.revokeObjectURL;
-    const createUrlMock = vi.fn().mockReturnValue('blob:http://localhost/yt-clip');
+    const createUrlMock = vi.fn().mockReturnValue('blob:http://localhost/tt-clip');
     URL.createObjectURL = createUrlMock;
     URL.revokeObjectURL = vi.fn();
 
@@ -108,32 +108,32 @@ describe('Integrasi 8 Alat KaryakuTools & Zero-Upload Guard', () => {
               status: 'success',
               message: 'ok',
               data: {
-                platform: 'youtube',
-                title: 'Tutorial React 19 Lengkap',
-                author: 'Karyaku Dev',
-                durationSeconds: 185,
-                thumbnailUrl: 'https://i.ytimg.com/vi/demo/hqdefault.jpg',
+                platform: 'tiktok',
+                title: 'Tips Produktif Mahasiswa',
+                author: 'karyakudev',
+                durationSeconds: 32,
+                thumbnailUrl: 'https://p16-sign-sg.tiktokcdn.com/demo.jpg',
                 formats: [
                   {
-                    id: 'yt_1080',
-                    label: '1080p Full HD',
+                    id: 'tt_mp4_hd_nowm',
+                    label: 'HD Tanpa Watermark (MP4)',
                     qualityBadge: 'HD',
                     type: 'video',
                     ext: 'mp4',
                     hasWatermark: false,
-                    resolution: '1920x1080',
-                    filesizeApproxBytes: 24_000_000,
+                    resolution: '720x1280',
+                    filesizeApproxBytes: 2_400_000,
                     downloadToken: 'tok_video_123',
                   },
                   {
-                    id: 'yt_mp3_192',
-                    label: 'MP3 Audio (192 kbps)',
+                    id: 'tt_mp3_192',
+                    label: 'Audio MP3 (192 kbps)',
                     qualityBadge: 'AUDIO',
                     type: 'audio',
                     ext: 'mp3',
                     hasWatermark: false,
                     resolution: null,
-                    filesizeApproxBytes: 4_500_000,
+                    filesizeApproxBytes: 750_000,
                     downloadToken: 'tok_audio_456',
                   },
                 ],
@@ -160,32 +160,32 @@ describe('Integrasi 8 Alat KaryakuTools & Zero-Upload Guard', () => {
               status: 'success',
               message: 'ok',
               data: {
-                platform: 'youtube',
-                title: 'Tutorial React 19 Lengkap',
-                author: 'Karyaku Dev',
-                durationSeconds: 185,
-                thumbnailUrl: 'https://i.ytimg.com/vi/demo/hqdefault.jpg',
+                platform: 'tiktok',
+                title: 'Tips Produktif Mahasiswa',
+                author: 'karyakudev',
+                durationSeconds: 32,
+                thumbnailUrl: 'https://p16-sign-sg.tiktokcdn.com/demo.jpg',
                 formats: [
                   {
-                    id: 'yt_1080',
-                    label: '1080p Full HD',
+                    id: 'tt_mp4_hd_nowm',
+                    label: 'HD Tanpa Watermark (MP4)',
                     qualityBadge: 'HD',
                     type: 'video',
                     ext: 'mp4',
                     hasWatermark: false,
-                    resolution: '1920x1080',
-                    filesizeApproxBytes: 24_000_000,
+                    resolution: '720x1280',
+                    filesizeApproxBytes: 2_400_000,
                     downloadToken: 'tok_video_fresh_789',
                   },
                   {
-                    id: 'yt_mp3_192',
-                    label: 'MP3 Audio (192 kbps)',
+                    id: 'tt_mp3_192',
+                    label: 'Audio MP3 (192 kbps)',
                     qualityBadge: 'AUDIO',
                     type: 'audio',
                     ext: 'mp3',
                     hasWatermark: false,
                     resolution: null,
-                    filesizeApproxBytes: 4_500_000,
+                    filesizeApproxBytes: 750_000,
                     downloadToken: 'tok_audio_456',
                   },
                 ],
@@ -199,7 +199,7 @@ describe('Integrasi 8 Alat KaryakuTools & Zero-Upload Guard', () => {
             status: 200,
             headers: {
               'Content-Type': 'video/mp4',
-              'Content-Disposition': 'attachment; filename="Tutorial_React_19_Lengkap.mp4"',
+              'Content-Disposition': 'attachment; filename="Tips_Produktif_Mahasiswa.mp4"',
             },
           }),
         )
@@ -215,22 +215,22 @@ describe('Integrasi 8 Alat KaryakuTools & Zero-Upload Guard', () => {
           ),
         );
 
-      renderRoute('/youtube');
+      renderRoute('/tiktok');
 
-      const input = screen.getByLabelText('Tautan video YouTube');
-      await user.type(input, 'https://www.tiktok.com/@user/video/123');
+      const input = screen.getByLabelText('Tautan video TikTok');
+      await user.type(input, 'https://www.capcut.com/t/abc123');
       await user.click(screen.getByRole('button', { name: 'Ambil Info Video' }));
-      expect(screen.getByText(/bukan berasal dari YouTube/i)).toBeInTheDocument();
+      expect(screen.getByText(/bukan berasal dari TikTok/i)).toBeInTheDocument();
 
       await user.clear(input);
-      await user.type(input, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+      await user.type(input, 'https://vt.tiktok.com/ZStjAuPvP/');
       await user.click(screen.getByRole('button', { name: 'Ambil Info Video' }));
 
       expect(
-        await screen.findByRole('heading', { level: 2, name: 'Tutorial React 19 Lengkap' }),
+        await screen.findByRole('heading', { level: 2, name: 'Tips Produktif Mahasiswa' }),
       ).toBeInTheDocument();
-      expect(screen.getByText('1080p Full HD')).toBeInTheDocument();
-      expect(screen.getByText('MP3 Audio (192 kbps)')).toBeInTheDocument();
+      expect(screen.getByText('HD Tanpa Watermark (MP4)')).toBeInTheDocument();
+      expect(screen.getByText('Audio MP3 (192 kbps)')).toBeInTheDocument();
 
       // Klik Unduh MP4 saat token kedaluwarsa (401) harus otomatis refresh token lalu langsung mengunduh file
       await user.click(screen.getByRole('button', { name: /Unduh MP4/i }));

@@ -17,7 +17,7 @@ const MAIN_NAV_LINKS: readonly NavLinkItem[] = [
     to: '/downloader',
     labelKey: 'downloader',
     icon: 'bx-download',
-    matchPaths: ['/downloader', '/youtube', '/tiktok', '/capcut'],
+    matchPaths: ['/downloader', '/tiktok', '/capcut'],
   },
   {
     to: '/converter',

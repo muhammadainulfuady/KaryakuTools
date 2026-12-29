@@ -1,4 +1,4 @@
-export const DOWNLOADER_PLATFORMS = ['tiktok', 'youtube', 'capcut'] as const;
+export const DOWNLOADER_PLATFORMS = ['tiktok', 'capcut'] as const;
 export type DownloaderPlatform = (typeof DOWNLOADER_PLATFORMS)[number];
 
 export const DOWNLOAD_EXTENSIONS = ['mp4', 'mp3'] as const;

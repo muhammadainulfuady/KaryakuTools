@@ -305,9 +305,8 @@ export function DownloaderWorkspace({
 
   // Pilih format MP4 paling ringan & cepat untuk pratinjau pemutar video di halaman
   const previewVideoFormat =
-    videoFormats.find((fmt) => fmt.id === 'yt_mp4_360') ??
     videoFormats.find((fmt) => fmt.qualityBadge === 'SD') ??
-    videoFormats[videoFormats.length - 1] ??
+    videoFormats[0] ??
     null;
   const previewStreamUrl = previewVideoFormat
     ? buildDownloadStreamUrl(previewVideoFormat.downloadToken, { inline: true })

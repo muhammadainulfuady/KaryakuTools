@@ -31,103 +31,6 @@ function createMockAdapter(overrides?: Partial<IMediaExtractorAdapter>): IMediaE
 }
 
 describe('downloader.service', () => {
-  it('memetakan format YouTube multi-resolusi (adaptive merge + progressive) & 3 bitrate MP3', async () => {
-    const mockMetadata: RawMediaMetadata = {
-      platform: 'youtube',
-      sourceUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      title: 'Contoh Video / 4K "Demo"',
-      author: 'Karyaku Channel',
-      durationSeconds: 180,
-      thumbnailUrl: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
-      isLive: false,
-      formats: [
-        {
-          formatId: '18',
-          ext: 'mp4',
-          vcodec: 'avc1',
-          acodec: 'mp4a',
-          height: 360,
-          width: 640,
-          filesize: 11_000_000,
-          filesizeApprox: null,
-          formatNote: '360p',
-          abr: 96,
-          tbr: 500,
-          url: null,
-          hasWatermarkHint: false,
-        },
-        {
-          formatId: '137',
-          ext: 'mp4',
-          vcodec: 'avc1',
-          acodec: null,
-          height: 1080,
-          width: 1920,
-          filesize: 45_000_000,
-          filesizeApprox: null,
-          formatNote: '1080p',
-          abr: null,
-          tbr: 2500,
-          url: null,
-          hasWatermarkHint: false,
-        },
-        {
-          formatId: '313',
-          ext: 'webm',
-          vcodec: 'vp9',
-          acodec: null,
-          height: 2160,
-          width: 3840,
-          filesize: 120_000_000,
-          filesizeApprox: null,
-          formatNote: '2160p',
-          abr: null,
-          tbr: 8000,
-          url: null,
-          hasWatermarkHint: false,
-        },
-      ],
-    };
-
-    const primaryAdapter = createMockAdapter({
-      inspect: vi.fn().mockResolvedValue(mockMetadata),
-    });
-    const tokenService = createDownloadTokenService({ secret: TEST_SECRET });
-    const semaphore = createConcurrencySemaphore(2);
-    const service = createDownloaderService({
-      primaryAdapter,
-      tokenService,
-      semaphore,
-    });
-
-    const result = await service.inspect({
-      platform: 'youtube',
-      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    });
-
-    expect(result.platform).toBe('youtube');
-    expect(result.formats.map((f) => f.id)).toEqual([
-      'yt_mp4_2160',
-      'yt_mp4_1080',
-      'yt_mp4_360',
-      'yt_mp3_128',
-      'yt_mp3_192',
-      'yt_mp3_320',
-    ]);
-
-    const fmt4k = result.formats[0]!;
-    const fmt360 = result.formats[2]!;
-    const fmtMp3 = result.formats[4]!;
-
-    expect(fmt4k.qualityBadge).toBe('4K');
-    expect(tokenService.verify(fmt4k.downloadToken).mode).toBe('merge-mp4');
-    expect(tokenService.verify(fmt360.downloadToken).mode).toBe('direct-stream');
-    expect(tokenService.verify(fmtMp3.downloadToken).mode).toBe('extract-mp3');
-    expect(tokenService.verify(fmt4k.downloadToken).filename).toBe(
-      'Contoh_Video_4K_Demo.mp4',
-    );
-  });
-
   it('memetakan format TikTok (HD No Watermark, SD No Watermark, Watermark, MP3)', async () => {
     const primaryAdapter = createMockAdapter({
       inspect: vi.fn().mockResolvedValue({
@@ -214,8 +117,8 @@ describe('downloader.service', () => {
       inspect: vi
         .fn()
         .mockResolvedValueOnce({
-          platform: 'youtube',
-          sourceUrl: 'https://www.youtube.com/watch?v=live123',
+          platform: 'tiktok',
+          sourceUrl: 'https://www.tiktok.com/@live/video/111',
           title: 'Live Stream',
           author: 'Live',
           durationSeconds: null,
@@ -224,8 +127,8 @@ describe('downloader.service', () => {
           formats: [],
         })
         .mockResolvedValueOnce({
-          platform: 'youtube',
-          sourceUrl: 'https://www.youtube.com/watch?v=long123',
+          platform: 'tiktok',
+          sourceUrl: 'https://www.tiktok.com/@long/video/222',
           title: 'Very Long Video',
           author: 'Long',
           durationSeconds: 7201,
@@ -243,8 +146,8 @@ describe('downloader.service', () => {
 
     await expect(
       service.inspect({
-        platform: 'youtube',
-        url: 'https://www.youtube.com/watch?v=live123',
+        platform: 'tiktok',
+        url: 'https://www.tiktok.com/@live/video/111',
       }),
     ).rejects.toMatchObject({
       statusCode: 422,
@@ -253,8 +156,8 @@ describe('downloader.service', () => {
 
     await expect(
       service.inspect({
-        platform: 'youtube',
-        url: 'https://www.youtube.com/watch?v=long123',
+        platform: 'tiktok',
+        url: 'https://www.tiktok.com/@long/video/222',
       }),
     ).rejects.toMatchObject({
       statusCode: 422,
@@ -359,9 +262,9 @@ describe('downloader.service', () => {
     });
 
     const token = tokenService.sign({
-      platform: 'youtube',
-      url: 'https://youtu.be/dQw4w9WgXcQ',
-      formatSelector: '18',
+      platform: 'tiktok',
+      url: 'https://www.tiktok.com/@user/video/123456',
+      formatSelector: 'h264_1080p',
       ext: 'mp4',
       filename: 'demo.mp4',
       mode: 'direct-stream',

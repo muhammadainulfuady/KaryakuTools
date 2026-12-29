@@ -11,16 +11,16 @@ describe('downloader.validator', () => {
   describe('inspectDownloaderBodySchema', () => {
     it('menerima platform valid dan URL non-kosong', () => {
       const parsed = inspectDownloaderBodySchema.parse({
-        platform: 'youtube',
-        url: '  https://www.youtube.com/watch?v=dQw4w9WgXcQ  ',
+        platform: 'tiktok',
+        url: '  https://www.tiktok.com/@user/video/123456  ',
       });
       expect(parsed).toEqual({
-        platform: 'youtube',
-        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        platform: 'tiktok',
+        url: 'https://www.tiktok.com/@user/video/123456',
       });
     });
 
-    it('menolak platform di luar tiktok/youtube/capcut', () => {
+    it('menolak platform di luar tiktok/capcut', () => {
       const result = inspectDownloaderBodySchema.safeParse({
         platform: 'instagram',
         url: 'https://www.instagram.com/reel/abc',
@@ -30,19 +30,13 @@ describe('downloader.validator', () => {
   });
 
   describe('validatePlatformUrl', () => {
-    it('menerima URL resmi untuk TikTok, YouTube, dan CapCut', () => {
+    it('menerima URL resmi untuk TikTok dan CapCut', () => {
       expect(
         validatePlatformUrl('tiktok', 'https://vt.tiktok.com/ZSY12345/'),
       ).toBe('https://vt.tiktok.com/ZSY12345/');
       expect(
         validatePlatformUrl('tiktok', 'https://www.tiktok.com/@user/video/123456'),
       ).toBe('https://www.tiktok.com/@user/video/123456');
-      expect(
-        validatePlatformUrl('youtube', 'https://youtu.be/dQw4w9WgXcQ'),
-      ).toBe('https://youtu.be/dQw4w9WgXcQ');
-      expect(
-        validatePlatformUrl('youtube', 'https://music.youtube.com/watch?v=abc123'),
-      ).toBe('https://music.youtube.com/watch?v=abc123');
       expect(
         validatePlatformUrl('capcut', 'https://www.capcut.com/t/Zs8abc123/'),
       ).toBe('https://www.capcut.com/t/Zs8abc123/');
@@ -51,13 +45,13 @@ describe('downloader.validator', () => {
       ).toBe('https://www.capcut.net/template-detail/123');
     });
 
-    it('menolak ketidakcocokan platform (mis. link TikTok di YouTube)', () => {
+    it('menolak ketidakcocokan platform (mis. link TikTok di CapCut)', () => {
       expect(() =>
-        validatePlatformUrl('youtube', 'https://www.tiktok.com/@user/video/123'),
+        validatePlatformUrl('capcut', 'https://www.tiktok.com/@user/video/123'),
       ).toThrowError(AppError);
 
       try {
-        validatePlatformUrl('youtube', 'https://www.tiktok.com/@user/video/123');
+        validatePlatformUrl('capcut', 'https://www.tiktok.com/@user/video/123');
       } catch (err) {
         expect(err).toBeInstanceOf(AppError);
         expect((err as AppError).statusCode).toBe(422);
@@ -67,16 +61,16 @@ describe('downloader.validator', () => {
 
     it('menolak domain spoofing, subdomain palsu, dan domain asing', () => {
       const spoofed = [
-        'https://youtube.com.evil.com/watch?v=123',
-        'https://evil.com/?ref=youtube.com/watch?v=123',
+        'https://tiktok.com.evil.com/@user/video/123',
+        'https://evil.com/?ref=tiktok.com/@user/video/123',
         'https://evil-tiktok.com/@user/video/1',
         'https://www.instagram.com/reel/123',
-        'http://127.0.0.1/watch?v=123',
-        'http://localhost/watch?v=123',
+        'http://127.0.0.1/@user/video/123',
+        'http://localhost/@user/video/123',
       ];
 
       for (const url of spoofed) {
-        expect(() => validatePlatformUrl('youtube', url)).toThrowError(AppError);
+        expect(() => validatePlatformUrl('tiktok', url)).toThrowError(AppError);
       }
     });
 
@@ -84,16 +78,16 @@ describe('downloader.validator', () => {
       const dangerous = [
         'javascript:alert(1)',
         'file:///etc/passwd',
-        'https://user:pass@www.youtube.com/watch?v=123',
-        'https://www.youtube.com:8443/watch?v=123',
+        'https://user:pass@www.tiktok.com/@user/video/123',
+        'https://www.tiktok.com:8443/@user/video/123',
         '--exec=whoami',
-        'https://www.youtube.com/watch?v=123\r\nX-Injected: 1',
-        'https://www.youtube.com/watch?v=123 --output /tmp/pwn',
-        'https://www.youtube.com/',
+        'https://www.tiktok.com/@user/video/123\r\nX-Injected: 1',
+        'https://www.tiktok.com/@user/video/123 --output /tmp/pwn',
+        'https://www.tiktok.com/',
       ];
 
       for (const url of dangerous) {
-        expect(() => validatePlatformUrl('youtube', url)).toThrowError(AppError);
+        expect(() => validatePlatformUrl('tiktok', url)).toThrowError(AppError);
       }
     });
   });

@@ -19,12 +19,12 @@ Browser Pengguna
   │
   ├── Frontend SPA ──────────▶ Vercel (https://<domain-vercel-anda>)
   └── API & Short URL ───────▶ Railway Docker (https://<domain-railway-anda>)
-                                  ├── yt-dlp + ffmpeg (YouTube, TikTok, CapCut)
+                                  ├── yt-dlp + ffmpeg (TikTok, CapCut)
                                   └── MongoDB Atlas (koleksi short_urls)
 ```
 
 > **Kenapa Backend di Railway (bukan Vercel)?**
-> Downloader YouTube/TikTok/CapCut memerlukan binary Linux native **`yt-dlp`** & **`ffmpeg`** serta HTTP binary streaming panjang. [`backend/Dockerfile`](backend/Dockerfile) dan [`backend/railway.json`](backend/railway.json) sudah disiapkan agar Railway otomatis mem-build image `node:22-bookworm-slim` lengkap dengan `yt-dlp`, `ffmpeg`, user non-root `karyaku`, dan healthcheck `/api/v1/health`.
+> Downloader TikTok/CapCut memerlukan binary Linux native **`yt-dlp`** & **`ffmpeg`** serta HTTP binary streaming panjang. [`backend/Dockerfile`](backend/Dockerfile) dan [`backend/railway.json`](backend/railway.json) sudah disiapkan agar Railway otomatis mem-build image `node:22-bookworm-slim` lengkap dengan `yt-dlp[default,curl-cffi]`, `ffmpeg`, user non-root `karyaku`, dan healthcheck `/api/v1/health`.
 
 ---
 
@@ -66,7 +66,7 @@ File [`backend/railway.json`](backend/railway.json) sudah mengatur:
    | `HOST` | `0.0.0.0` | Wajib di container Docker |
    | `TRUST_PROXY` | `true` | Wajib agar rate limiter membaca IP asli pengguna di balik proxy Railway |
    | `MONGODB_URI` | `mongodb+srv://...` | Connection string dari Tahap 1 |
-   | `SHORT_BASE_URL` | `https://<domain-railway-anda>` | Tanpa `/` di akhir (bisa diganti custom domain pendek nanti) |
+   | `SHORT_BASE_URL` | `https://<domain-vercel-anda>/r` | Tanpa `/` di akhir; memanfaatkan rewrite gratis `/r/:code` di `frontend/vercel.json` agar tautan pendek langsung memakai domain frontend Anda (contoh: `https://tools.karyaku.art/r`) |
    | `FRONTEND_URL` | `https://<domain-vercel-anda>` | Isi sementara lalu perbarui persis setelah Tahap 3 selesai |
    | `CORS_ORIGINS` | `https://<domain-vercel-anda>` | **Harus persis sama** dengan origin Vercel (tanpa `/` di akhir; pisahkan koma jika lebih dari 1 domain) |
    | `DOWNLOAD_TOKEN_SECRET` | `<hasil-randomBytes-64-hex>` | Wajib minimal 32 karakter acak |
@@ -102,7 +102,7 @@ File [`backend/railway.json`](backend/railway.json) sudah mengatur:
 
 ## Tahap 3 — Deploy Frontend ke Vercel
 
-File [`frontend/vercel.json`](frontend/vercel.json) sudah mengatur rewrite SPA (`/(.*) -> /index.html`) agar refresh di halaman `/youtube`, `/short-url`, `/remove-bg`, dll. tidak pernah 404, serta memasang security headers.
+File [`frontend/vercel.json`](frontend/vercel.json) sudah mengatur rewrite Short URL gratis (`/r/:code` -> Railway `/r/:code`) serta rewrite SPA (`/(.*) -> /index.html`) agar refresh di halaman `/tiktok`, `/short-url`, `/remove-bg`, dll. tidak pernah 404, serta memasang security headers.
 
 ### Langkah-langkah di Vercel
 
@@ -117,7 +117,7 @@ File [`frontend/vercel.json`](frontend/vercel.json) sudah mengatur rewrite SPA (
    | Key | Nilai | Catatan |
    | :--- | :--- | :--- |
    | `VITE_API_BASE_URL` | `https://<domain-railway-anda>` | **Tanpa `/` di akhir** |
-   | `VITE_SHORT_DOMAIN_DISPLAY` | `<domain-railway-anda>` *(tanpa `https://`)* | Contoh: `karyakutools-api-production.up.railway.app` atau custom domain pendek seperti `krt.id` |
+   | `VITE_SHORT_DOMAIN_DISPLAY` | *(opsional — biarkan kosong)* | Jika kosong, UI otomatis menampilkan `<domain-vercel-anda>/r` (misal `tools.karyaku.art/r`). Isi hanya jika Anda menggunakan subdomain pendek khusus seperti `s.karyaku.art`. |
 
 4. Klik **Deploy** (~30–60 detik).
 5. Salin URL produksi Vercel Anda (contoh: `https://karyakutools.vercel.app`).
@@ -141,10 +141,10 @@ Setelah mendapat URL final Vercel dari Tahap 3:
 Centang seluruh poin berikut setelah keduanya live:
 
 - [ ] `GET https://<domain-railway>/api/v1/health` mengembalikan `200 OK` dengan `database: "connected"`, `ytDlp.available: true`, `ffmpeg.available: true`.
-- [ ] Halaman utama Vercel menampilkan seluruh **8 alat** dengan switch bahasa `EN | ID`, `/about`, dan `/privacy` (0 error di DevTools Console).
-- [ ] Refresh langsung di `/short-url`, `/youtube`, `/remove-bg`, `/qr-code` tidak memunculkan 404.
-- [ ] **Short URL**: buat custom alias baru → klik tautan pendek → redirect `302 Found` ke tujuan dengan `Referrer-Policy: no-referrer` dan `Cache-Control: no-store`.
-- [ ] **YouTube / TikTok / CapCut**: tempel tautan publik → klik **Ambil Info Video** → coba **Putar Pratinjau** → klik **Unduh MP4** & **Unduh MP3** → file langsung terunduh.
+- [ ] Halaman utama Vercel menampilkan seluruh **7 alat** dengan switch bahasa `EN | ID`, `/about`, dan `/privacy` (0 error di DevTools Console).
+- [ ] Refresh langsung di `/short-url`, `/tiktok`, `/remove-bg`, `/qr-code` tidak memunculkan 404.
+- [ ] **Short URL**: buat custom alias baru → klik tautan pendek (`https://<domain-vercel>/r/<alias>`) → redirect `302 Found` ke tujuan dengan `Referrer-Policy: no-referrer` dan `Cache-Control: no-store`.
+- [ ] **TikTok / CapCut**: tempel tautan publik → klik **Ambil Info Video** → coba **Putar Pratinjau** → klik **Unduh MP4** & **Unduh MP3** → file langsung terunduh.
 - [ ] **4 Alat Client-Side** (*Hapus Background*, *Video ke MP3*, *QR Code*, *Kata Sandi*): buka DevTools → tab **Network**, pastikan **0 byte** file pribadi dikirim ke server backend.
 - [ ] **Security Headers**: cek header respons backend memiliki `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy`, `Cross-Origin-Opener-Policy`, dan `RateLimit-Limit`.
 
@@ -156,5 +156,5 @@ Centang seluruh poin berikut setelah keduanya live:
 | :--- | :--- |
 | Frontend gagal memanggil API (`CORS error` di Console) | Pastikan `CORS_ORIGINS` di Railway **persis sama** dengan domain Vercel (termasuk `https://`, tanpa `/` di akhir), lalu redeploy Railway. |
 | Download 1080p/MP3 error `503` di Railway | Cek `/api/v1/health` untuk melihat status `ytDlp` & `ffmpeg`. Pastikan **Root Directory** di Railway adalah `backend` dan builder memakai `Dockerfile`. |
-| Short URL mengarah ke `http://localhost:3000/...` | Pastikan variabel `SHORT_BASE_URL` di Railway sudah diisi `https://<domain-railway-anda>`. |
-| YouTube tiba-tiba gagal ekstraksi beberapa bulan kemudian | YouTube sering mengubah signature player. Cukup klik **Redeploy** di Railway agar `Dockerfile` menarik versi `yt-dlp` terbaru otomatis. |
+| Short URL mengarah ke `http://localhost:3000/...` | Pastikan variabel `SHORT_BASE_URL` di Railway sudah diisi `https://<domain-vercel-anda>/r`. |
+| Ekstraksi TikTok / CapCut gagal setelah beberapa bulan | Platform sumber kadang mengubah struktur halaman. Klik **Redeploy** di Railway agar `Dockerfile` menarik versi `yt-dlp` terbaru otomatis. |

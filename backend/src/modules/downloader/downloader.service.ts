@@ -48,7 +48,6 @@ export interface DownloaderService {
   shutdown(): void;
 }
 
-const YOUTUBE_STANDARD_HEIGHTS = [2160, 1440, 1080, 720, 480, 360, 240, 144];
 const INSPECT_CACHE_TTL_MS = 3 * 60 * 1000; // 3 menit cache metadata in-memory
 const INSPECT_CACHE_MAX_ENTRIES = 150;
 
@@ -92,23 +91,6 @@ function qualityBadgeForHeight(height: number | null): DownloadQualityBadge {
   if (height !== null && height >= 2160) return '4K';
   if (height !== null && height >= 720) return 'HD';
   return 'SD';
-}
-
-function youtubeHeightLabel(height: number): string {
-  if (height >= 2160) return '2160p 4K Ultra HD';
-  if (height >= 1440) return '1440p 2K QHD';
-  if (height >= 1080) return '1080p Full HD';
-  if (height >= 720) return '720p HD';
-  return `${height}p SD`;
-}
-
-function normalizeYouTubeHeight(height: number): number {
-  for (const bucket of YOUTUBE_STANDARD_HEIGHTS) {
-    if (Math.abs(height - bucket) <= 32) {
-      return bucket;
-    }
-  }
-  return height;
 }
 
 function sanitizeThumbnailUrl(rawUrl: string | null): string | null {
@@ -344,122 +326,6 @@ export function createDownloaderService(
     return results;
   }
 
-  function mapYouTubeFormats(metadata: RawMediaMetadata): MediaFormatOption[] {
-    const byHeight = new Map<
-      number,
-      { progressive?: RawMediaFormat; adaptive?: RawMediaFormat }
-    >();
-
-    for (const fmt of metadata.formats) {
-      if (!fmt.vcodec || !fmt.height || fmt.height < 100) {
-        continue;
-      }
-
-      const bucket = normalizeYouTubeHeight(fmt.height);
-      const entry = byHeight.get(bucket) ?? {};
-      const isProgressiveMp4 = fmt.acodec !== null && fmt.ext === 'mp4';
-
-      if (isProgressiveMp4) {
-        if (!entry.progressive || (fmt.tbr ?? 0) > (entry.progressive.tbr ?? 0)) {
-          entry.progressive = fmt;
-        }
-      } else {
-        const prefersMp4 = fmt.ext === 'mp4';
-        const existingIsMp4 = entry.adaptive?.ext === 'mp4';
-        if (
-          !entry.adaptive ||
-          (prefersMp4 && !existingIsMp4) ||
-          (prefersMp4 === existingIsMp4 && (fmt.tbr ?? 0) > (entry.adaptive.tbr ?? 0))
-        ) {
-          entry.adaptive = fmt;
-        }
-      }
-
-      byHeight.set(bucket, entry);
-    }
-
-    const sortedHeights = Array.from(byHeight.keys()).sort((a, b) => b - a);
-    const results: MediaFormatOption[] = [];
-
-    for (const height of sortedHeights) {
-      const entry = byHeight.get(height);
-      if (!entry) continue;
-
-      const progressive = entry.progressive;
-      const adaptive = entry.adaptive;
-
-      if (progressive) {
-        results.push(
-          buildOption({
-            id: `yt_mp4_${height}`,
-            label: youtubeHeightLabel(height),
-            qualityBadge: qualityBadgeForHeight(height),
-            type: 'video',
-            ext: 'mp4',
-            hasWatermark: false,
-            resolution: formatResolution(progressive),
-            filesizeApproxBytes: estimateFilesize(progressive, metadata.durationSeconds),
-            platform: 'youtube',
-            sourceUrl: metadata.sourceUrl,
-            formatSelector: progressive.formatId,
-            title: metadata.title,
-            mode: 'direct-stream',
-          }),
-        );
-      } else if (adaptive) {
-        const selector = `bestvideo[height<=${height}][ext=mp4]+bestaudio[ext=m4a]/best[height<=${height}][ext=mp4]/best[height<=${height}]`;
-        results.push(
-          buildOption({
-            id: `yt_mp4_${height}`,
-            label: youtubeHeightLabel(height),
-            qualityBadge: qualityBadgeForHeight(height),
-            type: 'video',
-            ext: 'mp4',
-            hasWatermark: false,
-            resolution: formatResolution(adaptive),
-            filesizeApproxBytes: estimateFilesize(adaptive, metadata.durationSeconds),
-            platform: 'youtube',
-            sourceUrl: metadata.sourceUrl,
-            formatSelector: selector,
-            title: metadata.title,
-            mode: 'merge-mp4',
-          }),
-        );
-      }
-    }
-
-    const audioPresets: Array<{ bitrate: 128 | 192 | 320; desc: string }> = [
-      { bitrate: 128, desc: 'MP3 Audio (128 kbps, Hemat)' },
-      { bitrate: 192, desc: 'MP3 Audio (192 kbps, Seimbang)' },
-      { bitrate: 320, desc: 'MP3 Audio (320 kbps, Kualitas Tertinggi)' },
-    ];
-
-    for (const preset of audioPresets) {
-      results.push(
-        buildOption({
-          id: `yt_mp3_${preset.bitrate}`,
-          label: preset.desc,
-          qualityBadge: 'AUDIO',
-          type: 'audio',
-          ext: 'mp3',
-          hasWatermark: false,
-          resolution: null,
-          filesizeApproxBytes: estimateMp3Bytes(
-            preset.bitrate,
-            metadata.durationSeconds,
-          ),
-          platform: 'youtube',
-          sourceUrl: metadata.sourceUrl,
-          formatSelector: `mp3_${preset.bitrate}`,
-          title: metadata.title,
-          mode: 'extract-mp3',
-        }),
-      );
-    }
-
-    return results;
-  }
-
   function mapCapCutFormats(
     metadata: RawMediaMetadata,
     useFallbackMp3Selector = false,
@@ -641,8 +507,6 @@ export function createDownloaderService(
       let formats: MediaFormatOption[];
       if (platform === 'tiktok') {
         formats = mapTikTokFormats(metadata);
-      } else if (platform === 'youtube') {
-        formats = mapYouTubeFormats(metadata);
       } else {
         formats = mapCapCutFormats(metadata, usedCapCutFallback);
       }

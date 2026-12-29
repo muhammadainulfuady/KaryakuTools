@@ -24,10 +24,6 @@ const DEFAULT_STREAM_START_TIMEOUT_MS = 30_000;
 const DEFAULT_MERGE_TIMEOUT_MS = 5 * 60 * 1000;
 const MAX_INSPECT_STDOUT_BYTES = 8 * 1024 * 1024; // 8 MB batas aman JSON metadata
 const MAX_STDERR_BYTES = 32 * 1024;
-const YOUTUBE_EXTRACTOR_ARGS = [
-  '--extractor-args',
-  'youtube:player_client=android_vr,android,default;skip=hls,translated_subs',
-] as const;
 
 export interface YtDlpAdapterOptions {
   ytDlpBin: string;
@@ -468,7 +464,6 @@ export function createYtDlpAdapter(
       '--skip-download',
       '--socket-timeout',
       '10',
-      ...(platform === 'youtube' ? YOUTUBE_EXTRACTOR_ARGS : []),
       '--',
       safeUrl,
     ];
@@ -647,7 +642,6 @@ export function createYtDlpAdapter(
       '--no-warnings',
       '--ignore-config',
       '--quiet',
-      ...(payload.platform === 'youtube' ? YOUTUBE_EXTRACTOR_ARGS : []),
       '--',
       safeUrl,
     ];
@@ -731,7 +725,6 @@ export function createYtDlpAdapter(
       '--no-warnings',
       '--ignore-config',
       '--quiet',
-      ...(payload.platform === 'youtube' ? YOUTUBE_EXTRACTOR_ARGS : []),
       '--',
       safeUrl,
     ];
@@ -866,7 +859,6 @@ export function createYtDlpAdapter(
       '--no-warnings',
       '--ignore-config',
       '--quiet',
-      ...(payload.platform === 'youtube' ? YOUTUBE_EXTRACTOR_ARGS : []),
       '-o',
       tempFilePath,
       '--',

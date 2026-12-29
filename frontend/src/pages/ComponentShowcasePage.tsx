@@ -750,7 +750,7 @@ import { Badge } from '../components/ui';
                 Warna QR terlalu tipis untuk dipindai kamera.
               </Alert>
               <Alert variant="error" title="Tautan tidak sesuai">
-                Pastikan tautan berasal dari TikTok, YouTube, atau CapCut.
+                Pastikan tautan berasal dari TikTok atau CapCut.
               </Alert>
             </div>
           ),

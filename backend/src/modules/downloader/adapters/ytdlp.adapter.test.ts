@@ -63,7 +63,10 @@ describe('ytdlp.adapter', () => {
       spawnFn: spawnSpy as unknown as typeof spawn,
     });
 
-    const meta = await adapter.inspect('youtube', 'https://youtu.be/dQw4w9WgXcQ');
+    const meta = await adapter.inspect(
+      'tiktok',
+      'https://www.tiktok.com/@user/video/123456',
+    );
 
     expect(meta.title).toBe('Demo Video');
     expect(meta.formats).toHaveLength(1);
@@ -76,7 +79,10 @@ describe('ytdlp.adapter', () => {
     ];
     expect(bin).toBe('yt-dlp');
     expect(opts.shell).toBe(false);
-    expect(args.slice(-2)).toEqual(['--', 'https://youtu.be/dQw4w9WgXcQ']);
+    expect(args.slice(-2)).toEqual([
+      '--',
+      'https://www.tiktok.com/@user/video/123456',
+    ]);
   });
 
   it('mengembalikan 503 DOWNLOADER_ENGINE_UNAVAILABLE saat binary yt-dlp tidak ditemukan (ENOENT)', async () => {
@@ -98,7 +104,7 @@ describe('ytdlp.adapter', () => {
     });
 
     await expect(
-      adapter.inspect('youtube', 'https://youtu.be/dQw4w9WgXcQ'),
+      adapter.inspect('tiktok', 'https://www.tiktok.com/@user/video/123456'),
     ).rejects.toMatchObject({
       statusCode: 503,
       errorCode: 'DOWNLOADER_ENGINE_UNAVAILABLE',
@@ -123,7 +129,7 @@ describe('ytdlp.adapter', () => {
     });
 
     await expect(
-      adapter.inspect('youtube', 'https://youtu.be/private123'),
+      adapter.inspect('tiktok', 'https://www.tiktok.com/@user/video/private123'),
     ).rejects.toMatchObject({
       statusCode: 404,
       errorCode: 'MEDIA_NOT_FOUND',
@@ -149,8 +155,8 @@ describe('ytdlp.adapter', () => {
     });
 
     const handle = await adapter.openDownloadStream({
-      platform: 'youtube',
-      url: 'https://youtu.be/dQw4w9WgXcQ',
+      platform: 'tiktok',
+      url: 'https://www.tiktok.com/@user/video/123456',
       formatSelector: '18',
       ext: 'mp4',
       filename: 'demo.mp4',
@@ -187,8 +193,8 @@ describe('ytdlp.adapter', () => {
 
     await expect(
       adapter.openDownloadStream({
-        platform: 'youtube',
-        url: 'https://youtu.be/dQw4w9WgXcQ',
+        platform: 'tiktok',
+        url: 'https://www.tiktok.com/@user/video/123456',
         formatSelector: 'mp3_192',
         ext: 'mp3',
         filename: 'demo.mp3',
@@ -221,8 +227,8 @@ describe('ytdlp.adapter', () => {
 
     await expect(
       adapter.openDownloadStream({
-        platform: 'youtube',
-        url: 'https://youtu.be/dQw4w9WgXcQ',
+        platform: 'tiktok',
+        url: 'https://www.tiktok.com/@user/video/123456',
         formatSelector: 'bestvideo[height<=1080]+bestaudio/best',
         ext: 'mp4',
         filename: 'demo.mp4',

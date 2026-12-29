@@ -17,7 +17,7 @@ const SAFE_FORMAT_SELECTOR_REGEX = /^[a-zA-Z0-9_+[\]=<>/.,-]+$/;
 /**
  * Exact hostname allowlist per platform sesuai Domain Invariant #7 di AGENTS.md.
  * Sengaja menggunakan exact-match (bukan .includes() atau regex longgar) agar
- * domain palsu seperti `youtube.com.evil.com` atau `?ref=tiktok.com` selalu ditolak.
+ * domain palsu seperti `tiktok.com.evil.com` atau `?ref=capcut.com` selalu ditolak.
  */
 export const PLATFORM_HOST_ALLOWLIST: Record<DownloaderPlatform, ReadonlySet<string>> = {
   tiktok: new Set([
@@ -26,13 +26,6 @@ export const PLATFORM_HOST_ALLOWLIST: Record<DownloaderPlatform, ReadonlySet<str
     'm.tiktok.com',
     'vm.tiktok.com',
     'vt.tiktok.com',
-  ]),
-  youtube: new Set([
-    'youtube.com',
-    'www.youtube.com',
-    'm.youtube.com',
-    'music.youtube.com',
-    'youtu.be',
   ]),
   capcut: new Set([
     'capcut.com',
@@ -44,7 +37,7 @@ export const PLATFORM_HOST_ALLOWLIST: Record<DownloaderPlatform, ReadonlySet<str
 
 export const inspectDownloaderBodySchema = z.object({
   platform: z.enum(DOWNLOADER_PLATFORMS, {
-    error: 'Platform harus salah satu dari: tiktok, youtube, atau capcut.',
+    error: 'Platform harus salah satu dari: tiktok atau capcut.',
   }),
   url: z.string().trim().min(1, 'URL video wajib diisi.'),
 });

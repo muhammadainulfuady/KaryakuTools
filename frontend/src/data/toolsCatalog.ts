@@ -34,50 +34,6 @@ export interface ToolCatalogItem {
 
 export const TOOLS_CATALOG: readonly ToolCatalogItem[] = [
   {
-    id: 'youtube',
-    name: {
-      en: 'YouTube Video Downloader',
-      id: 'Unduh Video YouTube',
-    },
-    shortName: {
-      en: 'YouTube',
-      id: 'YouTube',
-    },
-    path: '/youtube',
-    legacyPath: '/tools/youtube',
-    icon: 'bxl-youtube',
-    cardDescription: {
-      en: 'Download YouTube videos in HD/4K MP4 or high-quality MP3 audio.',
-      id: 'Unduh video YouTube kualitas HD/4K MP4 atau audio MP3 jernih.',
-    },
-    description: {
-      en: 'Save YouTube videos in multiple resolutions from 144p up to 4K, or convert them directly into clean MP3 audio.',
-      id: 'Simpan video YouTube berbagai kualitas dari 144p hingga 4K atau ubah langsung menjadi audio MP3.',
-    },
-    detailSteps: {
-      en: [
-        'Copy the link of the YouTube video you want to save.',
-        'Paste the link into the input field and choose MP4 quality or MP3 audio.',
-        'Click Download and the file saves straight to your device.',
-      ],
-      id: [
-        'Salin tautan video YouTube yang ingin Anda simpan.',
-        'Tempel tautan pada kolom input lalu pilih kualitas MP4 atau MP3.',
-        'Klik Unduh dan file langsung tersimpan ke perangkat Anda.',
-      ],
-    },
-    privacyMode: 'server',
-    category: 'downloader',
-    group: 'server',
-    targetPhase: 'F06',
-    theme: {
-      iconBg: '#FFFFFF',
-      cardBg: '#FFF1F2',
-      buttonBg: '#DC2626',
-      buttonHoverBg: '#B91C1C',
-    },
-  },
-  {
     id: 'tiktok',
     name: {
       en: 'TikTok Video Downloader',

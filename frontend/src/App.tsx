@@ -13,7 +13,6 @@ import { PasswordGenPage } from './pages/PasswordGenPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { ShortUrlPage } from './pages/ShortUrlPage';
 import { TikTokDownloaderPage } from './pages/TikTokDownloaderPage';
-import { YouTubeDownloaderPage } from './pages/YouTubeDownloaderPage';
 
 const ComponentShowcasePage = lazy(() =>
   import('./pages/ComponentShowcasePage').then((mod) => ({
@@ -92,20 +91,12 @@ export function AppRoutes() {
           }
         />
 
-        {/* 8 Rute Alat Interaktif Langsung */}
+        {/* 7 Rute Alat Interaktif Langsung */}
         <Route
           path="/short-url"
           element={
             <AppShell>
               <ShortUrlPage />
-            </AppShell>
-          }
-        />
-        <Route
-          path="/youtube"
-          element={
-            <AppShell>
-              <YouTubeDownloaderPage />
             </AppShell>
           }
         />

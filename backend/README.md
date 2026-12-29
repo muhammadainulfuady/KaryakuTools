@@ -1,6 +1,6 @@
 # KaryakuTools Backend API
 
-API server ringan berbasis **Node.js 22 + Hono + TypeScript + MongoDB** untuk layanan **Short URL** dan **Video Downloader (YouTube, TikTok, CapCut)**. Seluruh 4 alat client-side (Hapus Background, Video ke MP3, QR Code, Kata Sandi) berjalan 100% di browser tanpa menyentuh server ini.
+API server ringan berbasis **Node.js 22 + Hono + TypeScript + MongoDB** untuk layanan **Short URL** dan **Video Downloader (TikTok, CapCut)**. Seluruh 4 alat client-side (Hapus Background, Video ke MP3, QR Code, Kata Sandi) berjalan 100% di browser tanpa menyentuh server ini.
 
 ## Menjalankan Secara Lokal
 

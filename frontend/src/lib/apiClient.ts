@@ -1,6 +1,6 @@
 import type { Language } from '../i18n';
 
-export type DownloaderPlatform = 'tiktok' | 'youtube' | 'capcut';
+export type DownloaderPlatform = 'tiktok' | 'capcut';
 
 export interface ApiSuccessEnvelope<T> {
   code: number;
@@ -99,7 +99,11 @@ function getApiBaseUrl(): string {
 export function getShortDomainDisplay(): string {
   const raw = (import.meta.env.VITE_SHORT_DOMAIN_DISPLAY as string | undefined) ?? '';
   const cleaned = raw.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-  return cleaned || 'krt.id';
+  if (cleaned) return cleaned;
+  if (typeof window !== 'undefined' && window.location?.host) {
+    return `${window.location.host}/r`;
+  }
+  return 'tools.karyaku.art/r';
 }
 
 export function buildApiUrl(path: string): string {
@@ -136,8 +140,8 @@ const FRIENDLY_ERROR_MESSAGES: Record<string, Record<Language, string>> = {
     en: 'That short link was not found or is no longer active.',
   },
   MEDIA_NOT_FOUND: {
-    id: 'Video tidak ditemukan, bersifat privat, atau sudah dihapus.',
-    en: 'Video was not found, is private, or has been removed.',
+    id: 'Video tidak ditemukan, bersifat privat, sudah dihapus, atau dibatasi wilayah oleh platform.',
+    en: 'Video was not found, is private, removed, or region-restricted by the platform.',
   },
   ALIAS_ALREADY_TAKEN: {
     id: 'Nama pendek ini sudah dipakai orang lain. Silakan coba kombinasi lain.',

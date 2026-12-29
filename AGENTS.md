@@ -6,15 +6,14 @@ Dokumen ini adalah **Single Source of Truth** tingkat tertinggi yang wajib dibac
 
 ## 1. Visi Produk
 
-**KaryakuTools** adalah platform utilitas web **open-source, 100% gratis, tanpa login/registrasi, dan privacy-first** yang menyatukan 8 alat harian penting dalam satu antarmuka cepat:
+**KaryakuTools** adalah platform utilitas web **open-source, 100% gratis, tanpa login/registrasi, dan privacy-first** yang menyatukan 7 alat harian penting dalam satu antarmuka cepat:
 1. **Short URL** (custom alias tanpa batas & tanpa akun)
 2. **TikTok Video Downloader** (HD/SD tanpa watermark, dengan watermark, MP3)
-3. **YouTube Video Downloader** (MP4 multi-resolusi 144p hingga tertinggi & MP3)
-4. **CapCut Video Downloader** (HD/SD & MP3)
-5. **AI Remove Background** (auto-proses, pratinjau 2 foto berdampingan + warna latar realtime & edge defringing, 100% client-side di browser)
-6. **Video to MP3 Converter** (100% client-side di browser)
-7. **Realtime Text to QR Code** (kustomisasi warna + emblem KaryakuTools, 100% client-side)
-8. **Secure Password Generator** (CSPRNG kriptografis, 100% client-side)
+3. **CapCut Video Downloader** (HD/SD & MP3)
+4. **AI Remove Background** (auto-proses, pratinjau 2 foto berdampingan + warna latar realtime & edge defringing, 100% client-side di browser)
+5. **Video to MP3 Converter** (100% client-side di browser)
+6. **Realtime Text to QR Code** (kustomisasi warna + emblem KaryakuTools, 100% client-side)
+7. **Secure Password Generator** (CSPRNG kriptografis, 100% client-side)
 
 Masalah utama yang diselesaikan adalah tingginya biaya/batasan kuota layanan pihak ketiga (seperti batas custom alias short URL), risiko privasi saat mengunggah foto/video pribadi ke server asing, serta pengalaman iklan/login yang mengganggu pada situs utilitas gratis.
 
@@ -24,9 +23,9 @@ Masalah utama yang diselesaikan adalah tingginya biaya/batasan kuota layanan pih
 
 Aturan berikut bersifat **mutlak (non-negotiable)** dan tidak boleh dilanggar dalam kondisi apa pun:
 
-1. **Zero-Login & Gratis Selamanya**: Seluruh 8 tools wajib dapat diakses langsung tanpa autentikasi, registrasi, paywall, atau pembatasan kuota pembuatan per akun.
-2. **Zero-Upload Privacy untuk Media & Data Lokal**: Tools **#5 (Remove Background)**, **#6 (Video to MP3)**, **#7 (QR Code)**, dan **#8 (Password Generator)** wajib dijalankan **100% di sisi browser pengguna (Client-Side WASM/WebGPU/Web Crypto)**. Dilarang membuat endpoint backend yang menerima, menyimpan, atau mencatat file foto, video, teks QR, maupun password dari 4 tools tersebut.
-3. **Zero-Disk-Retention untuk Video Downloader**: Backend downloader (**#2 TikTok**, **#3 YouTube**, **#4 CapCut**) wajib mengalirkan file secara *stream-through* ke HTTP response. Jika proses merge `ffmpeg` (misal YouTube 1080p/4K) membutuhkan file temporer, file tersebut wajib dibuat dengan nama acak `crypto.randomBytes`, langsung dihapus di blok `finally` begitu stream selesai/terputus, dan dilindungi sweeper otomatis (maksimal umur file temporer 5 menit).
+1. **Zero-Login & Gratis Selamanya**: Seluruh 7 tools wajib dapat diakses langsung tanpa autentikasi, registrasi, paywall, atau pembatasan kuota pembuatan per akun.
+2. **Zero-Upload Privacy untuk Media & Data Lokal**: Tools **#4 (Remove Background)**, **#5 (Video to MP3)**, **#6 (QR Code)**, dan **#7 (Password Generator)** wajib dijalankan **100% di sisi browser pengguna (Client-Side WASM/WebGPU/Web Crypto)**. Dilarang membuat endpoint backend yang menerima, menyimpan, atau mencatat file foto, video, teks QR, maupun password dari 4 tools tersebut.
+3. **Zero-Disk-Retention untuk Video Downloader**: Backend downloader (**#2 TikTok**, **#3 CapCut**) wajib mengalirkan file secara *stream-through* ke HTTP response. Jika proses merge `ffmpeg` membutuhkan file temporer, file tersebut wajib dibuat dengan nama acak `crypto.randomBytes`, langsung dihapus di blok `finally` begitu stream selesai/terputus, dan dilindungi sweeper otomatis (maksimal umur file temporer 5 menit).
 4. **Short URL Immutability & Case-Insensitive Uniqueness**:
    - Custom alias tidak dibatasi jumlahnya per pengguna, tetapi bersifat **first-come, first-served** dan **immutable** setelah tersimpan (tidak ada endpoint overwrite/delete publik tanpa kepemilikan akun, mencegah pembajakan link orang lain).
    - Uniqueness dicek pada kolom `normalizedCode` (lowercase) dengan MongoDB `UNIQUE` index agar `Soal_UAS` dan `soal_uas` tidak pernah bentrok.
@@ -36,7 +35,7 @@ Aturan berikut bersifat **mutlak (non-negotiable)** dan tidak boleh dilanggar da
 6. **Short URL Redirect Wajib HTTP 302**: Pengalihan short URL wajib memakai **`302 Found`** (bukan `301`) agar browser tidak melakukan cache permanen sehingga link berbahaya atau kedaluwarsa masih dapat dinonaktifkan sewaktu-waktu.
 7. **URL Safety, Anti-XSS & Anti-Command-Injection**:
    - Short URL hanya menerima protokol `http://` dan `https://`, menolak `javascript:`, `data:`, `file:`, menolak alamat IP private/loopback, dan menolak URL yang mengarah ke domain/host KaryakuTools sendiri (anti infinite redirect loop).
-   - Downloader wajib memvalidasi domain target terhadap **allowlist resmi** (`tiktok.com`, `vm.tiktok.com`, `vt.tiktok.com`, `youtube.com`, `youtu.be`, `m.youtube.com`, `music.youtube.com`, `capcut.com`, `capcut.net`) sebelum diteruskan ke engine extractor.
+   - Downloader wajib memvalidasi domain target terhadap **allowlist resmi** (`tiktok.com`, `vm.tiktok.com`, `vt.tiktok.com`, `capcut.com`, `capcut.net`) sebelum diteruskan ke engine extractor.
    - Pemanggilan eksternal `yt-dlp` dan `ffmpeg` **WAJIB** menggunakan `child_process.spawn(bin, argsArray)` dengan pemisah argumen `--` (dilarang keras menggunakan `exec` atau shell string interpolation).
    - Endpoint download (`GET /api/v1/downloader/download`) wajib memverifikasi **HMAC-signed ephemeral token** (berlaku maks 10 menit) yang diterbitkan oleh `/inspect`, agar tidak bisa disalahgunakan sebagai open proxy.
 8. **Zero-Tracking Redirect (Tanpa Log Klik di v1.0)**: Pengalihan short URL tidak boleh menyimpan alamat IP, User-Agent, referrer, maupun log klik pengunjung ke database. Redirect berjalan sebagai operasi *read-only* murni demi privasi dan kecepatan maksimal.

@@ -265,24 +265,24 @@ describe('createApp (Health, Error Handling & Short URL HTTP)', () => {
       primaryAdapter: {
         async inspect() {
           return {
-            platform: 'youtube',
-            sourceUrl: 'https://youtu.be/dQw4w9WgXcQ',
+            platform: 'tiktok',
+            sourceUrl: 'https://www.tiktok.com/@user/video/123456',
             title: 'Test Clip',
             author: 'Tester',
             durationSeconds: 60,
-            thumbnailUrl: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+            thumbnailUrl: 'https://p16-sign-sg.tiktokcdn.com/thumb.jpg',
             isLive: false,
             formats: [
               {
-                formatId: '18',
+                formatId: 'h264_1080p',
                 ext: 'mp4',
                 vcodec: 'avc1',
                 acodec: 'mp4a',
-                height: 360,
-                width: 640,
+                height: 1080,
+                width: 1920,
                 filesize: 1234,
                 filesizeApprox: null,
-                formatNote: '360p',
+                formatNote: 'No Watermark',
                 abr: 96,
                 tbr: 500,
                 url: null,
@@ -322,8 +322,8 @@ describe('createApp (Health, Error Handling & Short URL HTTP)', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        platform: 'youtube',
-        url: 'https://youtu.be/dQw4w9WgXcQ',
+        platform: 'tiktok',
+        url: 'https://www.tiktok.com/@user/video/123456',
       }),
     });
     expect(inspectRes.status).toBe(200);

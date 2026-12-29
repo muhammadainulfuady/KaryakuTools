@@ -8,12 +8,12 @@ import {
 const TEST_SECRET = 'unit-test-hmac-secret-at-least-32-bytes-long';
 
 const SAMPLE_INPUT: CreateDownloadTokenInput = {
-  platform: 'youtube',
-  url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-  formatSelector: 'bestvideo[height<=1080]+bestaudio/best',
+  platform: 'tiktok',
+  url: 'https://www.tiktok.com/@user/video/123456',
+  formatSelector: 'h264_1080p',
   ext: 'mp4',
   filename: 'Demo_Video.mp4',
-  mode: 'merge-mp4',
+  mode: 'direct-stream',
 };
 
 describe('downloader.token (HMAC-SHA256 ephemeral token)', () => {
