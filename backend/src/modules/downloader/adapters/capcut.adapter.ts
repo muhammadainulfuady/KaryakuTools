@@ -23,7 +23,9 @@ const SAFE_CAPCUT_REDIRECT_SUFFIXES = [
   'capcut.net',
   'capcutstatic.com',
   'capcutvod.com',
+  'capcutvod-us.com',
   'capcutcdn.com',
+  'capcutcdn-us.com',
   'byteoversea.com',
   'ibytedtos.com',
   'ibyteimg.com',
@@ -31,6 +33,7 @@ const SAFE_CAPCUT_REDIRECT_SUFFIXES = [
   'tiktokcdn-us.com',
   'tiktokcdn-eu.com',
   'tiktokv.com',
+  'tiktokv.us',
 ];
 
 export interface CapCutFallbackOptions {

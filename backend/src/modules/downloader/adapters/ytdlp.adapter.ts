@@ -26,7 +26,7 @@ const MAX_INSPECT_STDOUT_BYTES = 8 * 1024 * 1024; // 8 MB batas aman JSON metada
 const MAX_STDERR_BYTES = 32 * 1024;
 const YOUTUBE_EXTRACTOR_ARGS = [
   '--extractor-args',
-  'youtube:player_client=default,android;skip=hls,translated_subs',
+  'youtube:player_client=android_vr,android,default;skip=hls,translated_subs',
 ] as const;
 
 export interface YtDlpAdapterOptions {

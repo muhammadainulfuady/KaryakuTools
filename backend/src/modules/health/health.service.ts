@@ -39,7 +39,7 @@ export function probeBinary(binary: string, versionArg: string): Promise<BinaryS
     const timeout = setTimeout(() => {
       child.kill();
       finish({ available: false, version: null });
-    }, 3000);
+    }, 6000);
 
     child.stdout.on('data', (chunk: Buffer) => {
       stdout += chunk.toString('utf8');
@@ -99,10 +99,12 @@ export function createHealthService(options: HealthServiceOptions) {
         probe(options.ffmpegBin, '-version'),
       ])
         .then(([ytDlp, ffmpeg]) => {
+          const allReady = ytDlp.available && ffmpeg.available;
+          const ttl = allReady ? probeCacheTtlMs : Math.min(probeCacheTtlMs, 5_000);
           cachedEngines = {
             ytDlp,
             ffmpeg,
-            expiresAt: Date.now() + probeCacheTtlMs,
+            expiresAt: Date.now() + ttl,
           };
           return { ytDlp, ffmpeg };
         })
